@@ -1,14 +1,96 @@
+# ==============================================================================
+# OS & Editor / IDE
+# ==============================================================================
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+.clangd/
+.cache/
+*.swp
+*.swo
+*~
+
+# ==============================================================================
+# C++ / CMake Build Artifacts & Local Compile Commands
+# ==============================================================================
+build/
+cmake-build-*/
+compile_commands.json
+Testing/
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.exe
+*.dSYM/
+
+# ==============================================================================
+# Python Caches & Virtual Environments
+# ==============================================================================
 __pycache__/
 *.py[cod]
+*$py.class
 .venv/
-.DS_Store
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# ==============================================================================
+# LaTeX Build Artifacts (report/)
+# ==============================================================================
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.nav
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+report/*.out
+
+# ==============================================================================
+# Runtime Logs, Route Dumps, Backups & Generated Solver Outputs
+# ==============================================================================
+*.log
+data/lit_raw/*.tar.gz
+results/logs/
+results/**/logs/
+results/**/logs_*/
+results/**/routes/
+results/backup_*/
+results/bench_120s/
+
+# Unnecessary / Duplicate Results (not used in report)
+results/*_benchmark_results.csv
+results/ablation_n1000/0*/
+results/generated_60s/comparison_all_4_solvers_60s.md
+results/literature_closed_60s/cpsat.csv
+results/literature_closed_60s/heuristic.csv
+results/literature_closed_60s/comparison_all_4_solvers_60s.md
+results/literature_extra_60s/afg_*.csv
+results/literature_extra_60s/comparison_afg_silva_60s.md
+
+# ==============================================================================
+# Personal Notes, Temporary & Draft Directories
+# ==============================================================================
 docs/
 reports/
-
-# Temporary and draft directories
 tmp/
 temp/
 scratch/
 draft/
 drafts/
-.pytest_cache/
+report/
+AGENTS.md
+

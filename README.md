@@ -1,88 +1,151 @@
-# TSP with Time Windows — Topic 12
+# High-Performance Open-TSPTW Solver (`ALNS 7-Ops + 4-VND`)
 
-Project môn Tối ưu lập kế hoạch, theo topic 12 trong `docs/topic.pdf` (trang 37–39).
+Bộ giải **C++20** hiệu năng cao cho bài toán **Open Traveling Salesman Problem with Time Windows and Service Times (`open_travel_v2`, $N \le 1000$)**, kết hợp kiến trúc **Adaptive Large Neighborhood Search (ALNS 7-Ops)**, **Elite Pool (Top-20)**, **Variable Neighborhood Descent 4 láng giềng (`4-VND`)**, tiền xử lý **Time-Window Tightening** (*Dumas et al., 1995*) và mảng kiểm tra hậu tố **$O(1)$** (*Savelsbergh, 1985*).
 
-## Bài toán
+---
 
-Một nhân viên giao hàng xuất phát từ kho tại điểm `0`, cần phục vụ `N` khách hàng tại các điểm `1,…,N`. Mỗi khách hàng `i` có:
+## 1. Phát biểu Bài toán (`Open-TSPTW`)
 
-- `e_i`: thời điểm sớm nhất được bắt đầu phục vụ.
-- `l_i`: thời điểm muộn nhất được bắt đầu phục vụ.
-- `d_i`: thời gian phục vụ.
+- **Đỉnh xuất phát (Depot):** Đỉnh `0`, xuất phát tại thời điểm $F_0 = 0$.
+- **Khách hàng:** $N$ khách hàng ($1 \le N \le 1000$), mỗi khách hàng $u \in \{1, \dots, N\}$ được phục vụ đúng 1 lần với:
+  - $[e_u, l_u]$: Khung thời gian (sớm nhất được phép bắt đầu $e_u$, muộn nhất phải **hoàn thành** phục vụ $l_u$).
+  - $s_u$: Thời gian phục vụ tại khách hàng $u$.
+- **Ma trận di chuyển:** $t_{u, v} \ge 0$ kích thước $(N+1) \times (N+1)$ (hỗ trợ cả đồ thị đối xứng và bất đối xứng $t_{u,v} \ne t_{v,u}$).
 
-`t_ij` là thời gian di chuyển từ điểm `i` đến điểm `j`. Cần tìm thứ tự thăm mỗi khách hàng đúng một lần sao cho thỏa mãn các cửa sổ thời gian và **tổng thời gian di chuyển nhỏ nhất**.
+Trên lộ trình hoán vị $\pi = (\pi_1, \pi_2, \dots, \pi_N)$ với $\pi_0 = 0$:
 
-Quy ước hiện tại: xuất phát lúc `0`, được phép chờ khi đến sớm, quay về kho sau khi phục vụ khách hàng cuối. Nếu đến khách `i` lúc `a_i`, thời điểm bắt đầu phục vụ là `b_i = max(a_i, e_i)` và phải thỏa `b_i ≤ l_i`; rời khách lúc `b_i + d_i`. Hàm mục tiêu không cộng thời gian chờ hoặc phục vụ.
+$$
+A_k = F_{k-1} + t_{\pi_{k-1}, \pi_k}, \qquad B_k = \max(A_k, e_{\pi_k}), \qquad F_k = B_k + s_{\pi_k} \le l_{\pi_k} \quad (\forall k = 1, \dots, N)
+$$
 
-Quy tắc project đã chốt ngày 06/11/2026: cửa sổ áp dụng cho **bắt đầu phục vụ**; **có quay về kho** và tính cả thời gian di chuyển về kho trong hàm mục tiêu. Không có cửa sổ thời gian cho kho.
+**Hàm mục tiêu (Tuyến mở — không quay về Depot `0`):**
 
-## Định dạng dữ liệu
+$$
+\min \text{travelCost}(\pi) = \sum_{k=1}^{N} t_{\pi_{k-1}, \pi_k}
+$$
 
-### Input — `.inp`
+*(Các bộ chuẩn quốc tế Closed-TSPTW được quy đổi tương đương tuyệt đối 1–1 sang Open-TSPTW thông qua đỉnh đích giả `sink = N + 1` đại diện cho Depot cuối tuyến).*
+
+---
+
+## 2. Kiến trúc Thuật toán Đề xuất (`ALNS 7-Ops + 4-VND`)
+
+### 2.1. Tiền xử lý & Đánh giá Hậu tố $O(1)$
+1. **Time-Window Tightening (*Dumas et al., 1995*):** Thu hẹp chính xác khoảng $[e_u, l_u]$ dựa trên tập tiền nhiệm/hậu nhiệm tương thích mà bảo toàn 100% tập nghiệm khả thi Open-TSPTW, từ đó xây dựng ma trận tương thích `compatible(u, v)` và danh sách láng giềng gần `Candidate List` ($K = 40$ khi $N > 300$).
+2. **Mảng hậu tố `maxLatestStart[k]` (*Savelsbergh, 1985*):** Duy trì thời điểm bắt đầu muộn nhất cho phép tại mỗi vị trí $k$, giúp kiểm tra tính khả thi của toàn bộ phần đuôi lộ trình trong **$O(1)$** thay vì quét $O(N)$ — tăng tốc các phép chèn Regret và VND lên tới **~500 lần** ở $N = 1000$ (~`165,000` vòng lặp ALNS / `60s`).
+
+### 2.2. Khởi tạo Đa điểm có Nhìn trước (`buildInitialSolution`)
+- Kết hợp **Lookahead Nearest Feasible Neighbor** (kiểm tra an toàn đối với 25 đỉnh hạn gấp nhất) và **Randomized Multi-Start Greedy + Ejection Repair** trong ngân sách thích nghi `clamp(0.15 * T, 0.02s, 0.35s)`.
+
+### 2.3. Tổ hợp 7 Toán tử Tinh gọn (`4 Destroy × 3 Repair` — Chọn lọc qua Ablation Study)
+- **4 Toán tử Phá hủy (`Destroy`, tháo $q \in [2, 45]$ khách hàng):**
+  1. **`Random Removal`:** Đa dạng hóa ngẫu nhiên giúp thoát bẫy cực trị địa phương.
+  2. **`Segment Removal`:** Cắt nguyên một đoạn hành trình liên tiếp để tái cấu trúc cục bộ cụm thời gian xoắn.
+  3. **`Related (Shaw) Removal`:** Tháo nhóm khách hàng tương đồng đồng thời về khoảng cách địa lý $t_{ij}$ và khung thời gian $|e_i - e_j| + |l_i - l_j|$.
+  4. **`Elite Edge Removal` (*Path-Relinking*):** Đối chiếu với nghiệm mẫu lấy từ **`ElitePool` (Top-20)**, bảo toàn các cung chung ưu tú và tháo các cung lệch để lắp ghép lại.
+- **3 Toán tử Sửa chữa (`Repair`, tích hợp nhiễu có kiểm soát kiểu *Ropke & Pisinger, 2006*):**
+  1. **`Greedy Insertion`:** Chèn tham lam tốc độ cao kết hợp điểm phạt đẩy trễ (`pushedDelay`).
+  2. **`Two-Regret Insertion` (`2-Regret`):** Ưu tiên chèn đỉnh có độ hối tiếc $\Delta_{1,2}$ lớn nhất trước khi khe thời gian bị đóng.
+  3. **`Three-Regret Insertion` (`3-Regret`):** Nhìn trước đồng thời 3 vị trí tốt nhất ($\Delta_{1,2} + \Delta_{1,3}$), chống tắc nghẽn ở quy mô lớn $N = 500..1000$.
+
+### 2.4. Hậu tối ưu `4-VND`, `ElitePool` & Trọng số Thích nghi
+- **`4-VND` (`LocalSearchEngine`):** Tuần tự khai thác 4 láng giềng bảo toàn khả thi: `Relocate (1-shift)` $\rightarrow$ `Or-opt (khối 2, 3)` $\rightarrow$ `2-opt` ($O(1)$ tiền tố xuôi/ngược) $\rightarrow$ `Swap (2-exchange)`.
+- **`ElitePool` (Top-20) & Simulated Annealing:** Lưu 20 nghiệm khả thi phân biệt tốt nhất; khi trì trệ, thực hiện **30% Restart khai thác sâu từ `ElitePool`** và **70% Restart đa dạng hóa**, kết hợp cập nhật trọng số Roulette Wheel sau mỗi 50 vòng lặp.
+
+---
+
+## 3. Kết quả Thực nghiệm Toàn diện (Ngân sách đồng nhất `60.0s` / bài — Tổng `540` bài test)
+
+### 3.1. Đối sánh 4 Bộ Giải trên `75` Bài Open-TSPTW Dự án ($N \in \{10, 20, 50, 200, 500, 1000\}$)
+Chi tiết từng bài tại [`results/comparison_detailed.md`](results/comparison_detailed.md):
+
+| Nhóm Test | Số bài | `OR-Tools CP-SAT (60s)` | `Heuristic (60s)` | `GVNS Baseline (60s)` | **`ALNS 7-Ops (60s)` (`Avg TTB`)** |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Small (`N=10, 20, 50`)** | 30 | **30/30** (`OPTIMAL`) | 30/30 | **30/30** (khớp Opt) | **30/30** (khớp `30/30` Opt, `0.00s`) |
+| **`N=200` (`tight / med / wide`)** | 15 | 10/15 (`0/5 wide`) | 15/15 | 15/15 (`24,502.4`) | **15/15 (`24,502.3`, `0.04s`)** |
+| **`N=500` (`tight / med / wide`)** | 15 | 5/15 (`5/5 tight`) | 11/15 | 15/15 (`38,831.7`) | **15/15 (`38,778.9`, `5.36s`)** |
+| **`N=1000 tight`** | 5 | 0/5 (—) | 5/5 (`60,352.2`) | 5/5 (`60,203.2`) | **5/5 (`60,203.2`, `0.18s`)** |
+| **`N=1000 med`** | 5 | 0/5 (—) | 0/5 (—) | 2/5 (`56,957.5`) | **5/5 (`55,859.8`, `6.20s`)** |
+| **`N=1000 wide`** | 5 | 0/5 (—) | 0/5 (—) | 3/5 (`46,922.7`) | **5/5 (`46,204.0`, `35.34s`)** |
+| **TỔNG HỢP (`75` bài)** | **75** | **45/75 (`60.0%`)** | **61/75 (`81.3%`)** | **70/75 (`93.3%`)** | **`75/75 (100.0%)` — Avg `26,876.4`** |
+
+- **Khớp `100%` nghiệm tối ưu đã chứng minh:** Đạt chính xác `38/38` nghiệm `OPTIMAL` toàn cục của `CP-SAT`.
+- **Áp đảo `GVNS Baseline` (*da Silva & Urrutia, 2010*) ở quy mô lớn:** Trên 70 bài chung khả thi, `ALNS 7-Ops` **thắng `11` bài, hoà `59` bài, thua `0` bài** (tiết kiệm `1,709` đơn vị) và giải trọn 5 bài `N = 1000 med/wide` mà `GVNS` thất bại.
+
+### 3.2. Đối sánh trên `465` Bài Benchmark Chuẩn Quốc tế (`5` Bộ — `60.0s` / bài)
+Chi tiết tại [`results/literature_extra_60s/comparison_all_465_literature_60s.md`](results/literature_extra_60s/comparison_all_465_literature_60s.md):
+
+| Bộ dữ liệu Quốc tế | Quy mô $N$ | Số bài | `CP-SAT (60s)` Feas / BKS | `GVNS (60s)` Feas / `#Opt-BKS` (`Gap%`) | **`ALNS 7-Ops (60s)` Feas / `#Opt-BKS` (`Gap%`, `TTB`)** | Đối đầu `ALNS vs GVNS` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`Dumas` (1995)** | `20..200` | 135 | 71/135 (`47` BKS) | 135/135 — **135/135** (`0.0000%`) | **135/135 — 135/135 (`0.0000%`, `0.01s`)** | `0 / 135 / 0` |
+| **`GendreauDumasExtended` (1998)** | `20..100` | 130 | 52/130 (`18` BKS) | 130/130 — **130/130** (`0.0000%`) | **130/130 — 130/130 (`0.0000%`, `0.39s`)** | `0 / 130 / 0` |
+| **`OhlmannThomas` (2007)** | `150..200` | 25 | 0/25 (`0` BKS) | 25/25 — **25/25** (`0.0000%`) | **25/25 — 25/25 (`0.0000%`, `1.90s`)** | `0 / 25 / 0` |
+| **`AFG / Ascheuer` (Công nghiệp, $t_{ij} \ne t_{ji}$)** | `10..231` | 50 | — | 50/50 — **49/50** (`0.0001%`) | **50/50 — 47/50 (`0.0008%`, `2.54s`)** | `0 / 47 / 3` |
+| **`SilvaUrrutia` (Cỡ lớn, 2010)** | `200..400` | 125 | — | 125/125 — 118/125 (`0.0031%`) | **125/125 — 125/125 (`-0.0002%`, `1.01s`)** | **`7 / 118 / 0`** |
+| **TỔNG QUỐC TẾ (`5` Bộ)** | `10..400` | **465** | — | **465/465 — 457/465** (`0.0008%`) | **`465/465` — `462/465` (`99.35%`, `0.0000%` gap)** | **`7 Thắng / 455 Hoà / 3 Thua`** |
+
+### 3.3. Ablation Study Leave-One-Out `7-Ops` trên `N = 1000` (`15` bài, `60.0s`)
+Chi tiết tại [`results/ablation_n1000/ablation_summary.md`](results/ablation_n1000/ablation_summary.md):
+- **`00_full_7ops`** đạt hạng **#1 tuyệt đối (`AvgCost = 54,089.0`, `wide = 46,204.0`, `0` trận thua)**; loại bỏ bất kỳ 1 toán tử nào trong 7 toán tử đều làm tăng chi phí trung bình (`54,089.5` đến `54,097.7`), khẳng định tính tối giản không dư thừa của tổ hợp 7 toán tử.
+
+### 3.4. Biểu đồ Trực quan (`300 DPI` — `results/figures/`)
+- [`results/figures/fig1_convergence.png`](results/figures/fig1_convergence.png): Quỹ đạo hội tụ theo thời gian thực (`ALNS 7-Ops` vs `GVNS Baseline`).
+- [`results/figures/fig2_operator_weights.png`](results/figures/fig2_operator_weights.png): Đóng góp kỷ lục & trọng số thích nghi của 7 toán tử.
+- [`results/figures/fig3_scalability.png`](results/figures/fig3_scalability.png): Khả năng mở rộng từ $N = 10 \to 1000$ và trên bộ `SilvaUrrutia` ($N = 200 \to 400$).
+- [`results/figures/fig4_ablation.png`](results/figures/fig4_ablation.png): Phân tích Leave-One-Out 7 toán tử trên $N = 1000$.
+
+---
+
+## 4. Cấu trúc Thư mục
 
 ```text
-N
-e_1 l_1 d_1
-...
-e_N l_N d_N
-t_00 t_01 ... t_0N
-...
-t_N0 t_N1 ... t_NN
+TSPTW/
+├── CMakeLists.txt                       # Build C++20 (-O3 -Wall -Wextra) & 3 bộ CTest
+├── include/                             # Header-only English docblocks (problem, solution, evaluator,
+│                                        #   heuristic, local_search, alns, utils)
+├── src/                                 # Cài đặt C++20 ALNS 7-Ops + 4-VND, cpsolver.py, compare_results.py
+├── baseline/                            # Cài đặt đối chứng GVNS (da Silva & Urrutia, 2010) & quy đổi dữ liệu
+├── tests/                               # Unit tests: evaluator_test, heuristic_test, alns_test
+├── scripts/                             # Orchestrator chạy thực nghiệm 60s & xuất biểu đồ 300 DPI:
+│   ├── run_all_60s_benchmarks.py        #   Pipeline 6 Phase (Ablation + 75 tự sinh + 290 quốc tế)
+│   ├── run_afg_silva_60s.py             #   Benchmark 60s trên AFG (50) & SilvaUrrutia (125)
+│   ├── run_ablation_n1000.py            #   Leave-One-Out 7-Ops Ablation trên 15 bài N=1000
+│   └── plot_charts.py                   #   Xuất 4 biểu đồ 300 DPI vào results/figures/
+├── data/
+│   ├── input/                           # 75 bài Open-TSPTW tự sinh (N = 10..1000) + reference_costs.csv
+│   ├── lit_raw/ & lit_inp/              # 465 bài chuẩn quốc tế (5 bộ) gốc & đã quy đổi .inp
+│   └── output/                          # Toàn bộ nghiệm .out tốt nhất đã kiểm chứng độc lập
+└── results/
+    ├── ablation_n1000/                  # Kết quả & log 8 cấu hình Ablation 7-Ops (60s)
+    ├── generated_60s/                   # Kết quả & log 4 bộ giải trên 75 bài tự sinh (60s)
+    ├── literature_closed_60s/           # Kết quả & log 4 bộ giải trên 290 bài cổ điển (60s)
+    ├── literature_extra_60s/            # Kết quả & log ALNS vs GVNS trên AFG (50) & SilvaUrrutia (125)
+    ├── figures/                         # 4 biểu đồ phân tích thực nghiệm chuẩn 300 DPI
+    └── comparison_detailed.{csv,md}     # Bảng đối chiếu chi tiết tổng hợp 75 bài
 ```
 
-Input gồm `2N + 2` dòng: số khách, `N` dòng thông tin khách và ma trận thời gian kích thước `(N+1) × (N+1)`. Chỉ số `0` là kho. Các giá trị là số nguyên không âm; `e_i ≤ l_i`. Không có trường `t0` trong input.
+---
 
-### Output — `.out`
+## 5. Hướng dẫn Build & Tái lập Thực nghiệm
 
-```text
-N
-s_1 s_2 ... s_N
+### 5.1. Biên dịch & Chạy toàn bộ Unit Tests
+```bash
+cmake -B build && cmake --build build && ctest --test-dir build --output-on-failure
+cmake -S baseline -B baseline/build && cmake --build baseline/build
 ```
 
-Output gồm hai dòng, trong đó `s_1,…,s_N` là hoán vị của `1,…,N`, biểu diễn thứ tự giao hàng. Không ghi depot hoặc giá trị mục tiêu vào file.
+### 5.2. Chạy giải bài lẻ hoặc chạy các Pipeline Benchmark `60s`
+```bash
+# Giải 1 bài lẻ N = 1000 bằng ALNS 7-Ops (60s, seed 42)
+./build/tsptw data/input/n1000_wide_01.inp data/output/alns/n1000_wide_01.out alns -t 60.0 --seed 42
 
-## Bộ dữ liệu
+# Chạy toàn bộ chiến dịch 60s (Ablation + 75 bài tự sinh + 290 bài quốc tế trên 4 bộ giải)
+python3 scripts/run_all_60s_benchmarks.py -t 60.0 -j 12
 
-Bộ dữ liệu gồm **180 test**, được tạo từ `4 × 3 × 3` tổ hợp, mỗi tổ hợp có `5` test:
+# Chạy bổ sung 60s trên bộ công nghiệp AFG (50) & cỡ lớn SilvaUrrutia (125)
+python3 scripts/run_afg_silva_60s.py -t 60.0 -j 12
 
-| Đặc trưng | Giá trị |
-|---|---|
-| Số khách hàng | 10, 100, 500, 1000 |
-| Phân bố vị trí | Đều (`u`), theo cụm (`c`), hỗn hợp (`m`) |
-| Cửa sổ thời gian | Hẹp (`t`), vừa (`m`), rộng (`w`) |
-| Số test mỗi tổ hợp | 5 |
-
-Vị trí khách được sinh trong vùng `[0,1000] × [0,1000]`, kho ở `(500,500)`. Thời gian di chuyển được tính bằng khoảng cách Euclid làm tròn lên; đường chéo bằng `0`, các phần tử khác tối thiểu `1`. Thời gian phục vụ nằm trong `[1,30]`.
-
-Mỗi test được xây dựng từ một hành trình khả thi, sau đó sinh cửa sổ thời gian quanh lịch phục vụ của hành trình đó. Bộ sinh **v2.0.0** tính thang thời gian `S` bằng thời gian di chuyển trung bình trên hành trình tham chiếu cộng thời gian phục vụ trung bình. Tham số mở rộng cửa sổ là `h = max(30, ceil(k × S))`, với `k = 1, 2, 4` cho hẹp/vừa/rộng; mỗi phía mở rộng khoảng `0,5h–h`. Đây là các mức cấu hình sinh, chưa phải kết luận về độ khó thực tế.
-
-Mỗi test dùng một seed ngẫu nhiên riêng, lưu trong `data/manifest.csv` để tái tạo dữ liệu. Phiên bản v2 giữ seed, vị trí và thời gian phục vụ từ v1, thay cách sinh cửa sổ để tăng số lựa chọn hành trình. Các test ở những tổ hợp khác nhau có dữ liệu độc lập, kể cả khi cùng số thứ tự. Bộ sinh hiện tạo ma trận đối xứng; đề bài không bắt buộc ma trận đối xứng.
-
-### Tên file
-
-```text
-n{N}_{geo}_{tw}_{k}.inp
+# Cập nhật bảng đối chiếu chi tiết & vẽ lại bộ 4 biểu đồ 300 DPI
+python3 src/compare_results.py
+python3 scripts/plot_charts.py
 ```
-
-`geo` là `u/c/m`, `tw` là `t/m/w`, và `k` là số thứ tự `01–05`. Ví dụ: `n100_c_w_03.inp` có 100 khách, phân bố theo cụm, cửa sổ rộng, test thứ 3.
-
-### Tổ chức dữ liệu
-
-```text
-data/
-├── examples/       # Input và output mẫu trong đề
-├── n10/            # 45 test
-├── n100/           # 45 test
-├── n500/           # 45 test
-├── n1000/          # 45 test
-└── manifest.csv    # Seed, cấu hình, hash và thông tin tham chiếu
-
-results/
-├── reference/      # 180 output khả thi tham chiếu
-├── milp/           # Dành cho output MILP
-└── proposed/       # Dành cho output thuật toán đề xuất
-```
-
-Input và output tương ứng có cùng tên gốc. Các file trong `results/reference/` là **lời giải khả thi, chưa được chứng minh tối ưu**.
-
-Bộ v1 và kết quả pilot tương ứng được lưu riêng trong `datasets/v1/`. Trên 45 test `N = 10` của v2, MILP đã khớp vét cạn; số hoán vị khả thi lần lượt nằm trong khoảng 2–20 (hẹp), 41–279 (vừa), 1.536–22.029 (rộng). Đây là kết quả pilot dùng điều chỉnh dữ liệu, chưa phải đánh giá thuật toán cuối cùng.

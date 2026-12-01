@@ -1,0 +1,9 @@
+folder,variant,category,cli_flags,feasible,avg_cost_all,delta_pct_vs_full,avg_cost_tight,avg_cost_med,avg_cost_wide,diff_at_3s,diff_at_10s,diff_at_30s,diff_at_60s,worse_count,better_count,avg_ttb_sec,avg_iters
+00_full_7ops,Full ALNS (All 7 Ops),Baseline,(none),15/15,54089.00,+0.0000%,60203.20,55859.80,46204.00,+0.00,+0.00,+0.00,+0.00,0,0,12.925,165464.9
+01_no_random_removal,w/o Random Removal,Destroy,--no-random,15/15,54089.53,+0.0012%,60203.20,55859.80,46205.60,+16.87,+1.27,+0.13,+0.53,1,0,9.314,153784.2
+02_no_segment_removal,w/o Segment Removal,Destroy,--no-segment,15/15,54097.67,+0.0185%,60203.20,55859.80,46230.00,+78.40,+30.40,+19.00,+8.67,5,0,16.881,154654.0
+03_no_related_removal,w/o Related (Shaw) Removal,Destroy,--no-related,15/15,54089.67,+0.0014%,60203.20,55859.80,46206.00,+4.33,+2.73,+0.67,+0.67,2,0,11.816,199181.4
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,--no-elite-edge,15/15,54093.67,+0.0101%,60203.20,55859.80,46218.00,+38.20,+17.73,+5.73,+4.67,5,0,21.867,171776.7
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,--no-greedy,15/15,54090.13,+0.0024%,60203.20,55859.80,46207.40,+6.07,+4.07,+0.67,+1.13,2,0,13.863,159618.5
+06_no_two_regret_insertion,w/o Two-Regret Insertion,Repair,--no-regret2,15/15,54089.80,+0.0017%,60203.20,55859.80,46206.40,+4.53,+1.20,+0.40,+0.80,2,0,9.070,165988.6
+07_no_three_regret_insertion,w/o Three-Regret Insertion,Repair,--no-regret3,15/15,54089.53,+0.0012%,60203.20,55859.80,46205.60,+4.87,+1.07,-0.60,+0.53,1,0,7.064,167614.9
