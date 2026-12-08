@@ -3,6 +3,7 @@
 #include "heuristic.hpp"
 #include "problem.hpp"
 #include "solution.hpp"
+#include "tabu_search.hpp"
 #include "utils.hpp"
 #include <atomic>
 #include <cstdlib>
@@ -19,10 +20,25 @@ Solution solveInstance(const Problem& problem,
                        const std::string& solverName = "heuristic",
                        const std::string& logPath = "",
                        double customTimeLimit = -1.0,
-                       const SolverConfig& baseCfg = SolverConfig{}) {
+                       const SolverConfig& baseCfg = SolverConfig{},
+                       const TabuConfig& baseTabuCfg = TabuConfig{}) {
     if (solverName == "heuristic") {
         double initLimit = (customTimeLimit > 0.0) ? customTimeLimit : 2.0;
         return buildInitialSolution(problem, baseCfg.seed, initLimit);
+    }
+    if (solverName == "tabu") {
+        TabuConfig tcfg = baseTabuCfg;
+        tcfg.seed = baseCfg.seed;
+        if (customTimeLimit > 0.0) {
+            tcfg.timeLimitSec = customTimeLimit;
+        } else if (problem.n <= 50) {
+            tcfg.timeLimitSec = 0.5;
+        } else if (problem.n <= 200) {
+            tcfg.timeLimitSec = 2.0;
+        } else {
+            tcfg.timeLimitSec = 5.0;
+        }
+        return solveTabu(problem, tcfg, logPath);
     }
     SolverConfig cfg = baseCfg;
     if (customTimeLimit > 0.0) {
@@ -42,6 +58,7 @@ void benchmark(const std::string& mode = "all",
                double customTimeLimit = -1.0,
                int numThreads = 0,
                const SolverConfig& baseCfg = SolverConfig{},
+               const TabuConfig& baseTabuCfg = TabuConfig{},
                const std::string& customCsvTag = "") {
     std::string inDir = "data/input/";
     std::string outDir = "data/output/" + solverName + "/";
@@ -50,7 +67,7 @@ void benchmark(const std::string& mode = "all",
 
     std::filesystem::create_directories(outDir);
     std::filesystem::create_directories(resDir);
-    if (solverName == "alns") {
+    if (solverName == "alns" || solverName == "tabu") {
         std::filesystem::create_directories(logDir);
     }
 
@@ -139,8 +156,10 @@ void benchmark(const std::string& mode = "all",
             }
 
             Timer timer;
-            std::string logPath = (solverName == "alns") ? (logDir + tc.name + ".log") : "";
-            Solution sol = solveInstance(problem, solverName, logPath, customTimeLimit, baseCfg);
+            std::string logPath = (solverName == "alns" || solverName == "tabu")
+                ? (logDir + solverName + "_" + tc.name + ".log")
+                : "";
+            Solution sol = solveInstance(problem, solverName, logPath, customTimeLimit, baseCfg, baseTabuCfg);
             double elapsed = timer.elapsedSeconds();
 
             evaluateSolution(problem, sol, true);
@@ -227,6 +246,7 @@ int main(int argc, char* argv[]) {
     std::string customLogPath;
     std::string customCsvTag;
     SolverConfig baseCfg;
+    TabuConfig baseTabuCfg;
     std::vector<std::string> args;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
@@ -240,6 +260,50 @@ int main(int argc, char* argv[]) {
             customCsvTag = argv[++i];
         } else if (a == "--seed" && i + 1 < argc) {
             baseCfg.seed = static_cast<uint32_t>(std::stoul(argv[++i]));
+            baseTabuCfg.seed = baseCfg.seed;
+        } else if (a == "--tabu-v1") {
+            baseTabuCfg = TabuConfig::presetV1(baseCfg.seed);
+        } else if (a == "--tabu-v2") {
+            baseTabuCfg = TabuConfig::presetV2(baseCfg.seed);
+        } else if (a == "--tabu-v3") {
+            baseTabuCfg = TabuConfig::presetV3(baseCfg.seed);
+        } else if (a == "--tabu-v4") {
+            baseTabuCfg = TabuConfig::presetV4(baseCfg.seed);
+        } else if (a == "--tabu-v5") {
+            baseTabuCfg = TabuConfig::presetV5(baseCfg.seed);
+        } else if (a == "--tabu-v6") {
+            baseTabuCfg = TabuConfig::presetV6(baseCfg.seed);
+        } else if (a == "--move-strat" && i + 1 < argc) {
+            std::string ms = argv[++i];
+            if (ms == "all" || ms == "union") {
+                baseTabuCfg.moveStrategy = MoveStrategy::Union;
+            } else if (ms == "rr" || ms == "roundrobin") {
+                baseTabuCfg.moveStrategy = MoveStrategy::RoundRobin;
+            } else if (ms == "ring" || ms == "tokenring") {
+                baseTabuCfg.moveStrategy = MoveStrategy::TokenRing;
+            }
+        } else if (a == "--no-rev-oropt") {
+            baseTabuCfg.useRevOrOpt = false;
+        } else if (a == "--no-double-bridge") {
+            baseTabuCfg.useDoubleBridgeEsc = false;
+        } else if (a == "--no-timewarp") {
+            baseTabuCfg.useTimeWarpO1 = false;
+        } else if (a == "--no-oropt-swap") {
+            baseTabuCfg.useOrOptAndSwap = false;
+        } else if (a == "--no-granular") {
+            baseTabuCfg.useGranularSearch = false;
+        } else if (a == "--no-osc") {
+            baseTabuCfg.useOscillation = false;
+        } else if (a == "--no-reactive") {
+            baseTabuCfg.useReactiveTabu = false;
+        } else if (a == "--no-div") {
+            baseTabuCfg.useDiversification = false;
+        } else if (a == "--no-pr") {
+            baseTabuCfg.usePathRelinking = false;
+        } else if (a == "--no-ejection") {
+            baseTabuCfg.useEjectionChain = false;
+        } else if (a == "--tabu-k" && i + 1 < argc) {
+            baseTabuCfg.candidateK = std::stoi(argv[++i]);
         } else if (a == "--no-ls") {
             baseCfg.useLocalSearch = false;
         } else if (a == "--no-adaptive") {
@@ -291,23 +355,23 @@ int main(int argc, char* argv[]) {
         if (args.size() >= 4 && customTimeLimit < 0.0) {
             customTimeLimit = std::stod(args[3]);
         }
-        benchmark(mode, solverName, customTimeLimit, numThreads, baseCfg, customCsvTag);
+        benchmark(mode, solverName, customTimeLimit, numThreads, baseCfg, baseTabuCfg, customCsvTag);
         return 0;
     }
 
     if (args.empty()) {
         std::cerr << "Usage:\n"
                   << "  1. Generate dataset: " << argv[0] << " --gen [output_dir]\n"
-                  << "  2. Run benchmark:    " << argv[0] << " --bench [all|small|big] [heuristic|alns] [-t <sec>] [-j <threads>] [--seed <u32>] [--no-ls] [--no-adaptive] [--no-related] [--no-elite]\n"
-                  << "  3. Solve instance:   " << argv[0] << " <input.inp> [output.out] [heuristic|alns] [-t <sec>] [--log <file.log>] [--seed <u32>]\n";
+                  << "  2. Run benchmark:    " << argv[0] << " --bench [all|small|big] [heuristic|alns|tabu] [-t <sec>] [-j <threads>] [--seed <u32>] [--tabu-v1..v5]\n"
+                  << "  3. Solve instance:   " << argv[0] << " <input.inp> [output.out] [heuristic|alns|tabu] [-t <sec>] [--log <file.log>] [--seed <u32>]\n";
         return 1;
     }
 
     std::string inputFile = args[0];
-    std::string outputFile = (args.size() >= 2 && args[1] != "heuristic" && args[1] != "alns") ? args[1] : "";
+    std::string outputFile = (args.size() >= 2 && args[1] != "heuristic" && args[1] != "alns" && args[1] != "tabu") ? args[1] : "";
     std::string solverName = "heuristic";
     for (size_t i = 1; i < args.size(); i++) {
-        if (args[i] == "heuristic" || args[i] == "alns") {
+        if (args[i] == "heuristic" || args[i] == "alns" || args[i] == "tabu") {
             solverName = args[i];
         }
     }
@@ -322,7 +386,7 @@ int main(int argc, char* argv[]) {
               << "' in " << timer.elapsedSeconds() << "s\n";
 
     std::string singleLog;
-    if (solverName == "alns") {
+    if (solverName == "alns" || solverName == "tabu") {
         if (!customLogPath.empty()) {
             auto parentDir = std::filesystem::path(customLogPath).parent_path();
             if (!parentDir.empty()) {
@@ -334,7 +398,7 @@ int main(int argc, char* argv[]) {
             singleLog = "results/logs/last_run.log";
         }
     }
-    Solution sol = solveInstance(problem, solverName, singleLog, customTimeLimit, baseCfg);
+    Solution sol = solveInstance(problem, solverName, singleLog, customTimeLimit, baseCfg, baseTabuCfg);
     sol.debug();
 
     if (!outputFile.empty()) {
