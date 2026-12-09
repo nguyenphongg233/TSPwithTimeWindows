@@ -14,6 +14,7 @@ add_library(tsptw_core
     src/heuristic.cpp
     src/local_search.cpp
     src/alns.cpp
+    src/exact_search.cpp
     src/utils.cpp
 )
 target_include_directories(tsptw_core PUBLIC include)
@@ -43,3 +44,7 @@ if(ALNS_TEST_SIZE GREATER 0)
     target_link_libraries(alns_test PRIVATE tsptw_core)
     add_test(NAME ALNSTest COMMAND alns_test)
 endif()
+
+add_executable(exact_search_test tests/exact_search_test.cpp)
+target_link_libraries(exact_search_test PRIVATE tsptw_core)
+add_test(NAME ExactSearchTest COMMAND exact_search_test)

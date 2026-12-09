@@ -1,5 +1,6 @@
 #include "alns.hpp"
 #include "evaluator.hpp"
+#include "exact_search.hpp"
 #include "heuristic.hpp"
 #include "problem.hpp"
 #include "solution.hpp"
@@ -15,14 +16,30 @@
 #include <thread>
 #include <vector>
 
+bool isKnownSolverName(const std::string& name) {
+    return name == "heuristic" || name == "alns" ||
+           name == "bnb" || name == "dp" || name == "astar" || name == "beam";
+}
+
 Solution solveInstance(const Problem& problem,
                        const std::string& solverName = "heuristic",
                        const std::string& logPath = "",
                        double customTimeLimit = -1.0,
-                       const SolverConfig& baseCfg = SolverConfig{}) {
+                       const SolverConfig& baseCfg = SolverConfig{},
+                       int beamWidth = 64) {
     if (solverName == "heuristic") {
         double initLimit = (customTimeLimit > 0.0) ? customTimeLimit : 2.0;
         return buildInitialSolution(problem, baseCfg.seed, initLimit);
+    }
+    if (solverName == "bnb" || solverName == "dp" || solverName == "astar" || solverName == "beam") {
+        ExactSearchConfig ecfg;
+        ecfg.seed = baseCfg.seed;
+        ecfg.timeLimitSec = (customTimeLimit > 0.0) ? customTimeLimit : 10.0;
+        ecfg.beamWidth = beamWidth;
+        if (solverName == "bnb")   return solveBranchAndBound(problem, ecfg);
+        if (solverName == "dp")    return solveDominanceDP(problem, ecfg);
+        if (solverName == "astar") return solveAStar(problem, ecfg);
+        return solveBeamSearch(problem, ecfg);
     }
     SolverConfig cfg = baseCfg;
     if (customTimeLimit > 0.0) {
@@ -42,7 +59,8 @@ void benchmark(const std::string& mode = "all",
                double customTimeLimit = -1.0,
                int numThreads = 0,
                const SolverConfig& baseCfg = SolverConfig{},
-               const std::string& customCsvTag = "") {
+               const std::string& customCsvTag = "",
+               int beamWidth = 64) {
     std::string inDir = "data/input/";
     std::string outDir = "data/output/" + solverName + "/";
     std::string resDir = "results/";
@@ -140,7 +158,7 @@ void benchmark(const std::string& mode = "all",
 
             Timer timer;
             std::string logPath = (solverName == "alns") ? (logDir + tc.name + ".log") : "";
-            Solution sol = solveInstance(problem, solverName, logPath, customTimeLimit, baseCfg);
+            Solution sol = solveInstance(problem, solverName, logPath, customTimeLimit, baseCfg, beamWidth);
             double elapsed = timer.elapsedSeconds();
 
             evaluateSolution(problem, sol, true);
@@ -224,6 +242,7 @@ void benchmark(const std::string& mode = "all",
 int main(int argc, char* argv[]) {
     double customTimeLimit = -1.0;
     int numThreads = 0;
+    int beamWidth = 64;
     std::string customLogPath;
     std::string customCsvTag;
     SolverConfig baseCfg;
@@ -238,6 +257,8 @@ int main(int argc, char* argv[]) {
             customLogPath = argv[++i];
         } else if (a == "--tag" && i + 1 < argc) {
             customCsvTag = argv[++i];
+        } else if (a == "--beam-width" && i + 1 < argc) {
+            beamWidth = std::max(1, std::stoi(argv[++i]));
         } else if (a == "--seed" && i + 1 < argc) {
             baseCfg.seed = static_cast<uint32_t>(std::stoul(argv[++i]));
         } else if (a == "--no-ls") {
@@ -291,23 +312,23 @@ int main(int argc, char* argv[]) {
         if (args.size() >= 4 && customTimeLimit < 0.0) {
             customTimeLimit = std::stod(args[3]);
         }
-        benchmark(mode, solverName, customTimeLimit, numThreads, baseCfg, customCsvTag);
+        benchmark(mode, solverName, customTimeLimit, numThreads, baseCfg, customCsvTag, beamWidth);
         return 0;
     }
 
     if (args.empty()) {
         std::cerr << "Usage:\n"
                   << "  1. Generate dataset: " << argv[0] << " --gen [output_dir]\n"
-                  << "  2. Run benchmark:    " << argv[0] << " --bench [all|small|big] [heuristic|alns] [-t <sec>] [-j <threads>] [--seed <u32>] [--no-ls] [--no-adaptive] [--no-related] [--no-elite]\n"
-                  << "  3. Solve instance:   " << argv[0] << " <input.inp> [output.out] [heuristic|alns] [-t <sec>] [--log <file.log>] [--seed <u32>]\n";
+                  << "  2. Run benchmark:    " << argv[0] << " --bench [all|small|big] [heuristic|alns|bnb|dp|astar|beam] [-t <sec>] [-j <threads>] [--seed <u32>] [--beam-width <W>]\n"
+                  << "  3. Solve instance:   " << argv[0] << " <input.inp> [output.out] [heuristic|alns|bnb|dp|astar|beam] [-t <sec>] [--log <file.log>] [--seed <u32>] [--beam-width <W>]\n";
         return 1;
     }
 
     std::string inputFile = args[0];
-    std::string outputFile = (args.size() >= 2 && args[1] != "heuristic" && args[1] != "alns") ? args[1] : "";
+    std::string outputFile = (args.size() >= 2 && !isKnownSolverName(args[1])) ? args[1] : "";
     std::string solverName = "heuristic";
     for (size_t i = 1; i < args.size(); i++) {
-        if (args[i] == "heuristic" || args[i] == "alns") {
+        if (isKnownSolverName(args[i])) {
             solverName = args[i];
         }
     }
@@ -334,7 +355,7 @@ int main(int argc, char* argv[]) {
             singleLog = "results/logs/last_run.log";
         }
     }
-    Solution sol = solveInstance(problem, solverName, singleLog, customTimeLimit, baseCfg);
+    Solution sol = solveInstance(problem, solverName, singleLog, customTimeLimit, baseCfg, beamWidth);
     sol.debug();
 
     if (!outputFile.empty()) {
