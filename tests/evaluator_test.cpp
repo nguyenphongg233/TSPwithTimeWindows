@@ -149,6 +149,14 @@ void testEvaluateSuffix() {
     assert(sol.travelCost == expected.travelCost);
     assert(sol.completionTime == expected.completionTime);
     assert(sol.finishTime == expected.finishTime);
+
+    // Out-of-bounds startIdx must fail safely
+    assert(evaluateSuffix(p, sol, p.n + 1) == false);
+
+    // Truncated input stream must fail to load
+    std::istringstream bad("2\n0 10 5\n");
+    Problem badP;
+    assert(badP.loadFromStream(bad) == false);
 }
 
 // 9. Test generateTestCase with TestGenConfig produces 100% feasible planted solutions

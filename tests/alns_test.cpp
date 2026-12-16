@@ -306,6 +306,55 @@ void testALNSEndToEndAndAblationModes() {
     verifyFullMatch(prob, noRelSol);
 }
 
+void testHighCostRegretInsertionAndSmallN() {
+    // High-cost instance where best insertion score > 1,000,000 and only 1 feasible position exists
+    std::istringstream ss(
+        "2\n"
+        "0 2000000 1\n"
+        "2500000 5000000 1\n"
+        "0 1500000 3000000\n"
+        "1500000 0 1500000\n"
+        "3000000 1500000 0\n"
+    );
+    Problem prob;
+    require(prob.loadFromStream(ss), "Failed to load high-cost N=2 instance");
+
+    std::mt19937 rng(7);
+    for (int opType = 0; opType < 2; opType++) {
+        Solution sol(prob.n);
+        sol.route = {1};
+        sol.finishTime = {1500001};
+        sol.travelCost = 1500000;
+        std::vector<int> removed = {2};
+        if (opType == 0) {
+            TwoRegretInsertion op;
+            op.apply(sol, prob, removed, 1, rng);
+        } else {
+            ThreeRegretInsertion op;
+            op.apply(sol, prob, removed, 1, rng);
+        }
+        require(removed.empty(), "Regret insertion must insert feasible high-cost customer");
+        sol.feasible = true;
+        verifyFullMatch(prob, sol);
+    }
+
+    // N = 1 ALNS should return immediately without spinning for timeLimitSec
+    std::istringstream ss1(
+        "1\n"
+        "0 100 5\n"
+        "0 10\n"
+        "10 0\n"
+    );
+    Problem p1;
+    require(p1.loadFromStream(ss1), "Failed to load N=1 instance");
+    SolverConfig cfg1;
+    cfg1.timeLimitSec = 5.0;
+    Timer t;
+    Solution s1 = solveALNS(p1, cfg1);
+    require(t.elapsedSeconds() < 0.5, "ALNS should exit immediately for N <= 1");
+    verifyFullMatch(p1, s1);
+}
+
 }
 
 int main() {
@@ -314,6 +363,7 @@ int main() {
     testElitePoolBehavior();
     testAdaptiveInitTimeoutAndO1Repair();
     testALNSEndToEndAndAblationModes();
+    testHighCostRegretInsertionAndSmallN();
 
     std::cout << "[PASS] All ALNS, LocalSearch & ElitePool unit tests passed successfully!\n";
     return 0;

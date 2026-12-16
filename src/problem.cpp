@@ -13,7 +13,9 @@ bool Problem :: loadFromStream(std :: istream &in){
     std :: vector<Customer> tc(tn + 1);
     std :: vector<int> tt(static_cast<size_t>(tn + 1) * (tn + 1));
 
-    for(int i = 1;i <= tn;i++) in >> tc[i].e >> tc[i].l >> tc[i].s;
+    for(int i = 1;i <= tn;i++){
+        if(!(in >> tc[i].e >> tc[i].l >> tc[i].s))return false;
+    }
     for(int i = 0;i <= tn;i++){
         for(int j = 0;j <= tn;j++){
             if(!(in >> tt[static_cast<size_t> (i) * (tn + 1) + j]))return false;

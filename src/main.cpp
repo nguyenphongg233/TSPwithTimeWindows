@@ -309,6 +309,11 @@ int main(int argc, char* argv[]) {
     if (!args.empty() && args[0] == "--bench") {
         std::string mode = (args.size() >= 2) ? args[1] : "all";
         std::string solverName = (args.size() >= 3) ? args[2] : "heuristic";
+        if (!isKnownSolverName(solverName)) {
+            std::cerr << "Error: Unknown solver '" << solverName
+                      << "'. Expected one of: heuristic, alns, bnb, dp, astar, beam\n";
+            return 1;
+        }
         if (args.size() >= 4 && customTimeLimit < 0.0) {
             customTimeLimit = std::stod(args[3]);
         }

@@ -243,7 +243,8 @@ void RelatedRemoval::apply(Solution &sol, const Problem &prob, std::vector<int> 
     const int k = std::min(removeCount, m);
     if (k <= 0) return;
 
-    if (cachedN != prob.n) {
+    if (cachedProb != &prob || cachedN != prob.n) {
+        cachedProb = &prob;
         cachedN = prob.n;
         int maxL = 1;
         for (int u = 1; u <= prob.n; u++) {
@@ -477,11 +478,12 @@ void GreedyInsertion::apply(Solution &sol, const Problem &prob, std::vector<int>
     uint32_t noiseSeed = 0;
     const int64_t noiseAmp = sampleRepairNoiseAmp(sol, rng, noiseSeed);
 
-    if (rng() % 3 == 0) {
+    const uint32_t orderChoice = rng() % 3;
+    if (orderChoice == 0) {
         std::sort(removed.begin(), removed.end(), [&](int a, int b) {
             return prob.customers[a].l < prob.customers[b].l;
         });
-    } else if (rng() % 3 == 1) {
+    } else if (orderChoice == 1) {
         std::shuffle(removed.begin(), removed.end(), rng);
     }
 
@@ -517,7 +519,7 @@ void TwoRegretInsertion::apply(Solution &sol, const Problem &prob, std::vector<i
     while (!pool.empty()) {
         int bestIdx = -1;
         int bestPos = -1;
-        int64_t maxRegret = -1;
+        int64_t maxRegret = std::numeric_limits<int64_t>::lowest();
         int64_t bestPrimaryScore = std::numeric_limits<int64_t>::max();
 
         for (int i = 0; i < static_cast<int>(pool.size()); i++) {
@@ -526,7 +528,7 @@ void TwoRegretInsertion::apply(Solution &sol, const Problem &prob, std::vector<i
             if (cand.bestPos == -1) continue;
 
             int64_t regret = (cand.secondScore == std::numeric_limits<int64_t>::max())
-                ? (1000000LL - cand.bestScore)
+                ? (1000000000000LL - cand.bestScore)
                 : (cand.secondScore - cand.bestScore);
 
             if (regret > maxRegret || (regret == maxRegret && cand.bestScore < bestPrimaryScore)) {
@@ -565,7 +567,7 @@ void ThreeRegretInsertion::apply(Solution &sol, const Problem &prob, std::vector
     while (!pool.empty()) {
         int bestIdx = -1;
         int bestPos = -1;
-        int64_t maxRegret = -1;
+        int64_t maxRegret = std::numeric_limits<int64_t>::lowest();
         int64_t bestPrimaryScore = std::numeric_limits<int64_t>::max();
 
         for (int i = 0; i < static_cast<int>(pool.size()); i++) {
@@ -574,10 +576,10 @@ void ThreeRegretInsertion::apply(Solution &sol, const Problem &prob, std::vector
             if (cand.bestPos == -1) continue;
 
             const int64_t gap2 = (cand.secondScore == std::numeric_limits<int64_t>::max())
-                ? (1000000LL - cand.bestScore)
+                ? (1000000000000LL - cand.bestScore)
                 : (cand.secondScore - cand.bestScore);
             const int64_t gap3 = (cand.thirdScore == std::numeric_limits<int64_t>::max())
-                ? (1000000LL - cand.bestScore)
+                ? (1000000000000LL - cand.bestScore)
                 : (cand.thirdScore - cand.bestScore);
             const int64_t regret = gap2 + gap3;
 
@@ -798,6 +800,12 @@ Solution ALNS::solve() {
     }
 
     int n = prob.n;
+    if (n <= 1) {
+        if (bestSol.feasible) {
+            evaluateSolution(prob, bestSol, true);
+        }
+        return bestSol;
+    }
     int minRem = std::clamp(static_cast<int>(n * cfg.minDestroyRatio), 2, 12);
     int maxRem = std::max(minRem, std::min(45, static_cast<int>(n * cfg.maxDestroyRatio)));
     std::uniform_int_distribution<int> remDist(minRem, maxRem);

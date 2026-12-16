@@ -36,7 +36,8 @@ struct Solution {
         std::cerr << travelCost << " " << completionTime << " " << feasible << "\n";
         std::cerr << route.size() << "\n";
         for (int i = 0; i < static_cast<int>(route.size()); i++) {
-            std::cerr << route[i] << " " << finishTime[i] << "\n";
+            int64_t ft = (i < static_cast<int>(finishTime.size())) ? finishTime[i] : -1;
+            std::cerr << route[i] << " " << ft << "\n";
         }
     }
 };

@@ -22,6 +22,7 @@ Backends (auto-detected):
 """
 
 import concurrent.futures
+import math
 import os
 import sys
 import time
@@ -99,7 +100,8 @@ def _solve_scipy_highs(n, e, l, s, travel, arcs, time_limit):
     from scipy.sparse import csc_matrix
 
     num_arcs = len(arcs)
-    num_vars = num_arcs + n  # [x_0 .. x_{A-1}, f_1 .. f_n]
+    need_mtz_order = any(i > 0 and cost + s[j] <= 0 for (i, j, cost) in arcs)
+    num_vars = num_arcs + n + (n if need_mtz_order else 0)  # [x_0..x_{A-1}, f_1..f_n, (u_1..u_n)]
 
     c_obj = np.zeros(num_vars, dtype=float)
     integrality = np.zeros(num_vars, dtype=int)
@@ -118,6 +120,10 @@ def _solve_scipy_highs(n, e, l, s, travel, arcs, time_limit):
             return "NOT_FEASIBLE", 0, 0, 0, []
         lb[vi] = float(e[i] + s[i])
         ub[vi] = float(l[i])
+        if need_mtz_order:
+            ui = num_arcs + n + (i - 1)
+            lb[ui] = 1.0
+            ub[ui] = float(n)
 
     rows = []
     cols = []
@@ -185,6 +191,15 @@ def _solve_scipy_highs(n, e, l, s, travel, arcs, time_limit):
             con_lb.append(float(cost + s[j] - big_m))
             con_ub.append(np.inf)
             row_id += 1
+            if need_mtz_order:
+                ui_idx = num_arcs + n + (i - 1)
+                uj_idx = num_arcs + n + (j - 1)
+                rows.extend([row_id, row_id, row_id])
+                cols.extend([uj_idx, ui_idx, k])
+                vals.extend([1.0, -1.0, -float(n)])
+                con_lb.append(float(1 - n))
+                con_ub.append(np.inf)
+                row_id += 1
 
     A = csc_matrix((vals, (rows, cols)), shape=(row_id, num_vars))
     constraints = LinearConstraint(A, np.array(con_lb), np.array(con_ub))
@@ -207,7 +222,8 @@ def _solve_scipy_highs(n, e, l, s, travel, arcs, time_limit):
         return "NOT_FEASIBLE", 0, 0, 0, []
 
     tag = "OPTIMAL" if res.status == 0 else "FEASIBLE"
-    best_bound = int(round(res.mip_dual_bound)) if hasattr(res, "mip_dual_bound") and res.mip_dual_bound is not None else cost
+    raw_bound = getattr(res, "mip_dual_bound", None)
+    best_bound = int(round(raw_bound)) if (raw_bound is not None and math.isfinite(raw_bound)) else cost
     return tag, cost, comp_time, best_bound, route
 
 
@@ -222,12 +238,16 @@ def _solve_ortools_milp(n, e, l, s, travel, arcs, time_limit):
 
     solver.SetTimeLimit(int(max(100, float(time_limit) * 1000.0)))
 
+    need_mtz_order = any(i > 0 and cost + s[j] <= 0 for (i, j, cost) in arcs)
     x = [solver.BoolVar(f"x_{i}_{j}") for (i, j, _c) in arcs]
     f = [None] * (n + 1)
+    u = [None] * (n + 1) if need_mtz_order else None
     for i in range(1, n + 1):
         if e[i] + s[i] > l[i]:
             return "NOT_FEASIBLE", 0, 0, 0, []
         f[i] = solver.NumVar(float(e[i] + s[i]), float(l[i]), f"f_{i}")
+        if need_mtz_order:
+            u[i] = solver.NumVar(1.0, float(n), f"u_{i}")
 
     in_arcs = [[] for _ in range(n + 1)]
     out_arcs = [[] for _ in range(n + 1)]
@@ -254,6 +274,8 @@ def _solve_ortools_milp(n, e, l, s, travel, arcs, time_limit):
         else:
             big_m = max(0, l[i] + cost - e[j])
             solver.Add(f[j] - f[i] - big_m * x[k] >= cost + s[j] - big_m)
+            if need_mtz_order:
+                solver.Add(u[j] - u[i] - float(n) * x[k] >= float(1 - n))
 
     solver.Minimize(sum(arcs[k][2] * x[k] for k in range(len(arcs))))
     status = solver.Solve()
@@ -267,7 +289,8 @@ def _solve_ortools_milp(n, e, l, s, travel, arcs, time_limit):
         return "NOT_FEASIBLE", 0, 0, 0, []
 
     tag = "OPTIMAL" if status == pywraplp.Solver.OPTIMAL else "FEASIBLE"
-    best_bound = int(round(solver.Objective().BestBound()))
+    raw_bound = solver.Objective().BestBound()
+    best_bound = int(round(raw_bound)) if math.isfinite(raw_bound) else cost
     return tag, cost, comp_time, best_bound, route
 
 

@@ -223,7 +223,7 @@ Solution solveBranchAndBound(const Problem &problem,
             if (visited[v]) continue;
             // Exact admissible lookahead feasibility check using shortest-path time lower bound
             const auto &c = problem.customers[v];
-            int64_t arr = curTime + bp.minTimeTo(curNode, v, problem);
+            int64_t arr = bp.hasSP ? (curTime + bp.minTimeTo(curNode, v, problem)) : curTime;
             int64_t start = (arr > c.e) ? arr : static_cast<int64_t>(c.e);
             if (start + c.s > c.l) {
                 ++stats.nodesPruned;
@@ -350,7 +350,7 @@ Solution solveDominanceDP(const Problem &problem,
     // Store surviving Pareto labels per layer for exact path reconstruction
     std::vector<std::vector<Label>> layers(n + 1);
 
-    // Map key: (mask << 5) | node -> list of candidate labels for the next layer
+    // Map key: (mask << 6) | node -> list of candidate labels for the next layer
     auto makeKey = [](uint32_t mask, int node) noexcept -> uint64_t {
         return (static_cast<uint64_t>(mask) << 6) | static_cast<uint64_t>(node);
     };
@@ -588,8 +588,17 @@ Solution solveAStar(const Problem &problem,
         vec.emplace_back(time, g);
     };
 
+    const size_t maxNodes = std::min<size_t>(
+        cfg.maxAStarNodes,
+        static_cast<size_t>(std::numeric_limits<int32_t>::max()));
+    bool timedOut = false;
+
     // Push initial transitions from depot 0
     for (int v = 1; v <= n; ++v) {
+        if (pool.size() >= maxNodes) {
+            timedOut = true;
+            break;
+        }
         int64_t fin = 0;
         if (!stepFeasible(problem, 0, 0, v, fin)) {
             ++stats.nodesPruned;
@@ -607,13 +616,12 @@ Solution solveAStar(const Problem &problem,
         pq.push({g + h, fin, id});
     }
 
-    bool timedOut = false;
     bool provedOptimal = false;
     uint64_t checkCounter = 0;
 
-    while (!pq.empty()) {
+    while (!timedOut && !pq.empty()) {
         if ((++checkCounter & 1023ULL) == 0ULL) {
-            if (timer.isTimeUp(cfg.timeLimitSec) || pool.size() >= cfg.maxAStarNodes) {
+            if (timer.isTimeUp(cfg.timeLimitSec) || pool.size() >= maxNodes) {
                 timedOut = true;
                 break;
             }
@@ -666,7 +674,7 @@ Solution solveAStar(const Problem &problem,
                 continue;
             }
             int64_t h = computeAdmissibleLB64(n, v, nextMask, bp);
-            if (pool.size() >= cfg.maxAStarNodes) {
+            if (pool.size() >= maxNodes) {
                 timedOut = true;
                 break;
             }
@@ -738,7 +746,7 @@ Solution solveBeamSearch(const Problem &problem,
 
     struct ParentRef {
         int32_t parentIdx;
-        int16_t node;
+        int32_t node;
     };
 
     struct BeamState {
@@ -831,7 +839,7 @@ Solution solveBeamSearch(const Problem &problem,
                     int u = urgentBuf[ui];
                     if (u == v) continue;
                     const auto &cu = problem.customers[u];
-                    int64_t arrU = fin + bp.minTimeTo(v, u, problem);
+                    int64_t arrU = bp.hasSP ? (fin + bp.minTimeTo(v, u, problem)) : fin;
                     int64_t startU = (arrU > cu.e) ? arrU : static_cast<int64_t>(cu.e);
                     if (startU + cu.s > cu.l) {
                         safe = false;
@@ -915,7 +923,7 @@ Solution solveBeamSearch(const Problem &problem,
         for (const auto &c : uniqueCands) {
             const auto &parent = beam[c.parentBeamIdx];
             int32_t hIdx = static_cast<int32_t>(layerHist.size());
-            layerHist.push_back({parent.histIdx, static_cast<int16_t>(c.nextNode)});
+            layerHist.push_back({parent.histIdx, c.nextNode});
 
             BeamState ns;
             ns.visited = parent.visited;
