@@ -14,6 +14,7 @@ add_library(tsptw_core
     src/heuristic.cpp
     src/local_search.cpp
     src/alns.cpp
+    src/tabu_search.cpp
     src/utils.cpp
 )
 target_include_directories(tsptw_core PUBLIC include)
@@ -42,4 +43,11 @@ if(ALNS_TEST_SIZE GREATER 0)
     add_executable(alns_test tests/alns_test.cpp)
     target_link_libraries(alns_test PRIVATE tsptw_core)
     add_test(NAME ALNSTest COMMAND alns_test)
+endif()
+
+file(SIZE "${CMAKE_CURRENT_SOURCE_DIR}/tests/tabu_test.cpp" TABU_TEST_SIZE)
+if(TABU_TEST_SIZE GREATER 0)
+    add_executable(tabu_test tests/tabu_test.cpp)
+    target_link_libraries(tabu_test PRIVATE tsptw_core)
+    add_test(NAME TabuTest COMMAND tabu_test)
 endif()
