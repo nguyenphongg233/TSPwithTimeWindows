@@ -12,6 +12,7 @@ Desktop.ini
 *.swp
 *.swo
 *~
+.codegraph/
 
 # ==============================================================================
 # C++ / CMake Build Artifacts & Local Compile Commands

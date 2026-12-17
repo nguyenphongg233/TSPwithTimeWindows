@@ -69,6 +69,7 @@ struct SegmentRemoval : public DestroyOperator {
 };
 
 struct RelatedRemoval : public DestroyOperator {
+    const Problem *cachedProb = nullptr;
     int cachedN = -1;
     double invMaxTravel = 1.0;
     double invMaxTimeSpan = 1.0;

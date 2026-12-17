@@ -327,6 +327,7 @@ RouteSolution solveSA(const Instance &inst, const SAConfig &cfg, SAStats *outSta
     std::uniform_real_distribution<double> u01(0.0, 1.0);
 
     const double baseTemp = std::max(1.0, cfg.initTempFactor * inst.avgTravelCost);
+    double cycleStartTemp = baseTemp;
     double temp = baseTemp;
     double lambda = std::clamp(cfg.initialLambda, cfg.minLambda, cfg.maxLambda);
 
@@ -343,7 +344,11 @@ RouteSolution solveSA(const Instance &inst, const SAConfig &cfg, SAStats *outSta
             // Smooth exponential cooling tied to remaining time in the current heating cycle.
             const double cycleDuration = std::max(0.05, cfg.timeLimitSec - lastReheatTime);
             const double progress = std::clamp((elapsed - lastReheatTime) / cycleDuration, 0.0, 1.0);
-            temp = baseTemp * std::pow(cfg.minTemp / baseTemp, progress);
+            if (cycleStartTemp > cfg.minTemp) {
+                temp = cycleStartTemp * std::pow(cfg.minTemp / cycleStartTemp, progress);
+            } else {
+                temp = cfg.minTemp;
+            }
             if (temp < cfg.minTemp) temp = cfg.minTemp;
         }
 
@@ -414,7 +419,8 @@ RouteSolution solveSA(const Instance &inst, const SAConfig &cfg, SAStats *outSta
             stagnantCount = 0;
             stats.reheats++;
             lastReheatTime = timer.elapsedSeconds();
-            temp = baseTemp * 0.6;
+            cycleStartTemp = std::max(cfg.minTemp, baseTemp * 0.6);
+            temp = cycleStartTemp;
 
             // Restart from best known tour and apply a few random relocate kicks.
             curr = hasFeasible ? bestFeasible : bestOverall;

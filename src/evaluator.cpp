@@ -49,7 +49,8 @@ bool evaluateSuffix(const Problem& problem, Solution& sol, int startIdx) {
     if (startIdx <= 0) {
         return evaluateSolution(problem, sol, false);
     }
-    if (static_cast<int>(sol.route.size()) != problem.n ||
+    if (startIdx > problem.n ||
+        static_cast<int>(sol.route.size()) != problem.n ||
         static_cast<int>(sol.finishTime.size()) != problem.n) {
         sol.feasible = false;
         return false;

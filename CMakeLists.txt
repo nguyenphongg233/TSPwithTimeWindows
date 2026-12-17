@@ -15,6 +15,7 @@ add_library(tsptw_core
     src/local_search.cpp
     src/alns.cpp
     src/tabu_search.cpp
+    src/exact_search.cpp
     src/utils.cpp
 )
 target_include_directories(tsptw_core PUBLIC include)
@@ -51,3 +52,7 @@ if(TABU_TEST_SIZE GREATER 0)
     target_link_libraries(tabu_test PRIVATE tsptw_core)
     add_test(NAME TabuTest COMMAND tabu_test)
 endif()
+
+add_executable(exact_search_test tests/exact_search_test.cpp)
+target_link_libraries(exact_search_test PRIVATE tsptw_core)
+add_test(NAME ExactSearchTest COMMAND exact_search_test)

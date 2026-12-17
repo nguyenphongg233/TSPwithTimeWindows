@@ -717,7 +717,7 @@ bool LocalSearchEngine::swapMoves(Solution &sol, std::mt19937 &rng, const Timer 
         const int prevI = (i == 0) ? 0 : sol.route[i - 1];
 
         bool improved = false;
-        if (i + 1 < n && isCompatible(sol.route[i + 1], u)) {
+        if (i + 1 < n) {
             const int nextI = sol.route[i + 1];
             const int64_t oldI = static_cast<int64_t>(prob_.getTravel(prevI, u)) + prob_.getTravel(u, nextI);
             const int64_t maxStartU = tightL_[u] - prob_.customers[u].s;
@@ -890,7 +890,7 @@ bool LocalSearchEngine::twoOpt(Solution &sol, std::mt19937 &rng, const Timer &ti
             if (!isCompatible(last, sol.route[r - 1])) {
                 break;
             }
-            if (!isCompatible(prevL, last) || !isCompatible(last, first)) {
+            if (!isCompatible(prevL, last)) {
                 continue;
             }
             if (r + 1 < n && !isCompatible(first, sol.route[r + 1])) {
