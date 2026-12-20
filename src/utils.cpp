@@ -11,7 +11,7 @@
 #include <sstream>
 #include <vector>
 
-Problem generateTestCase(int n, const TestGenConfig& cfg, Solution* outPlantedSol) {
+Problem generateTestCase(int n, const TestGenConfig &cfg, Solution *outPlantedSol) {
     Problem p(n);
     if (n <= 0) return p;
 
@@ -23,7 +23,8 @@ Problem generateTestCase(int n, const TestGenConfig& cfg, Solution* outPlantedSo
     std::uniform_int_distribution<int> waitDist(0, std::max(0, cfg.maxWaitTime));
     std::uniform_int_distribution<int> pctDist(1, 100);
 
-    std::vector<int> x(n + 1), y(n + 1);
+    std::vector<int> x(static_cast<size_t>(n + 1));
+    std::vector<int> y(static_cast<size_t>(n + 1));
     for (int i = 0; i <= n; i++) {
         x[i] = coordDist(rng);
         y[i] = coordDist(rng);
@@ -34,9 +35,9 @@ Problem generateTestCase(int n, const TestGenConfig& cfg, Solution* outPlantedSo
             if (i == j) {
                 p.travel[static_cast<size_t>(i) * (n + 1) + j] = 0;
             } else {
-                double dx = static_cast<double>(x[i] - x[j]);
-                double dy = static_cast<double>(y[i] - y[j]);
-                int dist = static_cast<int>(std::hypot(dx, dy)) + 1;
+                const int64_t dx = static_cast<int64_t>(x[j]) - x[i];
+                const int64_t dy = static_cast<int64_t>(y[j]) - y[i];
+                const int dist = static_cast<int>(std::sqrt(static_cast<double>(dx * dx + dy * dy))) + 1;
                 p.travel[static_cast<size_t>(i) * (n + 1) + j] = dist;
             }
         }
@@ -48,24 +49,24 @@ Problem generateTestCase(int n, const TestGenConfig& cfg, Solution* outPlantedSo
     }
 
     std::vector<int> plantedRoute;
-    plantedRoute.reserve(n);
-    std::vector<bool> visited(n + 1, false);
+    plantedRoute.reserve(static_cast<size_t>(n));
+    std::vector<bool> visited(static_cast<size_t>(n + 1), false);
     int curr = 0;
 
-    int topK = std::max(1, cfg.nearestK);
+    const int topK = std::max(1, cfg.nearestK);
     for (int step = 0; step < n; step++) {
         std::vector<std::pair<int, int>> candidates;
-        candidates.reserve(n - step);
+        candidates.reserve(static_cast<size_t>(n - step));
         for (int u = 1; u <= n; u++) {
             if (!visited[u]) {
                 candidates.push_back({p.getTravel(curr, u), u});
             }
         }
 
-        int k = std::min(topK, static_cast<int>(candidates.size()));
+        const int k = std::min(topK, static_cast<int>(candidates.size()));
         std::partial_sort(candidates.begin(), candidates.begin() + k, candidates.end());
         std::uniform_int_distribution<int> pickDist(0, k - 1);
-        int chosen = candidates[pickDist(rng)].second;
+        const int chosen = candidates[pickDist(rng)].second;
 
         visited[chosen] = true;
         plantedRoute.push_back(chosen);
@@ -75,19 +76,19 @@ Problem generateTestCase(int n, const TestGenConfig& cfg, Solution* outPlantedSo
     int64_t currentTime = 0;
     int prev = 0;
     for (int u : plantedRoute) {
-        int64_t arrival = currentTime + p.getTravel(prev, u);
+        const int64_t arrival = currentTime + p.getTravel(prev, u);
 
         int64_t startService = arrival;
         if (pctDist(rng) <= cfg.waitChancePct) {
             startService = arrival + waitDist(rng);
             p.customers[u].e = static_cast<int>(startService);
         } else {
-            int earlySlack = slackDist(rng);
+            const int earlySlack = slackDist(rng);
             p.customers[u].e = static_cast<int>(std::max<int64_t>(0, arrival - earlySlack));
         }
 
-        int64_t finishService = startService + p.customers[u].s;
-        int lateSlack = slackDist(rng);
+        const int64_t finishService = startService + p.customers[u].s;
+        const int lateSlack = slackDist(rng);
         p.customers[u].l = static_cast<int>(finishService + lateSlack);
 
         currentTime = finishService;
@@ -103,7 +104,7 @@ Problem generateTestCase(int n, const TestGenConfig& cfg, Solution* outPlantedSo
     return p;
 }
 
-bool saveProblemToFile(const Problem& problem, const std::string& filename) {
+bool saveProblemToFile(const Problem &problem, const std::string &filename) {
     std::ofstream out(filename);
     if (!out.is_open()) return false;
 
@@ -124,7 +125,7 @@ bool saveProblemToFile(const Problem& problem, const std::string& filename) {
     return out.good();
 }
 
-bool generateDataset(const std::string& outputDir) {
+bool generateDataset(const std::string &outputDir) {
     std::filesystem::create_directories(outputDir);
 
     std::ofstream refOut(outputDir + "/reference_costs.csv");
@@ -155,8 +156,8 @@ bool generateDataset(const std::string& outputDir) {
                 cfg.waitChancePct = 10;
             }
 
-            std::string fname = "n" + std::to_string(n) + "_" + formatIndex(idx) + ".inp";
-            std::string fullPath = outputDir + "/" + fname;
+            const std::string fname = "n" + std::to_string(n) + "_" + formatIndex(idx) + ".inp";
+            const std::string fullPath = outputDir + "/" + fname;
 
             Solution planted(n);
             Problem p = generateTestCase(n, cfg, &planted);
@@ -182,15 +183,15 @@ bool generateDataset(const std::string& outputDir) {
     const std::vector<int> largeSizes = {200, 500, 1000};
 
     for (int n : largeSizes) {
-        for (const auto& prof : profiles) {
+        for (const auto &prof : profiles) {
             for (int idx = 1; idx <= 5; idx++) {
                 TestGenConfig cfg;
                 cfg.seed = static_cast<uint32_t>(n * 1000 + prof.seedOffset + idx);
                 cfg.windowSlack = prof.slack;
                 cfg.waitChancePct = prof.waitPct;
 
-                std::string fname = "n" + std::to_string(n) + "_" + prof.name + "_" + formatIndex(idx) + ".inp";
-                std::string fullPath = outputDir + "/" + fname;
+                const std::string fname = "n" + std::to_string(n) + "_" + prof.name + "_" + formatIndex(idx) + ".inp";
+                const std::string fullPath = outputDir + "/" + fname;
 
                 Solution planted(n);
                 Problem p = generateTestCase(n, cfg, &planted);

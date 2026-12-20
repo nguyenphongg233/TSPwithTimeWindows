@@ -11,12 +11,14 @@ add_compile_options(-O3 -Wall -Wextra)
 add_library(tsptw_core
     src/problem.cpp
     src/evaluator.cpp
+    src/spatio_temporal_graph.cpp
     src/heuristic.cpp
     src/local_search.cpp
     src/alns.cpp
     src/tabu_search.cpp
     src/exact_search.cpp
     src/utils.cpp
+    src/telemetry.cpp
 )
 target_include_directories(tsptw_core PUBLIC include)
 
@@ -56,3 +58,7 @@ endif()
 add_executable(exact_search_test tests/exact_search_test.cpp)
 target_link_libraries(exact_search_test PRIVATE tsptw_core)
 add_test(NAME ExactSearchTest COMMAND exact_search_test)
+
+add_executable(telemetry_test tests/telemetry_test.cpp)
+target_link_libraries(telemetry_test PRIVATE tsptw_core)
+add_test(NAME TelemetryTest COMMAND telemetry_test)

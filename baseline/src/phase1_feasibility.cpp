@@ -109,6 +109,8 @@ int64_t Phase1Feasibility::runPenaltyLocalSearch(std::vector<int> &tour,
         }
 
         bool keepStage = true;
+        const int savedVSize = vSize;
+        const int savedSSize = sSize;
 
         while (keepStage && vSize > 0) {
             if ((++stepCounter & 31) == 0 && timer.elapsedSeconds() >= timeLimitSec) {
@@ -190,8 +192,8 @@ int64_t Phase1Feasibility::runPenaltyLocalSearch(std::vector<int> &tour,
         if (timer.elapsedSeconds() >= timeLimitSec) break;
 
         if (vSize == 0 && sSize == 0) {
-            vSize = static_cast<int>(violatedPositions_.size());
-            sSize = static_cast<int>(satisfiedPositions_.size());
+            vSize = savedVSize;
+            sSize = savedSSize;
         }
 
         while (keepStage && vSize > 0) {

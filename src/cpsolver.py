@@ -1,5 +1,4 @@
 import concurrent.futures
-import math
 import os
 import sys
 import time
@@ -10,8 +9,6 @@ def solve_tsptw_cp(input_data, time_limit=30.0, num_workers=8):
     t0 = time.perf_counter()
     model = cp_model.CpModel()
     n = input_data[0]
-    if n == 0:
-        return "OPTIMAL", 0, 0, 0, time.perf_counter() - t0, []
     idx = 1
 
     e = [0] * (n + 1)
@@ -23,15 +20,12 @@ def solve_tsptw_cp(input_data, time_limit=30.0, num_workers=8):
         e[i] = input_data[idx]
         l[i] = input_data[idx + 1]
         s[i] = input_data[idx + 2]
-        if e[i] + s[i] > l[i]:
-            return "NOT_FEASIBLE", 0, 0, 0, time.perf_counter() - t0, []
         f.append(model.new_int_var(e[i] + s[i], l[i], f"f_{i}"))
         idx += 3
 
+    ord_var = [None] + [model.new_int_var(1, n, f"ord_{i}") for i in range(1, n + 1)]
     x = [[0] * (n + 1) for _ in range(n + 1)]
     obj_terms = []
-    need_mtz_order = False
-    active_arcs = []
 
     for i in range(n + 1):
         row_offset = idx + i * (n + 1)
@@ -44,16 +38,11 @@ def solve_tsptw_cp(input_data, time_limit=30.0, num_workers=8):
                 var = model.new_bool_var(f"x_{i}_{j}")
                 x[i][j] = var
                 model.add(f[j] >= f[i] + c + s[j]).only_enforce_if(var)
+                if i == 0:
+                    model.add(ord_var[j] == 1).only_enforce_if(var)
+                else:
+                    model.add(ord_var[j] >= ord_var[i] + 1).only_enforce_if(var)
                 obj_terms.append(c * var)
-                active_arcs.append((i, j, var))
-                if i > 0 and c + s[j] <= 0:
-                    need_mtz_order = True
-
-    if need_mtz_order:
-        u = [None] + [model.new_int_var(1, n, f"u_{i}") for i in range(1, n + 1)]
-        for i, j, var in active_arcs:
-            if i > 0:
-                model.add(u[j] >= u[i] + 1).only_enforce_if(var)
 
     for j in range(1, n + 1):
         in_vars = [x[i][j] for i in range(n + 1) if not isinstance(x[i][j], int)]
@@ -79,43 +68,22 @@ def solve_tsptw_cp(input_data, time_limit=30.0, num_workers=8):
     if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         tag = "OPTIMAL" if status == cp_model.OPTIMAL else "FEASIBLE"
         route = []
-        seen = set()
         curr = 0
         for _ in range(n):
-            found_next = False
             for nxt in range(1, n + 1):
                 if not isinstance(x[curr][nxt], int) and solver.value(x[curr][nxt]) == 1:
-                    if nxt in seen:
-                        return "NOT_FEASIBLE", 0, 0, 0, total_wall, []
-                    seen.add(nxt)
                     route.append(nxt)
                     curr = nxt
-                    found_next = True
                     break
-            if not found_next:
-                return "NOT_FEASIBLE", 0, 0, 0, total_wall, []
-
-        if len(route) != n:
-            return "NOT_FEASIBLE", 0, 0, 0, total_wall, []
-
-        # Recompute exact travel cost and earliest feasible completion time
-        cur_time = 0
-        cost = 0
-        prev = 0
-        for node in route:
-            c = input_data[1 + 3 * n + prev * (n + 1) + node]
-            cost += c
-            arr = cur_time + c
-            start = arr if arr > e[node] else e[node]
-            fin = start + s[node]
-            if fin > l[node]:
-                return "NOT_FEASIBLE", 0, 0, 0, total_wall, []
-            cur_time = fin
-            prev = node
-
-        raw_bound = solver.best_objective_bound
-        best_bound = int(round(raw_bound)) if math.isfinite(raw_bound) else cost
-        return tag, cost, cur_time, best_bound, total_wall, route
+        if len(route) != n or len(set(route)) != n:
+            return "INCONSISTENT", 0, 0, 0, total_wall, []
+        cost = int(sum(
+            input_data[1 + 3 * n + (0 if k == 0 else route[k - 1]) * (n + 1) + route[k]]
+            for k in range(n)
+        ))
+        completion_time = int(solver.value(f[curr])) if curr != 0 else 0
+        best_bound = int(round(solver.best_objective_bound))
+        return tag, cost, completion_time, best_bound, total_wall, route
 
     return "NOT_FEASIBLE", 0, 0, 0, total_wall, []
 

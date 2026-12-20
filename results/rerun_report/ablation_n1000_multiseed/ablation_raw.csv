@@ -1,0 +1,751 @@
+variant,label,category,seed,instance,group,feasible,travel_cost,completion_time,ttb_sec,total_iters,runtime_sec
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,42,n1000_tight_01,tight,1,59718,80027,0.0019,210770,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,42,n1000_tight_02,tight,1,60526,80760,0.0023,212059,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,42,n1000_tight_03,tight,1,60816,81016,0.2641,227293,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,42,n1000_tight_04,tight,1,60501,80482,0.2633,213690,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,42,n1000_tight_05,tight,1,59455,79931,0.0201,215840,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,42,n1000_med_01,med,1,57739,82684,0.6817,166740,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,42,n1000_med_02,med,1,55188,80200,1.2670,148081,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,42,n1000_med_03,med,1,54520,79622,2.6074,168980,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,42,n1000_med_04,med,1,55741,79935,1.2366,174043,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,42,n1000_med_05,med,1,56111,80580,1.9991,154410,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,42,n1000_wide_01,wide,1,47865,78489,15.0641,104528,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,42,n1000_wide_02,wide,1,45604,76330,12.9796,98993,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,42,n1000_wide_03,wide,1,46580,77646,24.6439,96706,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,42,n1000_wide_04,wide,1,45500,79287,13.2220,98889,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,42,n1000_wide_05,wide,1,45498,76745,4.7508,95305,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,43,n1000_tight_01,tight,1,59718,80027,0.0031,203799,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,43,n1000_tight_02,tight,1,60526,80760,0.0030,202675,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,43,n1000_tight_03,tight,1,60816,81016,0.2623,197254,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,43,n1000_tight_04,tight,1,60501,80482,0.1093,204479,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,43,n1000_tight_05,tight,1,59455,79931,0.0228,211365,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,43,n1000_med_01,med,1,57739,82684,0.6666,158475,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,43,n1000_med_02,med,1,55188,80200,3.5004,141679,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,43,n1000_med_03,med,1,54520,79622,2.2037,155750,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,43,n1000_med_04,med,1,55741,79935,0.7251,157691,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,43,n1000_med_05,med,1,56111,80580,2.9408,143986,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,43,n1000_wide_01,wide,1,47874,78489,11.4310,95400,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,43,n1000_wide_02,wide,1,45604,76330,8.4334,89490,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,43,n1000_wide_03,wide,1,46561,77646,5.8764,89625,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,43,n1000_wide_04,wide,1,45500,79287,12.5592,90365,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,43,n1000_wide_05,wide,1,45498,76745,5.6130,90009,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,44,n1000_tight_01,tight,1,59718,80027,0.0028,204484,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,44,n1000_tight_02,tight,1,60526,80760,0.0026,204599,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,44,n1000_tight_03,tight,1,60816,81016,0.2619,210165,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,44,n1000_tight_04,tight,1,60501,80482,0.0461,206169,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,44,n1000_tight_05,tight,1,59455,79931,0.0265,211689,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,44,n1000_med_01,med,1,57739,82684,0.7202,162089,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,44,n1000_med_02,med,1,55188,80200,3.8163,142011,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,44,n1000_med_03,med,1,54520,79622,0.7700,162042,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,44,n1000_med_04,med,1,55741,79935,0.8964,165578,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,44,n1000_med_05,med,1,56111,80580,3.5848,149250,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,44,n1000_wide_01,wide,1,47865,78489,14.5930,101325,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,44,n1000_wide_02,wide,1,45604,76330,8.4870,95231,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,44,n1000_wide_03,wide,1,46561,77646,4.5603,104256,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,44,n1000_wide_04,wide,1,45500,79287,6.7458,97498,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,44,n1000_wide_05,wide,1,45498,76745,19.6234,94850,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,45,n1000_tight_01,tight,1,59718,80027,0.0033,199047,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,45,n1000_tight_02,tight,1,60526,80760,0.0035,199478,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,45,n1000_tight_03,tight,1,60816,81016,0.2624,209098,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,45,n1000_tight_04,tight,1,60501,80482,0.2632,202520,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,45,n1000_tight_05,tight,1,59455,79931,0.0313,207425,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,45,n1000_med_01,med,1,57739,82684,1.1906,153874,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,45,n1000_med_02,med,1,55188,80200,1.6168,141399,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,45,n1000_med_03,med,1,54520,79622,0.6420,157150,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,45,n1000_med_04,med,1,55741,79935,1.2127,162365,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,45,n1000_med_05,med,1,56111,80580,1.0389,145072,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,45,n1000_wide_01,wide,1,47865,78489,16.3560,97560,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,45,n1000_wide_02,wide,1,45604,76330,16.0455,91065,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,45,n1000_wide_03,wide,1,46561,77646,11.1530,92276,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,45,n1000_wide_04,wide,1,45503,79287,1.2017,92735,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,45,n1000_wide_05,wide,1,45498,76745,5.2609,92244,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,46,n1000_tight_01,tight,1,59718,80027,0.0055,206897,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,46,n1000_tight_02,tight,1,60526,80760,0.0032,200950,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,46,n1000_tight_03,tight,1,60816,81016,0.1783,217668,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,46,n1000_tight_04,tight,1,60501,80482,0.0117,206025,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,46,n1000_tight_05,tight,1,59455,79931,0.0445,208693,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,46,n1000_med_01,med,1,57739,82684,2.4890,157695,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,46,n1000_med_02,med,1,55188,80200,7.8933,145198,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,46,n1000_med_03,med,1,54520,79622,0.9490,160215,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,46,n1000_med_04,med,1,55741,79935,0.5748,164710,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,46,n1000_med_05,med,1,56111,80580,2.5408,147525,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,46,n1000_wide_01,wide,1,47865,78489,15.8949,100751,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,46,n1000_wide_02,wide,1,45601,76330,14.5398,94301,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,46,n1000_wide_03,wide,1,46580,77646,14.7502,93511,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,46,n1000_wide_04,wide,1,45500,79287,8.1165,96825,30.0000
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,46,n1000_wide_05,wide,1,45498,76745,3.4560,94150,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,42,n1000_tight_01,tight,1,59718,80027,0.0024,191084,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,42,n1000_tight_02,tight,1,60526,80760,0.0044,184528,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,42,n1000_tight_03,tight,1,60816,81016,0.2622,198530,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,42,n1000_tight_04,tight,1,60501,80482,0.2619,187139,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,42,n1000_tight_05,tight,1,59455,79931,0.0242,195708,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,42,n1000_med_01,med,1,57739,82684,0.7216,148239,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,42,n1000_med_02,med,1,55188,80200,3.2692,132007,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,42,n1000_med_03,med,1,54520,79622,1.3691,149091,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,42,n1000_med_04,med,1,55741,79935,0.8027,155134,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,42,n1000_med_05,med,1,56111,80580,3.1150,134045,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,42,n1000_wide_01,wide,1,47865,78489,16.9925,94076,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,42,n1000_wide_02,wide,1,45604,76330,8.4825,85510,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,42,n1000_wide_03,wide,1,46580,77646,4.7455,84846,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,42,n1000_wide_04,wide,1,45500,79287,2.6892,88634,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,42,n1000_wide_05,wide,1,45498,76745,7.4258,84947,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,43,n1000_tight_01,tight,1,59718,80027,0.0029,180540,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,43,n1000_tight_02,tight,1,60526,80760,0.0030,173500,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,43,n1000_tight_03,tight,1,60816,81016,0.2637,188619,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,43,n1000_tight_04,tight,1,60501,80482,0.1310,170576,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,43,n1000_tight_05,tight,1,59455,79931,0.0345,180675,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,43,n1000_med_01,med,1,57739,82684,1.5172,132978,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,43,n1000_med_02,med,1,55188,80200,2.3052,118763,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,43,n1000_med_03,med,1,54520,79622,1.0079,135963,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,43,n1000_med_04,med,1,55741,79935,1.0380,140109,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,43,n1000_med_05,med,1,56111,80580,2.0608,122231,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,43,n1000_wide_01,wide,1,47865,78489,8.1400,83765,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,43,n1000_wide_02,wide,1,45604,76330,13.3130,78855,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,43,n1000_wide_03,wide,1,46561,77646,6.8767,77594,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,43,n1000_wide_04,wide,1,45500,79287,5.3141,80278,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,43,n1000_wide_05,wide,1,45498,76745,4.1846,77594,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,44,n1000_tight_01,tight,1,59718,80027,0.0043,185565,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,44,n1000_tight_02,tight,1,60526,80760,0.0031,181442,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,44,n1000_tight_03,tight,1,60816,81016,0.2625,197235,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,44,n1000_tight_04,tight,1,60501,80482,0.0451,185565,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,44,n1000_tight_05,tight,1,59455,79931,0.0247,194132,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,44,n1000_med_01,med,1,57739,82684,0.8272,142929,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,44,n1000_med_02,med,1,55188,80200,2.9581,137541,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,44,n1000_med_03,med,1,54520,79622,0.6652,148995,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,44,n1000_med_04,med,1,55741,79935,1.1467,152964,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,44,n1000_med_05,med,1,56111,80580,2.6515,133120,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,44,n1000_wide_01,wide,1,47865,78489,7.3056,90759,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,44,n1000_wide_02,wide,1,45604,76330,15.2650,85642,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,44,n1000_wide_03,wide,1,46580,77646,9.4978,84459,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,44,n1000_wide_04,wide,1,45492,79287,19.0730,86782,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,44,n1000_wide_05,wide,1,45498,76745,6.1485,84875,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,45,n1000_tight_01,tight,1,59718,80027,0.0034,183124,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,45,n1000_tight_02,tight,1,60526,80760,0.0051,177071,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,45,n1000_tight_03,tight,1,60816,81016,0.2625,189562,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,45,n1000_tight_04,tight,1,60501,80482,0.2637,178649,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,45,n1000_tight_05,tight,1,59455,79931,0.0390,188895,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,45,n1000_med_01,med,1,57739,82684,4.0316,145445,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,45,n1000_med_02,med,1,55188,80200,9.7461,130761,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,45,n1000_med_03,med,1,54520,79622,0.5724,143744,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,45,n1000_med_04,med,1,55741,79935,0.8414,151750,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,45,n1000_med_05,med,1,56111,80580,2.7127,131786,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,45,n1000_wide_01,wide,1,47865,78489,11.4087,90494,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,45,n1000_wide_02,wide,1,45604,76330,4.1125,84298,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,45,n1000_wide_03,wide,1,46580,77646,2.8398,83400,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,45,n1000_wide_04,wide,1,45500,79287,14.7076,86048,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,45,n1000_wide_05,wide,1,45498,76745,7.5153,84482,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,46,n1000_tight_01,tight,1,59718,80027,0.0037,185831,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,46,n1000_tight_02,tight,1,60526,80760,0.0049,181620,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,46,n1000_tight_03,tight,1,60816,81016,0.1979,198000,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,46,n1000_tight_04,tight,1,60501,80482,0.0143,181830,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,46,n1000_tight_05,tight,1,59455,79931,0.0424,190050,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,46,n1000_med_01,med,1,57739,82684,1.2915,147290,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,46,n1000_med_02,med,1,55188,80200,4.5032,129436,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,46,n1000_med_03,med,1,54520,79622,0.7648,146606,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,46,n1000_med_04,med,1,55741,79935,1.0382,152871,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,46,n1000_med_05,med,1,56111,80580,2.6582,130896,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,46,n1000_wide_01,wide,1,47865,78489,22.9255,91552,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,46,n1000_wide_02,wide,1,45604,76330,5.2936,84090,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,46,n1000_wide_03,wide,1,46561,77646,22.0212,81780,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,46,n1000_wide_04,wide,1,45500,79287,22.5389,84044,30.0000
+01_no_random_removal,w/o Random Removal,Destroy,46,n1000_wide_05,wide,1,45498,76745,4.9394,84201,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,42,n1000_tight_01,tight,1,59718,80027,0.0025,188073,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,42,n1000_tight_02,tight,1,60526,80760,0.0022,186525,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,42,n1000_tight_03,tight,1,60816,81016,0.2612,193542,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,42,n1000_tight_04,tight,1,60501,80482,0.2624,186775,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,42,n1000_tight_05,tight,1,59455,79931,0.0264,195310,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,42,n1000_med_01,med,1,57739,82684,1.6129,152001,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,42,n1000_med_02,med,1,55188,80200,1.6065,135607,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,42,n1000_med_03,med,1,54520,79622,0.6034,151480,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,42,n1000_med_04,med,1,55741,79935,0.6461,155990,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,42,n1000_med_05,med,1,56111,80580,1.9157,137064,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,42,n1000_wide_01,wide,1,47918,78489,13.6426,98616,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,42,n1000_wide_02,wide,1,45624,76330,23.2017,92573,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,42,n1000_wide_03,wide,1,46957,77646,21.0721,93152,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,42,n1000_wide_04,wide,1,45500,79287,7.0892,93323,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,42,n1000_wide_05,wide,1,45498,76745,11.3671,91680,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,43,n1000_tight_01,tight,1,59718,80027,0.0041,177201,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,43,n1000_tight_02,tight,1,60526,80760,0.0049,176490,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,43,n1000_tight_03,tight,1,60816,81016,0.2636,184240,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,43,n1000_tight_04,tight,1,60501,80482,0.1284,177431,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,43,n1000_tight_05,tight,1,59455,79931,0.0591,179913,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,43,n1000_med_01,med,1,57739,82684,1.4488,145179,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,43,n1000_med_02,med,1,55188,80200,3.6362,125586,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,43,n1000_med_03,med,1,54520,79622,2.5130,144110,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,43,n1000_med_04,med,1,55741,79935,0.5902,147746,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,43,n1000_med_05,med,1,56111,80580,14.5423,131145,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,43,n1000_wide_01,wide,1,47874,78489,20.3712,89025,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,43,n1000_wide_02,wide,1,45605,76330,27.7066,86417,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,43,n1000_wide_03,wide,1,46561,77646,26.3866,90060,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,43,n1000_wide_04,wide,1,45500,79287,11.1956,91950,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,43,n1000_wide_05,wide,1,45506,76745,5.2771,90765,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,44,n1000_tight_01,tight,1,59718,80027,0.0028,184835,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,44,n1000_tight_02,tight,1,60526,80760,0.0049,184640,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,44,n1000_tight_03,tight,1,60816,81016,0.2639,195685,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,44,n1000_tight_04,tight,1,60501,80482,0.0506,186692,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,44,n1000_tight_05,tight,1,59455,79931,0.0315,192038,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,44,n1000_med_01,med,1,57739,82684,2.7986,144208,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,44,n1000_med_02,med,1,55188,80200,3.5965,134060,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,44,n1000_med_03,med,1,54520,79622,0.5185,150690,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,44,n1000_med_04,med,1,55741,79935,0.7164,152145,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,44,n1000_med_05,med,1,56111,80580,3.1878,137719,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,44,n1000_wide_01,wide,1,47941,78489,26.3130,98231,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,44,n1000_wide_02,wide,1,45608,76330,15.7739,90439,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,44,n1000_wide_03,wide,1,46961,77646,21.2027,91748,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,44,n1000_wide_04,wide,1,45492,79287,16.6725,92648,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,44,n1000_wide_05,wide,1,45498,76745,6.5794,89491,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,45,n1000_tight_01,tight,1,59718,80027,0.0036,186702,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,45,n1000_tight_02,tight,1,60526,80760,0.0044,183610,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,45,n1000_tight_03,tight,1,60816,81016,0.2630,193615,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,45,n1000_tight_04,tight,1,60501,80482,0.2621,184946,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,45,n1000_tight_05,tight,1,59455,79931,0.0347,190956,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,45,n1000_med_01,med,1,57739,82684,1.9071,146251,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,45,n1000_med_02,med,1,55188,80200,2.5689,131965,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,45,n1000_med_03,med,1,54520,79622,0.7115,150285,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,45,n1000_med_04,med,1,55741,79935,0.7043,155687,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,45,n1000_med_05,med,1,56111,80580,1.4771,139163,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,45,n1000_wide_01,wide,1,47899,78489,23.4271,96675,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,45,n1000_wide_02,wide,1,45604,76330,16.8043,89563,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,45,n1000_wide_03,wide,0,0,0,0.0000,536983,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,45,n1000_wide_04,wide,1,45500,79287,10.9325,96435,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,45,n1000_wide_05,wide,1,45498,76745,19.6379,93128,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,46,n1000_tight_01,tight,1,59718,80027,0.0032,184470,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,46,n1000_tight_02,tight,1,60526,80760,0.0049,183058,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,46,n1000_tight_03,tight,1,60816,81016,0.1991,198484,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,46,n1000_tight_04,tight,1,60501,80482,0.0159,185609,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,46,n1000_tight_05,tight,1,59455,79931,0.0342,191362,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,46,n1000_med_01,med,1,57739,82684,1.4832,149835,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,46,n1000_med_02,med,1,55188,80200,2.6730,132260,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,46,n1000_med_03,med,1,54520,79622,1.3806,149809,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,46,n1000_med_04,med,1,55741,79935,0.6125,152550,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,46,n1000_med_05,med,1,56111,80580,3.1659,136644,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,46,n1000_wide_01,wide,1,48162,78489,26.8396,97071,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,46,n1000_wide_02,wide,1,45604,76330,28.1464,89819,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,46,n1000_wide_03,wide,0,0,0,0.0000,511327,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,46,n1000_wide_04,wide,1,45500,79287,9.6863,92760,30.0000
+02_no_segment_removal,w/o Segment Removal,Destroy,46,n1000_wide_05,wide,1,45498,76745,20.3823,88752,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,42,n1000_tight_01,tight,1,59718,80027,0.0022,281512,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,42,n1000_tight_02,tight,1,60526,80760,0.0038,272940,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,42,n1000_tight_03,tight,1,60816,81016,0.2618,313285,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,42,n1000_tight_04,tight,1,60501,80482,0.2616,276610,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,42,n1000_tight_05,tight,1,59455,79931,0.0302,296997,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,42,n1000_med_01,med,1,57739,82684,0.6426,184440,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,42,n1000_med_02,med,1,55188,80200,2.2381,165945,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,42,n1000_med_03,med,1,54520,79622,0.6149,210735,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,42,n1000_med_04,med,1,55741,79935,0.6729,217125,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,42,n1000_med_05,med,1,56111,80580,1.4758,180759,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,42,n1000_wide_01,wide,1,47865,78489,9.7577,116586,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,42,n1000_wide_02,wide,1,45606,76330,26.2267,107465,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,42,n1000_wide_03,wide,1,46561,77646,10.9339,107677,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,42,n1000_wide_04,wide,1,45492,79287,28.8500,109598,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,42,n1000_wide_05,wide,1,45498,76745,7.1884,106905,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,43,n1000_tight_01,tight,1,59718,80027,0.0053,269176,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,43,n1000_tight_02,tight,1,60526,80760,0.0037,255162,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,43,n1000_tight_03,tight,1,60816,81016,0.2627,288390,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,43,n1000_tight_04,tight,1,60501,80482,0.1268,263994,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,43,n1000_tight_05,tight,1,59455,79931,0.0258,283846,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,43,n1000_med_01,med,1,57739,82684,1.1718,178785,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,43,n1000_med_02,med,1,55188,80200,1.8373,157103,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,43,n1000_med_03,med,1,54520,79622,2.9299,200123,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,43,n1000_med_04,med,1,55741,79935,0.5662,206547,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,43,n1000_med_05,med,1,56111,80580,1.1007,181483,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,43,n1000_wide_01,wide,1,47865,78489,18.8789,108510,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,43,n1000_wide_02,wide,1,45604,76330,16.8597,100188,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,43,n1000_wide_03,wide,1,46561,77646,16.4582,105075,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,43,n1000_wide_04,wide,1,45500,79287,6.3124,104033,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,43,n1000_wide_05,wide,1,45498,76745,2.8415,100080,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,44,n1000_tight_01,tight,1,59718,80027,0.0029,276266,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,44,n1000_tight_02,tight,1,60526,80760,0.0031,266453,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,44,n1000_tight_03,tight,1,60816,81016,0.2634,297406,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,44,n1000_tight_04,tight,1,60501,80482,0.0451,271894,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,44,n1000_tight_05,tight,1,59455,79931,0.0256,291825,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,44,n1000_med_01,med,1,57739,82684,0.7470,196692,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,44,n1000_med_02,med,1,55188,80200,3.5149,157973,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,44,n1000_med_03,med,1,54520,79622,0.5092,205433,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,44,n1000_med_04,med,1,55741,79935,0.6413,211479,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,44,n1000_med_05,med,1,56111,80580,1.4355,175805,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,44,n1000_wide_01,wide,1,47865,78489,20.8163,115977,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,44,n1000_wide_02,wide,1,45604,76330,5.6232,103664,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,44,n1000_wide_03,wide,1,46561,77646,7.6486,107895,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,44,n1000_wide_04,wide,1,45500,79287,7.8209,106337,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,44,n1000_wide_05,wide,1,45498,76745,11.3465,102678,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,45,n1000_tight_01,tight,1,59718,80027,0.0044,279940,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,45,n1000_tight_02,tight,1,60526,80760,0.0028,266880,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,45,n1000_tight_03,tight,1,60816,81016,0.2625,305670,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,45,n1000_tight_04,tight,1,60501,80482,0.2626,268991,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,45,n1000_tight_05,tight,1,59455,79931,0.0384,293793,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,45,n1000_med_01,med,1,57739,82684,0.8139,200093,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,45,n1000_med_02,med,1,55188,80200,4.8166,164877,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,45,n1000_med_03,med,1,54520,79622,0.6285,212435,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,45,n1000_med_04,med,1,55741,79935,0.5524,214480,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,45,n1000_med_05,med,1,56111,80580,1.5181,186796,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,45,n1000_wide_01,wide,1,47865,78489,9.1073,116500,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,45,n1000_wide_02,wide,1,45604,76330,10.9910,105570,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,45,n1000_wide_03,wide,1,46561,77646,11.3381,107550,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,45,n1000_wide_04,wide,1,45500,79287,7.0562,110906,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,45,n1000_wide_05,wide,1,45498,76745,3.9116,106125,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,46,n1000_tight_01,tight,1,59718,80027,0.0032,273540,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,46,n1000_tight_02,tight,1,60526,80760,0.0031,261885,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,46,n1000_tight_03,tight,1,60816,81016,0.1810,297137,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,46,n1000_tight_04,tight,1,60501,80482,0.0137,264095,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,46,n1000_tight_05,tight,1,59455,79931,0.0387,283635,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,46,n1000_med_01,med,1,57739,82684,0.9263,179473,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,46,n1000_med_02,med,1,55188,80200,11.9019,157841,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,46,n1000_med_03,med,1,54520,79622,0.6360,204272,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,46,n1000_med_04,med,1,55741,79935,0.7381,209295,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,46,n1000_med_05,med,1,56111,80580,3.6189,175866,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,46,n1000_wide_01,wide,1,47865,78489,17.2859,116820,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,46,n1000_wide_02,wide,1,45606,76330,22.3064,102232,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,46,n1000_wide_03,wide,1,46561,77646,12.9923,105428,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,46,n1000_wide_04,wide,1,45506,79287,9.4012,105840,30.0000
+03_no_related_removal,w/o Related (Shaw),Destroy,46,n1000_wide_05,wide,1,45498,76745,4.8253,103471,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,42,n1000_tight_01,tight,1,59718,80027,0.0048,205079,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,42,n1000_tight_02,tight,1,60526,80760,0.0032,208653,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,42,n1000_tight_03,tight,1,60816,81016,0.2615,209657,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,42,n1000_tight_04,tight,1,60501,80482,0.2637,208958,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,42,n1000_tight_05,tight,1,59455,79931,0.0257,207836,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,42,n1000_med_01,med,1,57739,82684,0.4640,161502,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,42,n1000_med_02,med,1,55188,80200,2.3954,156215,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,42,n1000_med_03,med,1,54520,79622,0.5051,157748,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,42,n1000_med_04,med,1,55741,79935,0.6206,161094,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,42,n1000_med_05,med,1,56111,80580,0.5476,151515,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,42,n1000_wide_01,wide,1,47865,78489,12.2672,106050,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,42,n1000_wide_02,wide,1,45604,76330,4.0659,106390,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,42,n1000_wide_03,wide,1,46561,77646,3.9051,103333,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,42,n1000_wide_04,wide,1,45492,79287,15.3388,104510,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,42,n1000_wide_05,wide,1,45498,76745,1.2781,102763,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,43,n1000_tight_01,tight,1,59718,80027,0.0030,186994,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,43,n1000_tight_02,tight,1,60526,80760,0.0031,186670,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,43,n1000_tight_03,tight,1,60816,81016,0.2631,191591,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,43,n1000_tight_04,tight,1,60501,80482,0.1168,191123,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,43,n1000_tight_05,tight,1,59455,79931,0.0215,186838,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,43,n1000_med_01,med,1,57739,82684,0.4340,147360,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,43,n1000_med_02,med,1,55188,80200,0.7582,147617,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,43,n1000_med_03,med,1,54520,79622,0.5376,149551,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,43,n1000_med_04,med,1,55741,79935,0.4475,154419,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,43,n1000_med_05,med,1,56111,80580,1.0912,143726,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,43,n1000_wide_01,wide,1,47865,78489,12.3641,101070,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,43,n1000_wide_02,wide,1,45604,76330,1.7003,100442,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,43,n1000_wide_03,wide,1,46561,77646,7.7957,99663,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,43,n1000_wide_04,wide,1,45492,79287,13.4800,100329,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,43,n1000_wide_05,wide,1,45498,76745,4.6513,99460,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,44,n1000_tight_01,tight,1,59718,80027,0.0029,201915,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,44,n1000_tight_02,tight,1,60526,80760,0.0031,206833,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,44,n1000_tight_03,tight,1,60816,81016,0.2636,205815,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,44,n1000_tight_04,tight,1,60501,80482,0.0439,208784,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,44,n1000_tight_05,tight,1,59455,79931,0.0316,205950,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,44,n1000_med_01,med,1,57739,82684,0.4327,160634,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,44,n1000_med_02,med,1,55188,80200,3.1131,155160,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,44,n1000_med_03,med,1,54520,79622,0.4266,155610,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,44,n1000_med_04,med,1,55741,79935,0.7389,160827,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,44,n1000_med_05,med,1,56111,80580,0.6835,151410,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,44,n1000_wide_01,wide,1,47865,78489,3.6909,106040,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,44,n1000_wide_02,wide,1,45604,76330,5.6129,105262,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,44,n1000_wide_03,wide,1,46561,77646,4.1042,103971,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,44,n1000_wide_04,wide,1,45500,79287,9.2782,102943,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,44,n1000_wide_05,wide,1,45498,76745,4.2289,101990,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,45,n1000_tight_01,tight,1,59718,80027,0.0047,195905,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,45,n1000_tight_02,tight,1,60526,80760,0.0030,197834,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,45,n1000_tight_03,tight,1,60816,81016,0.2622,198030,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,45,n1000_tight_04,tight,1,60501,80482,0.2622,201429,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,45,n1000_tight_05,tight,1,59455,79931,0.0294,196971,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,45,n1000_med_01,med,1,57739,82684,0.6856,152845,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,45,n1000_med_02,med,1,55188,80200,1.0823,149190,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,45,n1000_med_03,med,1,54520,79622,0.5954,150792,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,45,n1000_med_04,med,1,55741,79935,0.4934,154496,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,45,n1000_med_05,med,1,56111,80580,0.5048,145374,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,45,n1000_wide_01,wide,1,47865,78489,7.8136,102395,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,45,n1000_wide_02,wide,1,45601,76330,7.4745,100658,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,45,n1000_wide_03,wide,1,46561,77646,3.0560,99593,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,45,n1000_wide_04,wide,1,45500,79287,10.8237,99295,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,45,n1000_wide_05,wide,1,45498,76745,2.3320,99016,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,46,n1000_tight_01,tight,1,59718,80027,0.0035,205977,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,46,n1000_tight_02,tight,1,60526,80760,0.0047,203973,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,46,n1000_tight_03,tight,1,60816,81016,0.1928,209570,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,46,n1000_tight_04,tight,1,60501,80482,0.0138,210484,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,46,n1000_tight_05,tight,1,59455,79931,0.0394,202680,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,46,n1000_med_01,med,1,57739,82684,0.9120,159313,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,46,n1000_med_02,med,1,55188,80200,1.0215,154788,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,46,n1000_med_03,med,1,54520,79622,0.6523,156086,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,46,n1000_med_04,med,1,55741,79935,0.4258,160162,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,46,n1000_med_05,med,1,56111,80580,0.9776,150494,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,46,n1000_wide_01,wide,1,47865,78489,6.2083,106298,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,46,n1000_wide_02,wide,1,45604,76330,8.5845,106529,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,46,n1000_wide_03,wide,1,46561,77646,25.8338,102620,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,46,n1000_wide_04,wide,1,45492,79287,19.1022,104540,30.0000
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,46,n1000_wide_05,wide,1,45498,76745,2.4523,101866,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,42,n1000_tight_01,tight,1,59718,80027,0.0046,207630,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,42,n1000_tight_02,tight,1,60526,80760,0.0025,198975,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,42,n1000_tight_03,tight,1,60816,81016,0.2623,212072,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,42,n1000_tight_04,tight,1,60501,80482,0.2621,207213,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,42,n1000_tight_05,tight,1,59455,79931,0.0268,203996,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,42,n1000_med_01,med,1,57739,82684,0.9980,151564,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,42,n1000_med_02,med,1,55188,80200,5.9662,142203,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,42,n1000_med_03,med,1,54520,79622,0.8377,155100,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,42,n1000_med_04,med,1,55741,79935,0.5383,159621,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,42,n1000_med_05,med,1,56111,80580,3.3023,138224,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,42,n1000_wide_01,wide,1,47865,78489,9.9778,95725,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,42,n1000_wide_02,wide,1,45604,76330,27.9738,88770,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,42,n1000_wide_03,wide,1,46561,77646,20.6823,86345,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,42,n1000_wide_04,wide,1,45492,79287,26.6711,90285,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,42,n1000_wide_05,wide,1,45498,76745,6.4599,87082,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,43,n1000_tight_01,tight,1,59718,80027,0.0031,201127,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,43,n1000_tight_02,tight,1,60526,80760,0.0033,189853,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,43,n1000_tight_03,tight,1,60816,81016,0.2626,208430,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,43,n1000_tight_04,tight,1,60501,80482,0.1017,196320,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,43,n1000_tight_05,tight,1,59455,79931,0.0236,196755,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,43,n1000_med_01,med,1,57739,82684,0.6737,151522,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,43,n1000_med_02,med,1,55188,80200,3.4549,135622,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,43,n1000_med_03,med,1,54520,79622,1.0729,145915,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,43,n1000_med_04,med,1,55741,79935,0.7486,151120,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,43,n1000_med_05,med,1,56111,80580,2.5831,136434,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,43,n1000_wide_01,wide,1,47865,78489,20.6375,91965,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,43,n1000_wide_02,wide,1,45604,76330,23.1617,86585,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,43,n1000_wide_03,wide,1,46561,77646,12.8777,85362,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,43,n1000_wide_04,wide,1,45506,79287,10.4866,88013,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,43,n1000_wide_05,wide,1,45498,76745,5.4263,86444,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,44,n1000_tight_01,tight,1,59718,80027,0.0028,206082,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,44,n1000_tight_02,tight,1,60526,80760,0.0028,193732,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,44,n1000_tight_03,tight,1,60816,81016,0.2624,214439,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,44,n1000_tight_04,tight,1,60501,80482,0.0449,207556,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,44,n1000_tight_05,tight,1,59455,79931,0.0251,206162,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,44,n1000_med_01,med,1,57739,82684,1.0970,150779,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,44,n1000_med_02,med,1,55188,80200,2.7558,141765,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,44,n1000_med_03,med,1,54520,79622,0.8388,151794,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,44,n1000_med_04,med,1,55741,79935,0.4690,158263,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,44,n1000_med_05,med,1,56111,80580,2.3058,139667,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,44,n1000_wide_01,wide,1,47874,78489,13.8809,92565,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,44,n1000_wide_02,wide,1,45604,76330,14.2403,88279,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,44,n1000_wide_03,wide,1,46561,77646,16.3094,86166,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,44,n1000_wide_04,wide,1,45500,79287,16.2206,90320,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,44,n1000_wide_05,wide,1,45498,76745,4.6030,86905,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,45,n1000_tight_01,tight,1,59718,80027,0.0030,200505,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,45,n1000_tight_02,tight,1,60526,80760,0.0037,189659,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,45,n1000_tight_03,tight,1,60816,81016,0.2643,201877,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,45,n1000_tight_04,tight,1,60501,80482,0.2620,198980,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,45,n1000_tight_05,tight,1,59455,79931,0.0344,198224,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,45,n1000_med_01,med,1,57739,82684,0.7118,145272,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,45,n1000_med_02,med,1,55188,80200,8.3750,139903,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,45,n1000_med_03,med,1,54520,79622,0.7328,148588,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,45,n1000_med_04,med,1,55741,79935,0.6678,154815,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,45,n1000_med_05,med,1,56111,80580,2.5808,137454,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,45,n1000_wide_01,wide,1,47865,78489,14.2017,93226,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,45,n1000_wide_02,wide,1,45604,76330,14.0289,87675,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,45,n1000_wide_03,wide,1,46561,77646,28.2738,85020,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,45,n1000_wide_04,wide,1,45500,79287,6.3248,89547,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,45,n1000_wide_05,wide,1,45498,76745,18.0636,88228,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,46,n1000_tight_01,tight,1,59718,80027,0.0029,207493,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,46,n1000_tight_02,tight,1,60526,80760,0.0031,194187,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,46,n1000_tight_03,tight,1,60816,81016,0.1954,215300,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,46,n1000_tight_04,tight,1,60501,80482,0.0108,207585,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,46,n1000_tight_05,tight,1,59455,79931,0.0404,203995,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,46,n1000_med_01,med,1,57739,82684,0.8946,157204,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,46,n1000_med_02,med,1,55188,80200,3.8044,138128,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,46,n1000_med_03,med,1,54520,79622,2.2031,152478,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,46,n1000_med_04,med,1,55741,79935,1.1470,157138,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,46,n1000_med_05,med,1,56111,80580,3.3649,139116,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,46,n1000_wide_01,wide,1,47865,78489,22.7596,95850,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,46,n1000_wide_02,wide,1,45604,76330,17.1293,89531,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,46,n1000_wide_03,wide,1,46571,77646,26.1254,90769,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,46,n1000_wide_04,wide,1,45492,79287,20.1160,90536,30.0000
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,46,n1000_wide_05,wide,1,45498,76745,10.2627,88515,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,42,n1000_tight_01,tight,1,59718,80027,0.0043,203561,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,42,n1000_tight_02,tight,1,60526,80760,0.0027,205776,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,42,n1000_tight_03,tight,1,60816,81016,0.2637,215385,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,42,n1000_tight_04,tight,1,60501,80482,0.2646,204810,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,42,n1000_tight_05,tight,1,59455,79931,0.0274,213420,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,42,n1000_med_01,med,1,57739,82684,3.3954,157181,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,42,n1000_med_02,med,1,55188,80200,1.7614,149308,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,42,n1000_med_03,med,1,54520,79622,2.1926,162834,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,42,n1000_med_04,med,1,55741,79935,0.6396,165075,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,42,n1000_med_05,med,1,56111,80580,2.9247,148245,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,42,n1000_wide_01,wide,1,47865,78489,11.4518,100041,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,42,n1000_wide_02,wide,1,45606,76330,21.2516,94420,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,42,n1000_wide_03,wide,1,46561,77646,14.3743,94508,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,42,n1000_wide_04,wide,1,45500,79287,4.3817,95390,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,42,n1000_wide_05,wide,1,45498,76745,5.7942,92925,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,43,n1000_tight_01,tight,1,59718,80027,0.0037,204480,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,43,n1000_tight_02,tight,1,60526,80760,0.0031,208193,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,43,n1000_tight_03,tight,1,60816,81016,0.2647,215520,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,43,n1000_tight_04,tight,1,60501,80482,0.1244,208040,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,43,n1000_tight_05,tight,1,59455,79931,0.0208,215425,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,43,n1000_med_01,med,1,57739,82684,1.0404,158655,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,43,n1000_med_02,med,1,55188,80200,3.4162,146164,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,43,n1000_med_03,med,1,54520,79622,0.7588,163056,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,43,n1000_med_04,med,1,55741,79935,0.6720,167679,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,43,n1000_med_05,med,1,56111,80580,13.5968,149563,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,43,n1000_wide_01,wide,1,47865,78489,23.6991,102128,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,43,n1000_wide_02,wide,1,45634,76330,11.4488,97805,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,43,n1000_wide_03,wide,1,46593,77646,4.7315,99001,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,43,n1000_wide_04,wide,1,45500,79287,4.6816,100407,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,43,n1000_wide_05,wide,1,45498,76745,6.1347,96990,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,44,n1000_tight_01,tight,1,59718,80027,0.0031,203665,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,44,n1000_tight_02,tight,1,60526,80760,0.0050,203715,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,44,n1000_tight_03,tight,1,60816,81016,0.2633,215496,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,44,n1000_tight_04,tight,1,60501,80482,0.0480,206516,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,44,n1000_tight_05,tight,1,59455,79931,0.0272,214019,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,44,n1000_med_01,med,1,57739,82684,1.3276,158468,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,44,n1000_med_02,med,1,55188,80200,7.9013,144343,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,44,n1000_med_03,med,1,54520,79622,1.0117,163205,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,44,n1000_med_04,med,1,55741,79935,1.2516,165090,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,44,n1000_med_05,med,1,56111,80580,9.8256,149015,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,44,n1000_wide_01,wide,1,47865,78489,4.5150,103131,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,44,n1000_wide_02,wide,1,45604,76330,12.3142,96570,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,44,n1000_wide_03,wide,1,46580,77646,11.4170,95675,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,44,n1000_wide_04,wide,1,45500,79287,6.3050,96306,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,44,n1000_wide_05,wide,1,45498,76745,8.0041,93924,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,45,n1000_tight_01,tight,1,59718,80027,0.0035,205176,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,45,n1000_tight_02,tight,1,60526,80760,0.0033,206688,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,45,n1000_tight_03,tight,1,60816,81016,0.2634,213754,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,45,n1000_tight_04,tight,1,60501,80482,0.2658,206223,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,45,n1000_tight_05,tight,1,59455,79931,0.0312,214816,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,45,n1000_med_01,med,1,57739,82684,1.4043,156135,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,45,n1000_med_02,med,1,55188,80200,2.9281,147570,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,45,n1000_med_03,med,1,54520,79622,1.7141,162424,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,45,n1000_med_04,med,1,55741,79935,0.7049,167415,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,45,n1000_med_05,med,1,56111,80580,1.9687,148529,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,45,n1000_wide_01,wide,1,47865,78489,21.2206,102885,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,45,n1000_wide_02,wide,1,45604,76330,12.3318,96677,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,45,n1000_wide_03,wide,1,46593,77646,14.7401,98695,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,45,n1000_wide_04,wide,1,45500,79287,14.3338,98055,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,45,n1000_wide_05,wide,1,45498,76745,5.7041,96315,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,46,n1000_tight_01,tight,1,59718,80027,0.0030,207180,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,46,n1000_tight_02,tight,1,60526,80760,0.0048,208800,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,46,n1000_tight_03,tight,1,60816,81016,0.1837,216225,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,46,n1000_tight_04,tight,1,60501,80482,0.0143,210030,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,46,n1000_tight_05,tight,1,59455,79931,0.0417,213840,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,46,n1000_med_01,med,1,57739,82684,1.2828,162610,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,46,n1000_med_02,med,1,55188,80200,6.7031,144508,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,46,n1000_med_03,med,1,54520,79622,0.7429,164023,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,46,n1000_med_04,med,1,55741,79935,0.7680,164950,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,46,n1000_med_05,med,1,56111,80580,1.3499,147845,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,46,n1000_wide_01,wide,1,47874,78489,15.2837,101430,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,46,n1000_wide_02,wide,1,45604,76330,9.7932,95813,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,46,n1000_wide_03,wide,1,46580,77646,3.5637,95100,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,46,n1000_wide_04,wide,1,45500,79287,17.0611,98295,30.0000
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,46,n1000_wide_05,wide,1,45498,76745,14.7696,93755,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,42,n1000_tight_01,tight,1,59718,80027,0.0024,203605,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,42,n1000_tight_02,tight,1,60526,80760,0.0047,202108,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,42,n1000_tight_03,tight,1,60816,81016,0.2620,213529,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,42,n1000_tight_04,tight,1,60501,80482,0.2668,203424,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,42,n1000_tight_05,tight,1,59455,79931,0.0302,209355,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,42,n1000_med_01,med,1,57739,82684,0.8122,159303,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,42,n1000_med_02,med,1,55188,80200,9.3418,149055,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,42,n1000_med_03,med,1,54520,79622,0.6648,163270,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,42,n1000_med_04,med,1,55741,79935,0.8119,169045,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,42,n1000_med_05,med,1,56111,80580,0.8263,152537,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,42,n1000_wide_01,wide,1,47865,78489,17.6960,102791,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,42,n1000_wide_02,wide,1,45604,76330,25.7371,95746,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,42,n1000_wide_03,wide,1,46561,77646,19.2134,96753,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,42,n1000_wide_04,wide,1,45506,79287,12.9795,94080,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,42,n1000_wide_05,wide,1,45498,76745,20.2015,95351,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,43,n1000_tight_01,tight,1,59718,80027,0.0051,207896,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,43,n1000_tight_02,tight,1,60526,80760,0.0051,206794,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,43,n1000_tight_03,tight,1,60816,81016,0.2640,215771,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,43,n1000_tight_04,tight,1,60501,80482,0.1054,209690,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,43,n1000_tight_05,tight,1,59455,79931,0.0247,216170,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,43,n1000_med_01,med,1,57739,82684,1.9217,163303,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,43,n1000_med_02,med,1,55188,80200,10.6235,147461,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,43,n1000_med_03,med,1,54520,79622,2.9386,168388,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,43,n1000_med_04,med,1,55741,79935,1.3247,171881,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,43,n1000_med_05,med,1,56111,80580,1.9778,156032,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,43,n1000_wide_01,wide,1,47865,78489,16.9739,103710,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,43,n1000_wide_02,wide,1,45604,76330,10.3971,96642,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,43,n1000_wide_03,wide,1,46561,77646,16.2979,98163,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,43,n1000_wide_04,wide,1,45500,79287,20.0014,94830,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,43,n1000_wide_05,wide,1,45506,76745,5.5835,97355,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,44,n1000_tight_01,tight,1,59718,80027,0.0024,200476,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,44,n1000_tight_02,tight,1,60526,80760,0.0031,203542,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,44,n1000_tight_03,tight,1,60816,81016,0.2622,212994,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,44,n1000_tight_04,tight,1,60501,80482,0.0685,203055,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,44,n1000_tight_05,tight,1,59455,79931,0.0255,212753,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,44,n1000_med_01,med,1,57739,82684,1.0380,157210,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,44,n1000_med_02,med,1,55188,80200,2.0298,148988,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,44,n1000_med_03,med,1,54520,79622,0.6260,161364,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,44,n1000_med_04,med,1,55741,79935,0.6388,169452,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,44,n1000_med_05,med,1,56111,80580,1.5293,154815,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,44,n1000_wide_01,wide,1,47877,78489,16.2225,104745,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,44,n1000_wide_02,wide,1,45604,76330,6.5169,96925,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,44,n1000_wide_03,wide,1,46561,77646,15.5405,95327,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,44,n1000_wide_04,wide,1,45506,79287,4.7407,94602,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,44,n1000_wide_05,wide,1,45498,76745,5.0320,97416,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,45,n1000_tight_01,tight,1,59718,80027,0.0031,205854,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,45,n1000_tight_02,tight,1,60526,80760,0.0046,208019,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,45,n1000_tight_03,tight,1,60816,81016,0.2624,216375,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,45,n1000_tight_04,tight,1,60501,80482,0.2677,208302,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,45,n1000_tight_05,tight,1,59455,79931,0.0346,214064,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,45,n1000_med_01,med,1,57739,82684,0.7148,160653,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,45,n1000_med_02,med,1,55188,80200,28.0912,149169,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,45,n1000_med_03,med,1,54520,79622,1.0856,166421,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,45,n1000_med_04,med,1,55741,79935,1.2975,172444,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,45,n1000_med_05,med,1,56111,80580,0.9832,152982,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,45,n1000_wide_01,wide,1,47877,78489,13.7477,104790,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,45,n1000_wide_02,wide,1,45604,76330,6.3728,96225,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,45,n1000_wide_03,wide,1,46561,77646,18.4329,98490,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,45,n1000_wide_04,wide,1,45500,79287,16.4457,94069,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,45,n1000_wide_05,wide,1,45498,76745,5.2375,95755,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,46,n1000_tight_01,tight,1,59718,80027,0.0033,204396,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,46,n1000_tight_02,tight,1,60526,80760,0.0036,202232,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,46,n1000_tight_03,tight,1,60816,81016,0.1968,213480,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,46,n1000_tight_04,tight,1,60501,80482,0.0175,200415,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,46,n1000_tight_05,tight,1,59455,79931,0.0397,204615,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,46,n1000_med_01,med,1,57739,82684,1.7141,149870,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,46,n1000_med_02,med,1,55188,80200,6.9694,140879,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,46,n1000_med_03,med,1,54520,79622,0.7438,157640,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,46,n1000_med_04,med,1,55741,79935,0.5735,159528,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,46,n1000_med_05,med,1,56111,80580,5.3193,146904,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,46,n1000_wide_01,wide,1,47865,78489,17.7757,99502,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,46,n1000_wide_02,wide,1,45601,76330,27.3781,90209,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,46,n1000_wide_03,wide,1,46561,77646,17.3044,91078,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,46,n1000_wide_04,wide,1,45500,79287,22.8971,90261,30.0000
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,46,n1000_wide_05,wide,1,45498,76745,25.4067,90749,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,42,n1000_tight_01,tight,1,59718,80027,0.0031,214989,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,42,n1000_tight_02,tight,1,60526,80760,0.0030,210447,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,42,n1000_tight_03,tight,1,60816,81016,0.2630,227669,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,42,n1000_tight_04,tight,1,60501,80482,0.2633,211754,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,42,n1000_tight_05,tight,1,59455,79931,0.0303,222024,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,42,n1000_med_01,med,1,57739,82684,1.8548,159603,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,42,n1000_med_02,med,1,55188,80200,4.7522,153280,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,42,n1000_med_03,med,1,54520,79622,2.4829,163830,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,42,n1000_med_04,med,1,55741,79935,0.7935,169743,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,42,n1000_med_05,med,1,56111,80580,3.6143,151032,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,42,n1000_wide_01,wide,1,47899,78489,25.6148,103702,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,42,n1000_wide_02,wide,1,45606,76330,21.4064,98869,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,42,n1000_wide_03,wide,1,46561,77646,18.9711,98937,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,42,n1000_wide_04,wide,1,45503,79287,24.6898,96332,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,42,n1000_wide_05,wide,1,45498,76745,12.8490,97554,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,43,n1000_tight_01,tight,1,59718,80027,0.0030,211844,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,43,n1000_tight_02,tight,1,60526,80760,0.0028,208166,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,43,n1000_tight_03,tight,1,60816,81016,0.2623,223139,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,43,n1000_tight_04,tight,1,60501,80482,0.1236,208470,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,43,n1000_tight_05,tight,1,59455,79931,0.0350,216625,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,43,n1000_med_01,med,1,57739,82684,1.3473,159356,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,43,n1000_med_02,med,1,55188,80200,13.1104,151846,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,43,n1000_med_03,med,1,54520,79622,4.1666,160706,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,43,n1000_med_04,med,1,55741,79935,2.2171,168105,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,43,n1000_med_05,med,1,56111,80580,5.7914,149404,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,43,n1000_wide_01,wide,1,47881,78489,29.7638,100848,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,43,n1000_wide_02,wide,1,45604,76330,11.8572,95121,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,43,n1000_wide_03,wide,1,46580,77646,17.4796,94673,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,43,n1000_wide_04,wide,1,45500,79287,24.1882,95352,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,43,n1000_wide_05,wide,1,45498,76745,17.0812,93984,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,44,n1000_tight_01,tight,1,59718,80027,0.0028,213745,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,44,n1000_tight_02,tight,1,60526,80760,0.0029,211770,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,44,n1000_tight_03,tight,1,60816,81016,0.2627,226215,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,44,n1000_tight_04,tight,1,60501,80482,0.0427,211042,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,44,n1000_tight_05,tight,1,59455,79931,0.0282,225085,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,44,n1000_med_01,med,1,57739,82684,1.4711,168381,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,44,n1000_med_02,med,1,55188,80200,8.7449,156035,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,44,n1000_med_03,med,1,54520,79622,2.0290,165224,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,44,n1000_med_04,med,1,55741,79935,1.1825,171562,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,44,n1000_med_05,med,1,56111,80580,1.8372,153895,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,44,n1000_wide_01,wide,1,47877,78489,19.5021,104247,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,44,n1000_wide_02,wide,1,45606,76330,27.0285,97912,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,44,n1000_wide_03,wide,1,46584,77646,26.8533,106853,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,44,n1000_wide_04,wide,1,45500,79287,29.0315,101494,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,44,n1000_wide_05,wide,1,45498,76745,29.8927,96322,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,45,n1000_tight_01,tight,1,59718,80027,0.0027,210387,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,45,n1000_tight_02,tight,1,60526,80760,0.0026,203940,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,45,n1000_tight_03,tight,1,60816,81016,0.2628,218280,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,45,n1000_tight_04,tight,1,60501,80482,0.2626,203754,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,45,n1000_tight_05,tight,1,59455,79931,0.0363,216276,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,45,n1000_med_01,med,1,57739,82684,2.1075,157303,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,45,n1000_med_02,med,1,55188,80200,5.1055,152082,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,45,n1000_med_03,med,1,54520,79622,1.7117,162780,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,45,n1000_med_04,med,1,55741,79935,1.0154,167897,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,45,n1000_med_05,med,1,56111,80580,5.8156,150819,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,45,n1000_wide_01,wide,1,47878,78489,19.7114,101319,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,45,n1000_wide_02,wide,1,45604,76330,25.2866,96479,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,45,n1000_wide_03,wide,1,46586,77646,20.5141,95065,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,45,n1000_wide_04,wide,1,45509,79287,18.6209,95815,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,45,n1000_wide_05,wide,1,45498,76745,29.1121,95172,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,46,n1000_tight_01,tight,1,59718,80027,0.0046,212445,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,46,n1000_tight_02,tight,1,60526,80760,0.0044,211012,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,46,n1000_tight_03,tight,1,60816,81016,0.2647,222583,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,46,n1000_tight_04,tight,1,60501,80482,0.0127,208515,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,46,n1000_tight_05,tight,1,59455,79931,0.0418,221099,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,46,n1000_med_01,med,1,57739,82684,1.9050,157155,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,46,n1000_med_02,med,1,55188,80200,13.1069,153730,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,46,n1000_med_03,med,1,54520,79622,1.6581,167581,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,46,n1000_med_04,med,1,55741,79935,0.9399,171774,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,46,n1000_med_05,med,1,56111,80580,5.2079,151570,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,46,n1000_wide_01,wide,1,47906,78489,27.6910,102660,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,46,n1000_wide_02,wide,1,45620,76330,26.4574,97759,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,46,n1000_wide_03,wide,1,46584,77646,18.8163,98340,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,46,n1000_wide_04,wide,1,45503,79287,9.1651,100384,30.0000
+08_no_twpx,w/o TW-PX Crossover,ElitePool,46,n1000_wide_05,wide,1,45498,76745,11.1799,98734,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,42,n1000_tight_01,tight,1,59718,80027,0.0048,211201,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,42,n1000_tight_02,tight,1,60526,80760,0.0032,212408,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,42,n1000_tight_03,tight,1,60816,81016,0.2632,219621,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,42,n1000_tight_04,tight,1,60501,80482,0.2646,212117,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,42,n1000_tight_05,tight,1,59455,79931,0.0277,212061,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,42,n1000_med_01,med,1,57740,82684,23.6955,158370,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,42,n1000_med_02,med,1,55216,80200,17.3081,151270,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,42,n1000_med_03,med,1,54523,79622,25.8782,154057,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,42,n1000_med_04,med,1,55755,79935,1.3357,156852,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,42,n1000_med_05,med,1,56122,80580,18.5778,148693,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,42,n1000_wide_01,wide,1,48062,78489,21.8995,104004,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,42,n1000_wide_02,wide,1,45794,76330,16.5302,103106,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,42,n1000_wide_03,wide,1,46702,77646,29.6889,101425,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,42,n1000_wide_04,wide,1,45624,79287,23.5396,102705,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,42,n1000_wide_05,wide,1,45633,76745,23.7022,102856,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,43,n1000_tight_01,tight,1,59718,80027,0.0031,207097,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,43,n1000_tight_02,tight,1,60526,80760,0.0035,204552,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,43,n1000_tight_03,tight,1,60816,81016,0.2614,214843,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,43,n1000_tight_04,tight,1,60501,80482,0.1128,208474,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,43,n1000_tight_05,tight,1,59455,79931,0.0196,206013,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,43,n1000_med_01,med,1,57741,82684,27.7782,156150,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,43,n1000_med_02,med,1,55196,80200,24.2303,148609,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,43,n1000_med_03,med,1,54522,79622,23.8374,150447,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,43,n1000_med_04,med,1,55749,79935,22.3127,156538,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,43,n1000_med_05,med,1,56121,80580,5.5993,146606,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,43,n1000_wide_01,wide,1,48026,78489,26.7007,102439,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,43,n1000_wide_02,wide,1,45758,76330,25.8897,102808,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,43,n1000_wide_03,wide,1,46649,77646,22.3458,99787,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,43,n1000_wide_04,wide,1,45582,79287,29.5942,101384,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,43,n1000_wide_05,wide,1,45523,76745,17.1592,100175,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,44,n1000_tight_01,tight,1,59718,80027,0.0030,211380,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,44,n1000_tight_02,tight,1,60526,80760,0.0031,212606,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,44,n1000_tight_03,tight,1,60816,81016,0.2629,219630,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,44,n1000_tight_04,tight,1,60501,80482,0.0419,216222,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,44,n1000_tight_05,tight,1,59455,79931,0.0294,213869,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,44,n1000_med_01,med,1,57744,82684,22.9582,159934,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,44,n1000_med_02,med,1,55197,80200,25.9522,154274,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,44,n1000_med_03,med,1,54529,79622,24.3523,156176,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,44,n1000_med_04,med,1,55741,79935,21.2659,160920,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,44,n1000_med_05,med,1,56118,80580,18.1966,145213,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,44,n1000_wide_01,wide,1,48182,78489,29.3487,101970,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,44,n1000_wide_02,wide,1,45722,76330,29.3398,102967,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,44,n1000_wide_03,wide,1,46733,77646,28.3666,101271,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,44,n1000_wide_04,wide,1,45567,79287,29.3535,99379,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,44,n1000_wide_05,wide,1,45636,76745,29.1589,99563,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,45,n1000_tight_01,tight,1,59718,80027,0.0053,204013,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,45,n1000_tight_02,tight,1,60526,80760,0.0030,205710,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,45,n1000_tight_03,tight,1,60816,81016,0.2627,211062,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,45,n1000_tight_04,tight,1,60501,80482,0.2632,207106,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,45,n1000_tight_05,tight,1,59455,79931,0.0286,208018,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,45,n1000_med_01,med,1,57739,82684,25.4558,157031,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,45,n1000_med_02,med,1,55209,80200,27.1863,148833,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,45,n1000_med_03,med,1,54529,79622,25.7768,152426,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,45,n1000_med_04,med,1,55747,79935,28.0998,154355,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,45,n1000_med_05,med,1,56116,80580,16.5420,145704,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,45,n1000_wide_01,wide,1,48122,78489,26.9864,101594,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,45,n1000_wide_02,wide,1,45812,76330,23.8051,102729,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,45,n1000_wide_03,wide,1,46827,77646,14.9452,101610,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,45,n1000_wide_04,wide,1,45556,79287,29.8808,101090,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,45,n1000_wide_05,wide,1,45676,76745,27.7212,99630,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,46,n1000_tight_01,tight,1,59718,80027,0.0040,212647,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,46,n1000_tight_02,tight,1,60526,80760,0.0029,215348,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,46,n1000_tight_03,tight,1,60816,81016,0.1897,219011,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,46,n1000_tight_04,tight,1,60501,80482,0.0172,215284,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,46,n1000_tight_05,tight,1,59455,79931,0.0365,212952,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,46,n1000_med_01,med,1,57743,82684,9.4644,160004,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,46,n1000_med_02,med,1,55216,80200,18.6304,154106,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,46,n1000_med_03,med,1,54538,79622,22.0759,156068,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,46,n1000_med_04,med,1,55749,79935,16.6610,160077,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,46,n1000_med_05,med,1,56115,80580,23.6440,204720,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,46,n1000_wide_01,wide,1,48081,78489,28.9495,144008,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,46,n1000_wide_02,wide,1,45697,76330,29.9753,147352,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,46,n1000_wide_03,wide,1,46789,77646,29.2109,144426,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,46,n1000_wide_04,wide,1,45562,79287,27.1594,142046,30.0000
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,46,n1000_wide_05,wide,1,45556,76745,29.9140,146661,30.0000

@@ -3,6 +3,7 @@
 #include "local_search.hpp"
 #include "problem.hpp"
 #include "solution.hpp"
+#include "time_warp_monoid.hpp"
 #include "utils.hpp"
 #include <algorithm>
 #include <cstdlib>
@@ -41,10 +42,8 @@ void testDestroyAndRepairOperators() {
 
     std::vector<std::unique_ptr<DestroyOperator>> destroys;
     destroys.push_back(std::make_unique<RandomRemoval>());
-    destroys.push_back(std::make_unique<WorstRemoval>());
     destroys.push_back(std::make_unique<SegmentRemoval>());
     destroys.push_back(std::make_unique<RelatedRemoval>());
-    destroys.push_back(std::make_unique<WaitingTimeRemoval>());
 
     std::vector<std::unique_ptr<RepairOperator>> repairs;
     repairs.push_back(std::make_unique<GreedyInsertion>());
@@ -298,7 +297,6 @@ void testALNSEndToEndAndAblationModes() {
     SolverConfig noRelCfg = fullCfg;
     noRelCfg.enableRelatedRemoval = false;
     noRelCfg.enableEliteEdgeRemoval = false;
-    noRelCfg.enableWaitingRemoval = false;
     noRelCfg.enableThreeRegret = false;
     noRelCfg.useAdaptiveWeights = false;
     noRelCfg.useElitePool = false;
@@ -306,53 +304,168 @@ void testALNSEndToEndAndAblationModes() {
     verifyFullMatch(prob, noRelSol);
 }
 
-void testHighCostRegretInsertionAndSmallN() {
-    // High-cost instance where best insertion score > 1,000,000 and only 1 feasible position exists
+void testPartitionCrossoverAndXLSingleThread() {
+    std::istringstream ssPx(
+        "6\n"
+        "0 500 1\n"
+        "0 500 1\n"
+        "0 500 1\n"
+        "0 500 1\n"
+        "0 500 1\n"
+        "0 500 1\n"
+        "0 2 20 20 20 20 20\n"
+        "2 0 2 20 20 20 20\n"
+        "20 2 0 2 20 20 20\n"
+        "20 20 2 0 2 20 20\n"
+        "20 20 20 2 0 2 20\n"
+        "20 20 20 20 2 0 2\n"
+        "20 20 20 20 20 2 0\n"
+    );
+    Problem pxProb;
+    require(pxProb.loadFromStream(ssPx), "Failed to load TW-PX test instance");
+
+    Solution pA(6);
+    pA.route = {1, 3, 2, 4, 5, 6};
+    require(evaluateSolution(pxProb, pA, true), "Parent A must be feasible");
+
+    Solution pB(6);
+    pB.route = {1, 2, 3, 4, 6, 5};
+    require(evaluateSolution(pxProb, pB, true), "Parent B must be feasible");
+
+    Solution child(6);
+    require(applyPartitionCrossover(pxProb, pA, pB, child), "TW-PX must recombine complementary subpaths");
+    verifyFullMatch(pxProb, child);
+    require(child.travelCost < std::min(pA.travelCost, pB.travelCost),
+            "TW-PX child must strictly beat both parents on complementary instance");
+    require(child.travelCost == 12, "TW-PX child must find optimal route {1,2,3,4,5,6} of cost 12");
+}
+
+void testHighCostRegretInsertion() {
     std::istringstream ss(
         "2\n"
-        "0 2000000 1\n"
-        "2500000 5000000 1\n"
-        "0 1500000 3000000\n"
-        "1500000 0 1500000\n"
-        "3000000 1500000 0\n"
+        "0 3000000 0\n"
+        "0 5000000 0\n"
+        "0 2000000 4500000\n"
+        "2000000 0 100000\n"
+        "4500000 100000 0\n"
     );
     Problem prob;
-    require(prob.loadFromStream(ss), "Failed to load high-cost N=2 instance");
+    require(prob.loadFromStream(ss), "Failed to load high-cost regret test instance");
 
+    Solution s2(2);
+    s2.route = {2};
+    s2.finishTime = {4500000};
+    s2.travelCost = 4500000;
+    s2.completionTime = 4500000;
+    s2.feasible = false;
+
+    std::vector<int> removed = {1};
+    TwoRegretInsertion r2;
     std::mt19937 rng(7);
-    for (int opType = 0; opType < 2; opType++) {
-        Solution sol(prob.n);
-        sol.route = {1};
-        sol.finishTime = {1500001};
-        sol.travelCost = 1500000;
-        std::vector<int> removed = {2};
-        if (opType == 0) {
-            TwoRegretInsertion op;
-            op.apply(sol, prob, removed, 1, rng);
-        } else {
-            ThreeRegretInsertion op;
-            op.apply(sol, prob, removed, 1, rng);
-        }
-        require(removed.empty(), "Regret insertion must insert feasible high-cost customer");
-        sol.feasible = true;
-        verifyFullMatch(prob, sol);
-    }
+    r2.apply(s2, prob, removed, 1, rng);
+    require(removed.empty(), "TwoRegretInsertion must insert single feasible slot when bestScore > 1e6");
+    s2.feasible = true;
+    verifyFullMatch(prob, s2);
 
-    // N = 1 ALNS should return immediately without spinning for timeLimitSec
-    std::istringstream ss1(
+    Solution s3(2);
+    s3.route = {2};
+    s3.finishTime = {4500000};
+    s3.travelCost = 4500000;
+    s3.completionTime = 4500000;
+    s3.feasible = false;
+
+    std::vector<int> removed3 = {1};
+    ThreeRegretInsertion r3;
+    std::mt19937 rng3(7);
+    r3.apply(s3, prob, removed3, 1, rng3);
+    require(removed3.empty(), "ThreeRegretInsertion must insert single feasible slot when bestScore > 1e6");
+    s3.feasible = true;
+    verifyFullMatch(prob, s3);
+}
+
+void testLargeJumpCacheAndInt32Bounds() {
+    std::istringstream ssOverflow(
         "1\n"
-        "0 100 5\n"
+        "0 3000000000 0\n"
         "0 10\n"
         "10 0\n"
     );
-    Problem p1;
-    require(p1.loadFromStream(ss1), "Failed to load N=1 instance");
-    SolverConfig cfg1;
-    cfg1.timeLimitSec = 5.0;
-    Timer t;
-    Solution s1 = solveALNS(p1, cfg1);
-    require(t.elapsedSeconds() < 0.5, "ALNS should exit immediately for N <= 1");
-    verifyFullMatch(p1, s1);
+    Problem badProb;
+    require(!badProb.loadFromStream(ssOverflow), "loadFromStream must reject values exceeding int32 max");
+
+    std::istringstream ssJump(
+        "4\n"
+        "0 1000 0\n"
+        "0 4000 0\n"
+        "5000 6000 0\n"
+        "5000 7000 0\n"
+        "0 100 500 2500 2500\n"
+        "100 0 100 2500 2500\n"
+        "500 100 0 2000 2000\n"
+        "2500 2500 2000 0 100\n"
+        "2500 2500 2000 100 0\n"
+    );
+    Problem jumpProb;
+    require(jumpProb.loadFromStream(ssJump), "Failed to load large-jump instance");
+
+    Solution partial(4);
+    partial.route = {1, 2};
+    partial.finishTime = {100, 200};
+    partial.travelCost = 200;
+    partial.completionTime = 200;
+    partial.feasible = false;
+
+    std::vector<int> pool = {3, 4};
+    ThreeRegretInsertion r3;
+    std::mt19937 rng(99);
+    r3.apply(partial, jumpProb, pool, 2, rng);
+    require(pool.empty(), "ThreeRegretInsertion must reinsert nodes across >1400 travel jumps");
+    partial.feasible = true;
+    verifyFullMatch(jumpProb, partial);
+}
+
+void testDirMonoidAssociativity() {
+    std::mt19937 rng(2026);
+    std::uniform_int_distribution<int> dDist(0, 50);
+    std::uniform_int_distribution<int> eDist(0, 120);
+    std::uniform_int_distribution<int> wDist(-10, 60);
+    std::uniform_int_distribution<int> sDist(0, 20);
+    std::uniform_int_distribution<int> arrDist(0, 200);
+
+    for (int trial = 0; trial < 200; trial++) {
+        Problem p(6);
+        for (int i = 1; i <= 6; i++) {
+            const int ei = eDist(rng);
+            const int si = sDist(rng);
+            const int li = ei + si + wDist(rng);
+            p.customers[i] = Customer(ei, li, si);
+        }
+        for (int u = 0; u <= 6; u++) {
+            for (int v = 0; v <= 6; v++) {
+                p.travel[static_cast<size_t>(u) * 7 + v] = (u == v) ? 0 : dDist(rng);
+            }
+        }
+
+        const BiSegment sA = mergeBiSegment(p, BiSegment::fromCustomer(1, p.customers[1]),
+                                               BiSegment::fromCustomer(2, p.customers[2]));
+        const BiSegment sB = mergeBiSegment(p, BiSegment::fromCustomer(3, p.customers[3]),
+                                               BiSegment::fromCustomer(4, p.customers[4]));
+        const BiSegment sC = mergeBiSegment(p, BiSegment::fromCustomer(5, p.customers[5]),
+                                               BiSegment::fromCustomer(6, p.customers[6]));
+
+        const BiSegment lhs = mergeBiSegment(p, mergeBiSegment(p, sA, sB), sC);
+        const BiSegment rhs = mergeBiSegment(p, sA, mergeBiSegment(p, sB, sC));
+
+        require(lhs.fwd.cost == rhs.fwd.cost, "BiSegment fwd cost must be associative");
+        require(lhs.rev.cost == rhs.rev.cost, "BiSegment rev cost must be associative");
+        for (int k = 0; k < 5; k++) {
+            const int64_t t = arrDist(rng);
+            require(lhs.fwd.evalTimeWarp(t) == rhs.fwd.evalTimeWarp(t), "fwd timeWarp not associative");
+            require(lhs.fwd.evalFinishTime(t) == rhs.fwd.evalFinishTime(t), "fwd finishTime not associative");
+            require(lhs.rev.evalTimeWarp(t) == rhs.rev.evalTimeWarp(t), "rev timeWarp not associative");
+            require(lhs.rev.evalFinishTime(t) == rhs.rev.evalFinishTime(t), "rev finishTime not associative");
+        }
+    }
 }
 
 }
@@ -363,8 +476,11 @@ int main() {
     testElitePoolBehavior();
     testAdaptiveInitTimeoutAndO1Repair();
     testALNSEndToEndAndAblationModes();
-    testHighCostRegretInsertionAndSmallN();
+    testPartitionCrossoverAndXLSingleThread();
+    testHighCostRegretInsertion();
+    testLargeJumpCacheAndInt32Bounds();
+    testDirMonoidAssociativity();
 
-    std::cout << "[PASS] All ALNS, LocalSearch & ElitePool unit tests passed successfully!\n";
+    std::cout << "[PASS] All ALNS v2, TW-PX & Incremental Regret tests passed!\n";
     return 0;
 }

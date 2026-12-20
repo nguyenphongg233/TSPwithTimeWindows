@@ -24,34 +24,31 @@ struct TestGenConfig {
 };
 
 /**
- * Hyperparameters and ablation flags for the ALNS + VND solver:
- * - Default portfolio activates the ablation-selected 7-operator configuration:
- *   4 Destroy (`Random`, `Segment`, `Related`, `EliteEdge`) and 3 Repair
- *   (`Greedy`, `Two-Regret`, `Three-Regret`), while keeping `Worst` and `Waiting`
- *   optional via flags.
+ * Hyperparameters and feature flags for the single-threaded ALNS v2 (7-Ops + 4-VND) solver:
+ * - Default portfolio activates the 7 core operators (`4 Destroy x 3 Repair`), `TW-PX`
+ *   partition crossover, `ElitePool`, and `Selective DLB` 4-VND.
  */
 struct SolverConfig {
-    uint32_t seed                = 42;
-    double timeLimitSec          = 20.0;
-    int candidateListSize        = 20;
-    double initialTemp           = 1000.0;
-    double coolingRate           = 0.9995;
-    double minDestroyRatio       = 0.02;
-    double maxDestroyRatio       = 0.15;
-    int elitePoolSize            = 20;
-    double eliteRestartProb      = 0.30;
-    bool useLocalSearch          = true;
-    bool useAdaptiveWeights      = true;
-    bool enableRandomRemoval     = true;
-    bool enableWorstRemoval      = false;
-    bool enableSegmentRemoval    = true;
-    bool enableRelatedRemoval    = true;
-    bool enableEliteEdgeRemoval  = true;
-    bool enableWaitingRemoval    = false;
-    bool enableGreedyInsertion   = true;
-    bool enableTwoRegret         = true;
-    bool enableThreeRegret       = true;
-    bool useElitePool            = true;
+    uint32_t seed                 = 42;
+    double timeLimitSec           = 20.0;
+    int candidateListSize         = 24;
+    double initialTemp            = 1000.0;
+    double coolingRate            = 0.9995;
+    double minDestroyRatio        = 0.02;
+    double maxDestroyRatio        = 0.15;
+    int elitePoolSize             = 20;
+    double eliteRestartProb       = 0.30;
+    bool useLocalSearch           = true;
+    bool useAdaptiveWeights       = true;
+    bool enableRandomRemoval      = true;
+    bool enableSegmentRemoval     = true;
+    bool enableRelatedRemoval     = true;
+    bool enableEliteEdgeRemoval   = true;
+    bool enableGreedyInsertion    = true;
+    bool enableTwoRegret          = true;
+    bool enableThreeRegret        = true;
+    bool useElitePool             = true;
+    bool enablePartitionCrossover = true;
 };
 
 /**

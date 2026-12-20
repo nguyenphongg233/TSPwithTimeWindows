@@ -1,0 +1,11 @@
+variant,label,category,flags,seeds,feas,avg_cost_mean,avg_cost_std,delta_pct_mean,delta_pct_std,wide_avg_mean,wide_avg_std,avg_ttb_mean,avg_ttb_std,worse,tie,better
+00_full_alns_ep,Full ALNS-4VND-EP,Baseline,(none),5,75/75,54090.0933,0.6508,0.0000,0.0000,46207.2800,1.9524,5.5276,0.7020,0,75,0
+01_no_random_removal,w/o Random Removal,Destroy,--no-random,5,75/75,54090.5067,0.9906,0.0009,0.0059,46208.5200,2.9719,5.9952,1.0396,4,66,5
+02_no_segment_removal,w/o Segment Removal,Destroy,--no-segment,5,73/75,54317.5133,294.4501,0.0341,0.0901,46211.1900,62.1017,7.1086,1.0637,14,57,2
+03_no_related_removal,w/o Related (Shaw),Destroy,--no-related,5,75/75,54090.7067,0.7112,0.0013,0.0056,46209.1200,2.1335,4.5396,0.7567,7,64,4
+04_no_elite_edge_removal,w/o Elite Edge Removal,Destroy,--no-elite-edge,5,75/75,54089.6133,0.6349,-0.0010,0.0032,46205.8400,1.9047,2.7562,0.2489,2,66,7
+05_no_greedy_insertion,w/o Greedy Insertion,Repair,--no-greedy,5,75/75,54090.3867,1.0235,0.0006,0.0020,46208.1600,3.0705,5.4341,1.0061,6,64,5
+06_no_two_regret_insertion,w/o 2-Regret Insertion,Repair,--no-regret2,5,75/75,54090.3200,1.1120,0.0005,0.0052,46207.9600,3.3359,5.2434,0.6523,6,63,6
+07_no_three_regret_insertion,w/o 3-Regret Insertion,Repair,--no-regret3,5,75/75,54091.0800,0.6470,0.0021,0.0055,46210.2400,1.9411,5.4455,0.8005,12,58,5
+08_no_twpx,w/o TW-PX Crossover,ElitePool,--no-twpx,5,75/75,54092.5733,1.3035,0.0053,0.0115,46214.7200,3.9105,8.8407,0.8471,18,54,3
+09_no_elite_pool,w/o ElitePool (All EP),ElitePool,--no-elite,5,75/75,54148.7467,6.7917,0.1251,0.1884,46374.6800,20.3699,14.3894,1.8186,47,28,0

@@ -69,6 +69,7 @@ results/logs/
 results/**/logs/
 results/**/logs_*/
 results/**/routes/
+results/**/routes_*/
 results/backup_*/
 results/bench_120s/
 

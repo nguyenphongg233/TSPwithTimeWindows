@@ -3,20 +3,25 @@
 
 #include "problem.hpp"
 #include "solution.hpp"
+#include "spatio_temporal_graph.hpp"
 #include <cstdint>
 
 /**
- * Constructive heuristics for generating initial Open-TSPTW solutions:
- * - `nearestFeasibleNeighbor` : Lookahead nearest-neighbor heuristic checking feasibility
- *                               against the 25 most urgent unvisited customers.
- * - `greedyInsertion`         : Multi-order sequential insertion with route compression and ejection repair.
- * - `buildInitialSolution`    : Randomized multi-start portfolio bounded by `maxInitTimeSec`
- *                               to avoid starving downstream metaheuristic search on large instances.
+ * Single-threaded constructive initializers for Open- and XL-TSPTW:
+ * - `nearestFeasibleNeighbor` : Urgency-guided nearest-neighbor lookahead (`O(K * N)` when
+ *                               backed by `SpatioTemporalGraph` on `XL-TSPTW` instances).
+ * - `greedyInsertion`         : Multi-order sequential insertion with slack-aware compression.
+ * - `buildInitialSolution`    : Bounded multi-start portfolio scalable up to `N = 20,000`.
  */
-Solution nearestFeasibleNeighbor(const Problem &problem, uint32_t seed = 0);
+Solution nearestFeasibleNeighbor(const Problem &problem,
+                                 uint32_t seed = 0,
+                                 const SpatioTemporalGraph *graph = nullptr);
+
 Solution greedyInsertion(const Problem &problem, uint32_t seed = 0);
+
 Solution buildInitialSolution(const Problem &problem,
                               uint32_t baseSeed = 42,
-                              double maxInitTimeSec = 0.35);
+                              double maxInitTimeSec = 0.35,
+                              const SpatioTemporalGraph *graph = nullptr);
 
 #endif

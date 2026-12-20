@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 """
 Publication-Grade Visualization Suite (300 DPI) for the Open-TSPTW Project:
-  - fig1_convergence.png      : Anytime TravelCost trajectories (0..60s) of ALNS 7-Ops vs GVNS Baseline
-                                on n200_wide_01, n500_wide_01, and n1000_wide_01.
-  - fig2_operator_weights.png : 7-Operator BestFound / CostSaved contribution & Final Adaptive Weights
-                                across tight / med / wide time-window regimes.
-  - fig3_scalability.png      : Scalability across N = 10..1000 (Feasibility % of all 4 solvers on 75
-                                project cases) + BKS Hit Rate & TTB on SilvaUrrutia (N = 200..400).
-  - fig4_ablation.png         : Leave-One-Out 7-Operator Ablation Study on N = 1000 (60s budget).
+  - fig1_convergence.png      : Anytime TravelCost trajectories (0..60s) on wide N=200, 500, 1000
+  - fig2_operator_weights.png : 7-Operator BestFound / CostSaved contribution & Adaptive Weights
+  - fig3_scalability.png      : Scalability across N = 10..1000 & SilvaUrrutia (N = 200..400)
+  - fig4_ablation.png         : Leave-One-Out Ablation Study on N = 1000
 """
 
+import argparse
 import csv
 import glob
 import os
@@ -19,6 +17,7 @@ from collections import defaultdict
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib_tsptw")
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -58,8 +57,10 @@ def setup_style():
 
 def parse_alns_trajectory(log_path, budget=60.0):
     pts = []
+    if not os.path.exists(log_path):
+        return pts
     pattern = re.compile(r"#iter\s*=\s*(\d+)\s*\|\s*obj\s*=\s*(\d+).*?\|\s*time\s*=\s*([\d.]+)s")
-    with open(log_path, "r", encoding="utf-8") as f:
+    with open(log_path, "r", encoding="utf-8", errors="ignore") as f:
         for ln in f:
             m = pattern.search(ln)
             if m:
@@ -74,7 +75,7 @@ def parse_gvns_trajectory(log_path, budget=60.0):
     if not os.path.exists(log_path):
         return pts
     best = None
-    with open(log_path, "r", encoding="utf-8") as f:
+    with open(log_path, "r", encoding="utf-8", errors="ignore") as f:
         for ln in f:
             if ln.startswith("#") or not ln.strip():
                 continue
@@ -89,7 +90,7 @@ def parse_gvns_trajectory(log_path, budget=60.0):
     return pts
 
 
-def plot_fig1_convergence(out_dir):
+def plot_fig1_convergence(out_dir, alns_logs_dir="results/generated_60s/logs_alns_7ops"):
     cases = [
         ("n200_wide_01", "N = 200 (wide)"),
         ("n500_wide_01", "N = 500 (wide)"),
@@ -97,7 +98,7 @@ def plot_fig1_convergence(out_dir):
     ]
     fig, axes = plt.subplots(1, 3, figsize=(15.5, 4.6))
     for ax, (inst, title) in zip(axes, cases):
-        a_pts = parse_alns_trajectory(f"results/generated_60s/logs_alns_7ops/{inst}.log")
+        a_pts = parse_alns_trajectory(os.path.join(alns_logs_dir, f"{inst}.log"))
         g_pts = parse_gvns_trajectory(f"results/generated_60s/logs_gvns/{inst}.log")
 
         if g_pts:
@@ -109,7 +110,7 @@ def plot_fig1_convergence(out_dir):
         if a_pts:
             at, ac = zip(*a_pts)
             ax.step(at, ac, where="post", color=PALETTE["alns"], lw=2.3,
-                    label=f"ALNS 7-Ops (Final: {ac[-1]:,})")
+                    label=f"ALNS-4VND-EP (Final: {ac[-1]:,})")
             ax.scatter([at[0]], [ac[0]], color=PALETTE["alns"], s=32, zorder=5)
 
         ax.set_title(f"{title} — {inst}")
@@ -119,7 +120,6 @@ def plot_fig1_convergence(out_dir):
         ax.legend(loc="upper right", fontsize=8.8)
 
     axes[0].set_ylabel("Best Feasible Travel Cost")
-    fig.suptitle("Figure 1: Anytime Convergence Trajectories (Budget = 60.0s)", fontsize=13, fontweight="bold", y=1.02)
     fig.tight_layout()
     path = os.path.join(out_dir, "fig1_convergence.png")
     fig.savefig(path, bbox_inches="tight")
@@ -127,7 +127,7 @@ def plot_fig1_convergence(out_dir):
     return path
 
 
-def plot_fig2_operators(out_dir):
+def plot_fig2_operators(out_dir, alns_logs_dir="results/generated_60s/logs_alns_7ops"):
     op_order = [
         "Elite Edge Removal",
         "Segment Removal",
@@ -151,13 +151,13 @@ def plot_fig2_operators(out_dir):
     cost_saved = defaultdict(int)
     weights = defaultdict(lambda: defaultdict(list))
 
-    for p in sorted(glob.glob("results/generated_60s/logs_alns_7ops/*.log")):
+    for p in sorted(glob.glob(os.path.join(alns_logs_dir, "*.log"))):
         fname = os.path.basename(p).replace(".log", "")
         grp = "small"
         for g in ("tight", "med", "wide"):
             if f"_{g}_" in fname:
                 grp = g
-        with open(p, "r", encoding="utf-8") as f:
+        with open(p, "r", encoding="utf-8", errors="ignore") as f:
             lines = f.readlines()
 
         prev_obj = None
@@ -204,9 +204,10 @@ def plot_fig2_operators(out_dir):
     ax1.set_xlabel("Total Travel Cost Saved Across New Global Records (75 Instances)")
     ax1.set_title("(a) Cumulative Cost Reduction & New Best Records")
     ax1.grid(True, axis="x", alpha=0.8)
-    ax1.set_xlim(0, max(saved_vals) * 1.24)
+    max_sv = max(saved_vals) if saved_vals and max(saved_vals) > 0 else 1
+    ax1.set_xlim(0, max_sv * 1.24)
     for bar, sv, bc in zip(bars, saved_vals, cnt_vals):
-        ax1.text(sv + max(saved_vals) * 0.015, bar.get_y() + bar.get_height() / 2,
+        ax1.text(sv + max_sv * 0.015, bar.get_y() + bar.get_height() / 2,
                  f"{sv:,} ({bc} recs)", va="center", fontsize=8.8, fontweight="bold", color="#1e293b")
 
     x = np.arange(len(op_order))
@@ -224,7 +225,6 @@ def plot_fig2_operators(out_dir):
     ax2.grid(True, axis="y", alpha=0.8)
     ax2.legend(loc="upper right", fontsize=8.8)
 
-    fig.suptitle("Figure 2: 7-Operator Contribution & Adaptive Roulette-Wheel Dynamics (60s)", fontsize=13, fontweight="bold", y=1.02)
     fig.tight_layout()
     path = os.path.join(out_dir, "fig2_operator_weights.png")
     fig.savefig(path, bbox_inches="tight")
@@ -232,10 +232,14 @@ def plot_fig2_operators(out_dir):
     return path
 
 
-def plot_fig3_scalability(out_dir):
+def plot_fig3_scalability(
+    out_dir,
+    alns_csv="results/generated_60s/alns_7ops.csv",
+    silva_alns_csv="results/literature_extra_60s/silva_alns_7ops.csv",
+):
     n_sizes = [10, 20, 50, 200, 500, 1000]
     solver_files = [
-        ("ALNS 7-Ops (60s)", "results/generated_60s/alns_7ops.csv", PALETTE["alns"], "o", "-"),
+        ("ALNS-4VND-EP (60s)", alns_csv, PALETTE["alns"], "o", "-"),
         ("GVNS Baseline (60s)", "results/generated_60s/gvns_baseline.csv", PALETTE["gvns"], "s", "--"),
         ("Heuristic (60s)", "results/generated_60s/heuristic.csv", PALETTE["heu"], "^", "-."),
         ("OR-Tools CP-SAT (60s)", "results/generated_60s/cpsat.csv", PALETTE["cpsat"], "D", ":"),
@@ -263,7 +267,7 @@ def plot_fig3_scalability(out_dir):
     ax1.legend(loc="lower left", fontsize=9.0)
 
     silva_n = [200, 250, 300, 350, 400]
-    with open("results/literature_extra_60s/silva_alns_7ops.csv", "r", encoding="utf-8") as f:
+    with open(silva_alns_csv, "r", encoding="utf-8") as f:
         s_alns = list(csv.DictReader(f))
     with open("results/literature_extra_60s/silva_gvns_baseline.csv", "r", encoding="utf-8") as f:
         s_gvns = list(csv.DictReader(f))
@@ -278,7 +282,7 @@ def plot_fig3_scalability(out_dir):
         g_ttb.append(sum(float(r["ttb_sec"]) for r in sg) / len(sg))
 
     x2 = np.arange(len(silva_n))
-    ax2.plot(x2, a_bks_pct, color=PALETTE["alns"], marker="o", lw=2.4, markersize=7, label="ALNS 7-Ops — BKS Hit Rate (%)")
+    ax2.plot(x2, a_bks_pct, color=PALETTE["alns"], marker="o", lw=2.4, markersize=7, label="ALNS-4VND-EP — BKS Hit Rate (%)")
     ax2.plot(x2, g_bks_pct, color=PALETTE["gvns"], marker="s", linestyle="--", lw=2.2, markersize=6.5, label="GVNS Baseline — BKS Hit Rate (%)")
     ax2.set_xticks(x2)
     ax2.set_xticklabels([f"N={n}" for n in silva_n], fontweight="bold")
@@ -289,7 +293,7 @@ def plot_fig3_scalability(out_dir):
     ax2.grid(True, alpha=0.8)
 
     ax2_r = ax2.twinx()
-    ax2_r.bar(x2 - 0.14, a_ttb, width=0.26, color=PALETTE["alns"], alpha=0.22, label="ALNS Avg TTB (s)")
+    ax2_r.bar(x2 - 0.14, a_ttb, width=0.26, color=PALETTE["alns"], alpha=0.22, label="ALNS-4VND-EP Avg TTB (s)")
     ax2_r.bar(x2 + 0.14, g_ttb, width=0.26, color=PALETTE["gvns"], alpha=0.22, label="GVNS Avg TTB (s)")
     ax2_r.set_ylabel("Mean Time-To-Best (seconds)")
     ax2_r.set_ylim(0, max(g_ttb) * 1.45)
@@ -298,7 +302,6 @@ def plot_fig3_scalability(out_dir):
     lines2, labels2 = ax2_r.get_legend_handles_labels()
     ax2.legend(lines1 + lines2, labels1 + labels2, loc="lower left", fontsize=8.4)
 
-    fig.suptitle("Figure 3: Cross-Solver Scalability on Project (N <= 1000) & SilvaUrrutia (N <= 400) Suites", fontsize=13, fontweight="bold", y=1.02)
     fig.tight_layout()
     path = os.path.join(out_dir, "fig3_scalability.png")
     fig.savefig(path, bbox_inches="tight")
@@ -306,8 +309,8 @@ def plot_fig3_scalability(out_dir):
     return path
 
 
-def plot_fig4_ablation(out_dir):
-    with open("results/ablation_n1000/ablation_summary.csv", "r", encoding="utf-8") as f:
+def plot_fig4_ablation(out_dir, ablation_summary="results/ablation_n1000/ablation_summary.csv"):
+    with open(ablation_summary, "r", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
 
     base_row = rows[0]
@@ -332,8 +335,8 @@ def plot_fig4_ablation(out_dir):
     ax1.set_yticklabels(labels, fontweight="bold")
     ax1.invert_yaxis()
     ax1.axvline(0.0, color="#334155", lw=1.1)
-    ax1.set_xlabel("Cost Degradation on N=1000 Wide vs Full 7-Ops (Lower = Better)")
-    ax1.set_title(f"(a) Final 60s Cost Penalty (Full 7-Ops Avg = {costs[0]:,.1f} | Wide = {base_wide:,.1f})")
+    ax1.set_xlabel("Cost Degradation on N=1000 Wide vs Full Baseline (Lower = Better)")
+    ax1.set_title(f"(a) Final 60s Cost Penalty (Full Avg = {costs[0]:,.1f} | Wide = {base_wide:,.1f})")
     ax1.grid(True, axis="x", alpha=0.8)
     ax1.set_xlim(-2.0, max(deltas_wide) * 1.30)
     for bar, dw, c_all in zip(bars1, deltas_wide, costs):
@@ -349,7 +352,6 @@ def plot_fig4_ablation(out_dir):
         tag = f"{t_val:.2f}s" if d10 == 0 else f"{t_val:.2f}s (10s: {d10:+.1f})"
         ax2.text(t_val + 0.4, bar.get_y() + bar.get_height() / 2, tag, va="center", fontsize=8.7, fontweight="bold")
 
-    fig.suptitle("Figure 4: Leave-One-Out 7-Operator Ablation Study on N = 1,000 (15 Cases, 60s Budget)", fontsize=13, fontweight="bold", y=1.02)
     fig.tight_layout()
     path = os.path.join(out_dir, "fig4_ablation.png")
     fig.savefig(path, bbox_inches="tight")
@@ -358,15 +360,25 @@ def plot_fig4_ablation(out_dir):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Generate benchmark charts (without baked Figure N titles).")
+    parser.add_argument("--out-dir", default="results/figures")
+    parser.add_argument("--alns-logs-dir", default="results/generated_60s/logs_alns_7ops")
+    parser.add_argument("--alns-csv", default="results/generated_60s/alns_7ops.csv")
+    parser.add_argument("--silva-alns-csv", default="results/literature_extra_60s/silva_alns_7ops.csv")
+    parser.add_argument("--ablation-summary", default="results/ablation_n1000/ablation_summary.csv")
+    parser.add_argument("--skip-fig4", action="store_true")
+    args = parser.parse_args()
+
     setup_style()
-    out_dir = "results/figures"
-    os.makedirs(out_dir, exist_ok=True)
+    os.makedirs(args.out_dir, exist_ok=True)
     paths = [
-        plot_fig1_convergence(out_dir),
-        plot_fig2_operators(out_dir),
-        plot_fig3_scalability(out_dir),
-        plot_fig4_ablation(out_dir),
+        plot_fig1_convergence(args.out_dir, args.alns_logs_dir),
+        plot_fig2_operators(args.out_dir, args.alns_logs_dir),
+        plot_fig3_scalability(args.out_dir, args.alns_csv, args.silva_alns_csv),
     ]
+    if not args.skip_fig4 and os.path.exists(args.ablation_summary):
+        paths.append(plot_fig4_ablation(args.out_dir, args.ablation_summary))
+
     for p in paths:
         print(f"[Saved 300 DPI] {p}")
 

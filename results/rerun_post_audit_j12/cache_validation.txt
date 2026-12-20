@@ -1,0 +1,6 @@
+n500_tight_01.inp  | pairs=20500  | feasAgr=100.00% | bestAgr=100.00% | missed=0.00% | top3Rec=100.00% | feasTours(C/F)=25/25 | objDeg=0.0000% | speedup=3.85x
+n500_wide_01.inp   | pairs=20490  | feasAgr=100.00% | bestAgr=100.00% | missed=0.00% | top3Rec=100.00% | feasTours(C/F)=17/17 | objDeg=0.0000% | speedup=2.46x
+n1000_tight_01.inp | pairs=71250  | feasAgr=100.00% | bestAgr=100.00% | missed=0.00% | top3Rec=100.00% | feasTours(C/F)=25/25 | objDeg=0.0000% | speedup=3.94x
+n1000_wide_01.inp  | pairs=70847  | feasAgr=100.00% | bestAgr=100.00% | missed=0.00% | top3Rec=100.00% | feasTours(C/F)=15/15 | objDeg=0.0000% | speedup=3.42x
+gen_n1650_wide     | pairs=69789  | feasAgr=100.00% | bestAgr=100.00% | missed=0.00% | top3Rec=99.96% | feasTours(C/F)=16/16 | objDeg=0.0000% | speedup=2.68x
+gen_n2000_wide     | pairs=71064  | feasAgr=100.00% | bestAgr=99.90% | missed=0.10% | top3Rec=99.32% | feasTours(C/F)=21/20 | objDeg=0.0111% | speedup=2.79x

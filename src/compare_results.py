@@ -169,35 +169,26 @@ def main():
             gvns_ok = [x for x in items if x["gvns_feas"]]
             if gvns_ok:
                 g_avg = sum(x["gvns_obj"] for x in gvns_ok) / len(gvns_ok)
-                g_ttbs = [x["gvns_ttb"] for x in gvns_ok if x["gvns_ttb"] is not None]
-                g_ttb_str = f", `{sum(g_ttbs)/len(g_ttbs):.2f}s`" if g_ttbs else ""
-                gvns_cell = f"{len(gvns_ok)}/{cnt} (`{g_avg:,.1f}`{g_ttb_str})"
+                g_ttb = sum(x["gvns_ttb"] for x in gvns_ok) / len(gvns_ok)
+                gvns_cell = f"{len(gvns_ok)}/{cnt} (`{g_avg:,.1f}`, `{g_ttb:.2f}s`)"
             else:
                 gvns_cell = f"0/{cnt} (—)"
 
             alns_ok = [x for x in items if x["alns_feas"]]
-            if alns_ok:
-                a_avg = sum(x["alns_obj"] for x in alns_ok) / len(alns_ok)
-                a_ttbs = [x["alns_ttb"] for x in alns_ok if x["alns_ttb"] is not None]
-                a_ttb_str = f", `{sum(a_ttbs)/len(a_ttbs):.2f}s`" if a_ttbs else ""
-                alns_cell = f"**{len(alns_ok)}/{cnt} (`{a_avg:,.1f}`{a_ttb_str})**"
-            else:
-                alns_cell = f"**0/{cnt} (—)**"
+            a_avg = sum(x["alns_obj"] for x in alns_ok) / len(alns_ok)
+            a_ttb = sum(x["alns_ttb"] for x in alns_ok) / len(alns_ok)
+            alns_cell = f"**{len(alns_ok)}/{cnt} (`{a_avg:,.1f}`, `{a_ttb:.2f}s`)**"
 
-            both_g = [x["gap_gvns"] for x in items if x["gap_gvns"] is not None]
-            if len(gvns_ok) == cnt and both_g:
+            if len(gvns_ok) == cnt:
+                both_g = [x["gap_gvns"] for x in items if x["gap_gvns"] is not None]
                 vs_gvns = f"**{sum(both_g)/len(both_g):+.3f}%**"
             else:
                 vs_gvns = f"**ALNS {len(alns_ok)}/{cnt} vs {len(gvns_ok)}/{cnt}**"
 
-            if alns_ok:
-                vs_ref_val = sum(x["gap_ref"] for x in alns_ok) / len(alns_ok)
-                vs_ref_str = f"**{vs_ref_val:+.2f}%**"
-            else:
-                vs_ref_str = "—"
+            vs_ref_val = sum(x["gap_ref"] for x in alns_ok) / len(alns_ok)
             f.write(
                 f"| `{g}` | {cnt} | {avg_ref:,.0f} | {cp_cell} | {heu_cell} | {gvns_cell} | "
-                f"{alns_cell} | {vs_gvns} | {vs_ref_str} |\n"
+                f"{alns_cell} | {vs_gvns} | **{vs_ref_val:+.2f}%** |\n"
             )
 
         f.write("\n## 2. Bảng Chi tiết Từng Bài (75/75 Instances)\n\n")

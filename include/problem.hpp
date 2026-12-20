@@ -1,6 +1,7 @@
 #ifndef PROBLEM_HPP
 #define PROBLEM_HPP
 
+#include <cstdint>
 #include <istream>
 #include <string>
 #include <vector>
@@ -19,10 +20,10 @@ struct Customer {
 };
 
 /**
- * Input instance model for the Open-TSPTW (`open_travel_v2`):
+ * Dense explicit-matrix instance model for Open- and Closed-to-Open TSPTW:
  * - Node `0` represents the starting depot at time 0; nodes `1..n` are customers.
- * - The `(n + 1) x (n + 1)` travel time/cost matrix is stored as a contiguous 1D
- *   flat vector `travel` to maximize cache locality for instances up to N = 1000.
+ * - Stores a contiguous `(n + 1) x (n + 1)` flat travel-time matrix `travel`
+ *   supporting arbitrary symmetric and asymmetric distance tables.
  */
 struct Problem {
     int n = 0;
@@ -31,7 +32,7 @@ struct Problem {
 
     Problem() = default;
     explicit Problem(int n) : n(n) {
-        customers.resize(n + 1);
+        customers.resize(static_cast<size_t>(n + 1));
         travel.resize(static_cast<size_t>(n + 1) * (n + 1));
     }
 
