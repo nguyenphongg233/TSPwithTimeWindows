@@ -517,7 +517,7 @@ void GranularPreprocessor::build(const Problem &prob, int maxK) {
         avgWidth += std::max(1, prob.customers[u].l - prob.customers[u].e);
     }
     avgWidth /= std::max(1, n);
-    const double widthRatio = avgWidth / std::max(1.0, avgEdgeCost);
+    widthRatio = avgWidth / std::max(1.0, avgEdgeCost);
     const double wSlack = 0.12 / (1.0 + 1.5 * widthRatio);
 
     // Build Spatio-Temporal Granular Candidate Lists
@@ -1991,10 +1991,14 @@ void TabuSolver::runEscapePerturbation(int iter) {
         int64_t bestDBTW   = kInf64;
         int64_t bestDBCost = kInf64;
 
-        const int maxSpan = std::min(n, 44);
+        const double wideFactor = cfg_.useAdaptiveWindowK
+            ? std::clamp((prep_.widthRatio - 3.5) / 10.0, 0.0, 1.0)
+            : 0.0;
+        const int maxSpan = std::min(n, 44 + static_cast<int>(std::round(wideFactor * 100.0)));
         const int minSpan = std::min(n, 10);
+        const int numTrials = (wideFactor > 0.2) ? 80 : 45;
 
-        for (int trial = 0; trial < 45; ++trial) {
+        for (int trial = 0; trial < numTrials; ++trial) {
             int span = minSpan + static_cast<int>(rng_() % static_cast<uint32_t>(std::max(1, maxSpan - minSpan + 1)));
             int start = 1 + static_cast<int>(rng_() % static_cast<uint32_t>(std::max(1, n - span + 1)));
             int end = start + span - 1;
@@ -2031,7 +2035,8 @@ void TabuSolver::runEscapePerturbation(int iter) {
             }
         }
 
-        if (bestA > 0 && bestDBTW <= static_cast<int64_t>(2.0 * prep_.avgEdgeCost)) {
+        const double twAllowance = (wideFactor > 0.2) ? (4.0 * prep_.avgEdgeCost) : (2.0 * prep_.avgEdgeCost);
+        if (bestA > 0 && bestDBTW <= static_cast<int64_t>(twAllowance)) {
             std::vector<int> nextTour;
             nextTour.reserve(n + 1);
             nextTour.insert(nextTour.end(), tour_.begin(), tour_.begin() + bestB + 1);
@@ -2111,6 +2116,213 @@ void TabuSolver::runEscapePerturbation(int iter) {
 
     twIndex_.build(tour_, prob_);
     mem_.currentHash = mem_.computeTourHash(tour_);
+}
+
+bool TabuSolver::runDestroyRepairKick(int iter, const Timer &timer) {
+    const int n = prob_.n;
+    if (!hasFeasible_ || n < 12 || timer.isTimeUp(cfg_.timeLimitSec)) return false;
+
+    // Pick base feasible tour: 70% bestFeasTour_, 30% random elite tour for basin diversity
+    std::vector<int> partial;
+    if (!elite_.empty() && (rng_() % 10 < 3)) {
+        const auto &entries = elite_.entries();
+        partial = entries[rng_() % static_cast<uint32_t>(entries.size())].tour;
+    } else {
+        partial = bestFeasTour_;
+    }
+    if (static_cast<int>(partial.size()) != n + 1) return false;
+
+    // Scale destruction size q with n and time-window width ratio
+    const double wideFactor = std::clamp((prep_.widthRatio - 3.5) / 10.0, 0.0, 1.0);
+    const int qMin = std::max(6, std::min(12, n / 10));
+    const int qMax = std::clamp(static_cast<int>(std::round(n * (0.06 + 0.08 * wideFactor))), qMin, 40);
+    const int q = qMin + static_cast<int>(rng_() % static_cast<uint32_t>(std::max(1, qMax - qMin + 1)));
+
+    std::vector<uint8_t> removedFlag(n + 1, 0);
+    std::vector<int> removed;
+    removed.reserve(q);
+
+    // 50% Segment Removal (strong geometric restructuring), 50% Related (Shaw) Removal
+    if ((rng_() & 1u) == 0u) {
+        int startPos = 1 + static_cast<int>(rng_() % static_cast<uint32_t>(std::max(1, n - q + 1)));
+        for (int k = 0; k < q && startPos + k <= n; ++k) {
+            int u = partial[startPos + k];
+            removedFlag[u] = 1;
+            removed.push_back(u);
+        }
+    } else {
+        int seedNode = partial[1 + static_cast<int>(rng_() % static_cast<uint32_t>(n))];
+        std::vector<std::pair<double, int>> rel;
+        rel.reserve(n);
+        const auto &sc = prob_.customers[seedNode];
+        const double invEdge = 1.0 / std::max(1.0, prep_.avgEdgeCost);
+        const double wTime = 0.25 / (1.0 + 1.5 * std::max(0.0, prep_.widthRatio));
+        for (int k = 1; k <= n; ++k) {
+            int u = partial[k];
+            const auto &uc = prob_.customers[u];
+            double d = static_cast<double>(prob_.getTravel(seedNode, u) + prob_.getTravel(u, seedNode)) * 0.5 * invEdge;
+            double dt = static_cast<double>(std::abs(uc.e - sc.e) + std::abs(uc.l - sc.l)) * invEdge;
+            rel.push_back({d + wTime * dt, u});
+        }
+        std::sort(rel.begin(), rel.end());
+        int poolLim = std::min(n, std::max(q * 2, q + 8));
+        // Randomized Shaw selection biased toward closest related nodes
+        while (static_cast<int>(removed.size()) < q) {
+            double u01 = static_cast<double>(rng_() % 10000u) / 10000.0;
+            int pickIdx = static_cast<int>(std::floor(std::pow(u01, 2.5) * poolLim));
+            if (pickIdx >= poolLim) pickIdx = poolLim - 1;
+            int u = rel[pickIdx].second;
+            if (!removedFlag[u]) {
+                removedFlag[u] = 1;
+                removed.push_back(u);
+            } else {
+                // Linear probe fallback
+                for (int j = 0; j < n; ++j) {
+                    int cand = rel[j].second;
+                    if (!removedFlag[cand]) {
+                        removedFlag[cand] = 1;
+                        removed.push_back(cand);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    // Compact partial tour preserving depot 0 at index 0
+    std::vector<int> curTour;
+    curTour.reserve(n + 1);
+    curTour.push_back(0);
+    for (int k = 1; k <= n; ++k) {
+        if (!removedFlag[partial[k]]) {
+            curTour.push_back(partial[k]);
+        }
+    }
+
+    // Repair using O(1) Savelsbergh maxLatestStart feasibility check + 2-Regret / Noisy Greedy
+    const bool useRegret2 = (rng_() % 100u) < 60u;
+    const int64_t noiseMax = std::clamp<int64_t>(
+        static_cast<int64_t>(std::round(0.03 * prep_.avgEdgeCost)), 1, 1000000);
+    std::vector<int64_t> finTime;
+    std::vector<int64_t> maxLatestStart;
+    finTime.reserve(n + 1);
+    maxLatestStart.reserve(n + 1);
+
+    auto recomputeSchedule = [&]() {
+        const int m = static_cast<int>(curTour.size()) - 1;
+        finTime.resize(m + 1);
+        maxLatestStart.resize(m + 2);
+        finTime[0] = 0;
+        for (int k = 1; k <= m; ++k) {
+            int u = curTour[k];
+            const auto &c = prob_.customers[u];
+            int64_t arr = finTime[k - 1] + prob_.getTravel(curTour[k - 1], u);
+            finTime[k] = std::max<int64_t>(arr, c.e) + c.s;
+        }
+        maxLatestStart[m + 1] = kInf64;
+        if (m >= 1) {
+            int lastU = curTour[m];
+            maxLatestStart[m] = static_cast<int64_t>(prob_.customers[lastU].l) - prob_.customers[lastU].s;
+            for (int k = m - 1; k >= 1; --k) {
+                int u = curTour[k];
+                int nxt = curTour[k + 1];
+                int64_t ls = static_cast<int64_t>(prob_.customers[u].l) - prob_.customers[u].s;
+                int64_t back = maxLatestStart[k + 1] - prob_.getTravel(u, nxt) - prob_.customers[u].s;
+                maxLatestStart[k] = std::min(ls, back);
+            }
+        }
+    };
+
+    if (!useRegret2) {
+        std::shuffle(removed.begin(), removed.end(), rng_);
+    }
+
+    while (!removed.empty()) {
+        if (timer.isTimeUp(cfg_.timeLimitSec)) return false;
+        recomputeSchedule();
+        const int m = static_cast<int>(curTour.size()) - 1;
+
+        int chosenIdx = -1;
+        int chosenPos = -1;
+        int64_t bestMetric = useRegret2 ? -kInf64 : kInf64;
+        int64_t bestTieCost = kInf64;
+
+        const int evalCount = useRegret2 ? static_cast<int>(removed.size()) : 1;
+        for (int rIdx = 0; rIdx < evalCount; ++rIdx) {
+            int u = removed[rIdx];
+            const auto &cu = prob_.customers[u];
+            int64_t best1 = kInf64;
+            int64_t best2 = kInf64;
+            int bestPosU = -1;
+
+            for (int p = 1; p <= m + 1; ++p) {
+                int prevNode = curTour[p - 1];
+                int64_t arrU = finTime[p - 1] + prob_.getTravel(prevNode, u);
+                int64_t finU = std::max<int64_t>(arrU, cu.e) + cu.s;
+                if (finU > cu.l) continue;
+
+                int64_t deltaCost = prob_.getTravel(prevNode, u);
+                if (p <= m) {
+                    int nextNode = curTour[p];
+                    if (finU + prob_.getTravel(u, nextNode) > maxLatestStart[p]) continue;
+                    deltaCost += prob_.getTravel(u, nextNode) - prob_.getTravel(prevNode, nextNode);
+                }
+
+                // Small controlled noise for diversification
+                int64_t noise = static_cast<int64_t>(rng_() % static_cast<uint32_t>(2 * noiseMax + 1)) - noiseMax;
+                int64_t score = deltaCost + noise;
+
+                if (score < best1) {
+                    best2 = best1;
+                    best1 = score;
+                    bestPosU = p;
+                } else if (score < best2) {
+                    best2 = score;
+                }
+            }
+
+            if (bestPosU < 0) return false; // Infeasible partial repair -> fallback safely
+
+            if (useRegret2) {
+                int64_t regret = (best2 >= kInf64 / 2) ? (kInf64 / 4) : (best2 - best1);
+                if (regret > bestMetric || (regret == bestMetric && best1 < bestTieCost)) {
+                    bestMetric = regret;
+                    bestTieCost = best1;
+                    chosenIdx = rIdx;
+                    chosenPos = bestPosU;
+                }
+            } else {
+                chosenIdx = rIdx;
+                chosenPos = bestPosU;
+            }
+        }
+
+        if (chosenIdx < 0 || chosenPos < 1) return false;
+        int u = removed[chosenIdx];
+        curTour.insert(curTour.begin() + chosenPos, u);
+        removed.erase(removed.begin() + chosenIdx);
+    }
+
+    // Verify exact feasibility & cost via Time-Warp Monoid BEFORE mutating tour_
+    const SegmentSummary checkSum = evaluateTourTimeWarpLinear(curTour, prob_);
+    if (checkSum.timeWarp != 0) return false;
+
+    tour_ = std::move(curTour);
+    syncPositions();
+    twIndex_.build(tour_, prob_);
+    const SegmentSummary &ns = twIndex_.fullSummary();
+
+    mem_.currentHash = mem_.computeTourHash(tour_);
+    if (ns.cost < bestFeasCost_) {
+        bestFeasCost_ = ns.cost;
+        bestFeasTour_ = tour_;
+        bestIter_     = iter;
+        bestTimeSec_  = timer.elapsedSeconds();
+    }
+    elite_.tryInsert(tour_, ns.cost, mem_.currentHash);
+    // Lightly refresh tabu tenures so search immediately descends in the new basin
+    std::fill(mem_.tabuUntil.begin(), mem_.tabuUntil.end(), 0);
+    return true;
 }
 
 void TabuSolver::polishTourShortTabu(std::vector<int> &candidateTour,
@@ -2320,7 +2532,25 @@ Solution TabuSolver::solve() {
     }
 
     // 1. Preprocessing (Open-TSPTW TW Tightening + Granular Candidate Lists)
-    prep_.build(prob_, cfg_.maxCandidateK);
+    const int buildMaxK = cfg_.useAdaptiveWindowK
+        ? std::max(cfg_.maxCandidateK, (n <= 450) ? 140 : 112)
+        : cfg_.maxCandidateK;
+    prep_.build(prob_, buildMaxK);
+
+    // Adaptive window-aware K for Phase 2 (leaves Phase 1 feasibility completely untouched!)
+    int effBaseK = cfg_.candidateK;
+    int effMaxK  = cfg_.maxCandidateK;
+    if (cfg_.useGranularSearch && cfg_.useAdaptiveWindowK && prep_.widthRatio > 3.5) {
+        const double wideFactor = std::clamp((prep_.widthRatio - 3.5) / 10.0, 0.0, 1.0);
+        const int targetBaseK = (n <= 450)
+            ? static_cast<int>(std::round(cfg_.candidateK + wideFactor * 52.0))
+            : static_cast<int>(std::round(cfg_.candidateK + wideFactor * 24.0));
+        const int targetMaxK  = (n <= 450)
+            ? static_cast<int>(std::round(cfg_.maxCandidateK + wideFactor * 76.0))
+            : static_cast<int>(std::round(cfg_.maxCandidateK + wideFactor * 48.0));
+        effBaseK = std::min(n, std::max(cfg_.candidateK, targetBaseK));
+        effMaxK  = std::min(n, std::max(effBaseK, targetMaxK));
+    }
 
     // 2. Initial Tour Construction
     buildInitialTour(timer);
@@ -2368,9 +2598,12 @@ Solution TabuSolver::solve() {
 
     // 4. Main GRTS-PR Loop
     const int ejectPeriod = (n <= 100) ? 140 : ((n <= 300) ? 70 : 45);
-    const int prThreshold = (n <= 100) ? cfg_.prStagnationIters
-                          : ((n <= 300) ? std::min(cfg_.prStagnationIters, 150)
-                                        : std::min(cfg_.prStagnationIters, 90));
+    int prThreshold = (n <= 100) ? cfg_.prStagnationIters
+                    : ((n <= 300) ? std::min(cfg_.prStagnationIters, 150)
+                                  : std::min(cfg_.prStagnationIters, 90));
+    if (cfg_.useAdaptiveWindowK && prep_.widthRatio > 5.0 && n <= 450) {
+        prThreshold = std::min(prThreshold, 100);
+    }
 
     // Build active neighborhood ring for Round-Robin / Token-Ring scheduling
     std::vector<int> activeRing;
@@ -2395,16 +2628,17 @@ Solution TabuSolver::solve() {
     int prCount = 0;
     int ejectCount = 0;
     int widenCounter = 0;
+    int deepStagCount = 0;
 
     while (!timer.isTimeUp(cfg_.timeLimitSec)) {
         ++iter;
         ++itersSinceBest;
         ++itersSinceBasinTW;
 
-        // Dynamic Granularity: widen K temporarily when stagnating
-        int activeK = cfg_.candidateK;
+        // Dynamic Granularity: widen K temporarily when stagnating (window-aware in Phase 2)
+        int activeK = hasFeasible_ ? effBaseK : cfg_.candidateK;
         if (widenCounter > 0) {
-            activeK = cfg_.maxCandidateK;
+            activeK = hasFeasible_ ? effMaxK : cfg_.maxCandidateK;
             --widenCounter;
         }
 
@@ -2637,11 +2871,29 @@ Solution TabuSolver::solve() {
             }
         }
 
-        // Deep stagnation -> Path Relinking on EliteSet (or diversified restart if no elite pair yet)
+        // Deep stagnation -> Alternate Destroy-Repair Kick, Path Relinking, and Wide Double-Bridge
         if (itersSinceBest >= prThreshold && !timer.isTimeUp(cfg_.timeLimitSec)) {
-            if (cfg_.usePathRelinking && elite_.size() >= 2) {
+            ++deepStagCount;
+            const int mode = deepStagCount % 3;
+            bool didAction = false;
+
+            if (hasFeasible_ && cfg_.useDestroyRepairEsc && mode == 1) {
+                didAction = runDestroyRepairKick(iter, timer);
+                if (didAction) {
+                    ++escapeCount;
+                    if (logOut.is_open()) {
+                        logOut << iter << ",1," << bestFeasCost_ << ","
+                               << twIndex_.fullSummary().cost << ",0,"
+                               << std::fixed << std::setprecision(4) << alpha_ << ","
+                               << mem_.currentTenure << "," << timer.elapsedSeconds() << ",destroy_repair\n";
+                    }
+                }
+            }
+
+            if (!didAction && cfg_.usePathRelinking && elite_.size() >= 2 && mode != 0) {
                 runPathRelinking(iter, timer);
                 ++prCount;
+                didAction = true;
                 if (logOut.is_open()) {
                     logOut << iter << "," << (hasFeasible_ ? 1 : 0) << ","
                            << (hasFeasible_ ? bestFeasCost_ : -1) << ","
@@ -2649,11 +2901,19 @@ Solution TabuSolver::solve() {
                            << std::fixed << std::setprecision(4) << alpha_ << ","
                            << mem_.currentTenure << "," << timer.elapsedSeconds() << ",path_relinking\n";
                 }
-            } else {
-                // Diversified escape from current best basin
+            }
+
+            if (!didAction) {
+                // Diversified escape from best or elite basin using wide Double-Bridge
                 if (hasFeasible_) {
-                    tour_ = bestFeasTour_;
+                    if (!elite_.empty() && (rng_() % 10u < 3u)) {
+                        const auto &entries = elite_.entries();
+                        tour_ = entries[rng_() % static_cast<uint32_t>(entries.size())].tour;
+                    } else {
+                        tour_ = bestFeasTour_;
+                    }
                     syncPositions();
+                    twIndex_.build(tour_, prob_);
                 }
                 runEscapePerturbation(iter);
                 ++escapeCount;

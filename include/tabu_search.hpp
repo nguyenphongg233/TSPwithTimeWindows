@@ -40,9 +40,11 @@ struct TabuConfig {
     bool useOscillation     = true;
     bool useReactiveTabu    = true;
     bool useDiversification = true;
-    bool usePathRelinking   = true;
-    bool useEjectionChain   = true;
-    bool useDoubleBridgeEsc = true;
+    bool usePathRelinking    = true;
+    bool useEjectionChain    = true;
+    bool useDoubleBridgeEsc  = true;
+    bool useAdaptiveWindowK  = true;
+    bool useDestroyRepairEsc = true;
     MoveStrategy moveStrategy = MoveStrategy::TokenRing;
 
     // --- Granular & Neighborhood ---
@@ -81,10 +83,12 @@ struct TabuConfig {
         c.useOscillation     = false;
         c.useReactiveTabu    = false;
         c.useDiversification = false;
-        c.usePathRelinking   = false;
-        c.useEjectionChain   = false;
-        c.useDoubleBridgeEsc = false;
-        c.moveStrategy       = MoveStrategy::Union;
+        c.usePathRelinking    = false;
+        c.useEjectionChain    = false;
+        c.useDoubleBridgeEsc  = false;
+        c.useAdaptiveWindowK  = false;
+        c.useDestroyRepairEsc = false;
+        c.moveStrategy        = MoveStrategy::Union;
         return c;
     }
 
@@ -118,9 +122,11 @@ struct TabuConfig {
 
     static TabuConfig presetV6(uint32_t seed = 42, double timeLimit = 60.0) {
         TabuConfig c = presetV5(seed, timeLimit);
-        c.useRevOrOpt        = true;
-        c.useDoubleBridgeEsc = true;
-        c.moveStrategy       = MoveStrategy::TokenRing;
+        c.useRevOrOpt         = true;
+        c.useDoubleBridgeEsc  = true;
+        c.useAdaptiveWindowK  = true;
+        c.useDestroyRepairEsc = true;
+        c.moveStrategy        = MoveStrategy::TokenRing;
         return c;
     }
 };
@@ -262,6 +268,7 @@ struct GranularPreprocessor {
     std::vector<std::vector<int>> fwdCandidates;
     std::vector<std::vector<int>> bwdCandidates;
     double avgEdgeCost = 1.0;
+    double widthRatio  = 0.0;
 
     void build(const Problem &prob, int maxK);
 
@@ -441,6 +448,7 @@ private:
     bool tryEjectionChain(int iter, const Timer &timer);
     bool repairViolatedNodesExact(int iter, const Timer &timer);
     void runEscapePerturbation(int iter);
+    bool runDestroyRepairKick(int iter, const Timer &timer);
     void runPathRelinking(int iter, const Timer &timer);
     void polishTourShortTabu(std::vector<int> &candidateTour, int maxSteps, const Timer &timer);
 };
