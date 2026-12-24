@@ -1,0 +1,44 @@
+\section{Giới thiệu bài toán}
+
+\subsection{Phát biểu bài toán Open-TSPTW}
+
+Bài toán Người giao hàng có khung thời gian (\textit{Traveling Salesman Problem with Time Windows -- TSPTW}) yêu cầu tìm một hành trình đi qua toàn bộ tập khách hàng sao cho mỗi khách hàng được phục vụ đúng một lần trong khoảng thời gian quy định. So với bài toán TSP truyền thống, ràng buộc khung thời gian làm không gian nghiệm bị thu hẹp và phân mảnh mạnh; ngay cả việc kiểm tra xem có tồn tại một lộ trình hợp lệ hay không cũng đã thuộc lớp NP-complete.
+
+Trong bài tập lớn này, đề tài tập trung vào biến thể \textbf{tuyến mở có thời gian phục vụ (Open-TSPTW)} với quy mô khách hàng lên đến $N = 1000$. Bài toán thường gặp trong giao nhận chặng cuối hoặc điều phối kỹ thuật viên tại hiện trường, khi phương tiện sau khi hoàn thành điểm cuối cùng không bắt buộc phải quay về kho.
+
+Cụ thể, đầu vào gồm:
+\begin{itemize}[leftmargin=1.4em]
+    \item \textbf{Kho xuất phát (Depot):} đỉnh $0$, xe rời kho tại thời điểm $F_0 = 0$.
+    \item \textbf{Tập khách hàng:} $V_c = \{1, 2, \dots, N\}$. Mỗi khách hàng $u \in V_c$ gắn với bộ ba $(e_u, l_u, s_u)$, trong đó $e_u \ge 0$ là thời điểm sớm nhất được phép bắt đầu phục vụ, $l_u \ge e_u$ là hạn chót phải \textbf{hoàn thành} phục vụ, và $s_u \ge 0$ là thời lượng phục vụ.
+    \item \textbf{Ma trận thời gian di chuyển:} $t_{u,v} \ge 0$ với $u, v \in \{0, 1, \dots, N\}$. Ma trận có thể đối xứng hoặc bất đối xứng ($t_{u,v} \ne t_{v,u}$).
+\end{itemize}
+
+Xét một thứ tự ghé thăm $\pi = (\pi_1, \pi_2, \dots, \pi_N)$ là hoán vị của $V_c$, quy ước $\pi_0 = 0$. Thời điểm đến $A_k$, thời điểm bắt đầu phục vụ $B_k$ và thời điểm hoàn thành $F_k$ tại khách hàng thứ $k \in \{1, \dots, N\}$ được tính lần lượt theo:
+\begin{equation}
+    A_k = F_{k-1} + t_{\pi_{k-1}, \pi_k}, \qquad
+    B_k = \max(A_k, e_{\pi_k}), \qquad
+    F_k = B_k + s_{\pi_k}.
+\end{equation}
+Lộ trình $\pi$ được gọi là khả thi nếu $F_k \le l_{\pi_k}$ với mọi $k = 1, \dots, N$. Nếu xe đến sớm ($A_k < e_{\pi_k}$), xe chờ tới đúng $e_{\pi_k}$ rồi mới bắt đầu phục vụ và thời gian chờ không bị tính vào hàm mục tiêu.
+
+Hàm mục tiêu của bài toán là cực tiểu hóa tổng thời gian di chuyển trên toàn tuyến mở:
+\begin{equation}
+    \min \; \mathrm{travelCost}(\pi) = \sum_{k=1}^{N} t_{\pi_{k-1}, \pi_k}.
+\end{equation}
+
+\textbf{Quy đổi từ Closed-TSPTW sang Open-TSPTW:} Các bộ dữ liệu chuẩn trong tài liệu tham khảo đều phát biểu cho tuyến đóng (xe phải quay về kho $0$ trước hạn $l_0$). Để đánh giá bộ giải trên các bộ chuẩn này mà không sửa mã nguồn lõi, ta thêm một đỉnh đích giả $\text{sink} = N + 1$ với $e_{\text{sink}} = e_0$, $l_{\text{sink}} = l_0$, $s_{\text{sink}} = 0$. Chi phí đi vào $\text{sink}$ được đặt bằng $t_{u, \text{sink}} = t_{u, 0}$, còn chi phí đi ra $t_{\text{sink}, v}$ được gán hằng số đủ lớn $M$ để buộc $\text{sink}$ luôn nằm ở cuối tuyến. Khi đó, mọi nghiệm khả thi của bài toán tuyến mở trên đồ thị mở rộng đều tương ứng 1--1 và có cùng chi phí với bài toán tuyến đóng ban đầu.
+
+\subsection{Định dạng dữ liệu vào/ra}
+
+\subsubsection{Định dạng Input (\texttt{.inp})}
+\begin{itemize}[leftmargin=1.4em]
+    \item Dòng 1: Số nguyên dương $N$ ($1 \le N \le 1000$).
+    \item $N$ dòng tiếp theo: Dòng thứ $i$ ghi ba số nguyên $e_i \; l_i \; s_i$ của khách hàng $i$.
+    \item $N+1$ dòng cuối: Ma trận kích thước $(N+1) \times (N+1)$ chứa các giá trị $t_{u,v}$ ($0 \le u, v \le N$).
+\end{itemize}
+
+\subsubsection{Định dạng Output (\texttt{.out})}
+\begin{itemize}[leftmargin=1.4em]
+    \item Dòng 1: Số lượng khách hàng $N$.
+    \item Dòng 2: Dãy $N$ số nguyên $\pi_1 \; \pi_2 \; \dots \; \pi_N$ là hoán vị của $\{1, \dots, N\}$.
+\end{itemize}

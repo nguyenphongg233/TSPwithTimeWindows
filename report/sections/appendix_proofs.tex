@@ -1,0 +1,64 @@
+\clearpage
+\appendix
+\section{Chứng minh các tính chất toán học}
+\label{app:proofs}
+\begin{spacing}{1.04}
+\small
+\setlist{itemsep=1.2pt, topsep=1.5pt}
+
+Phụ lục này trình bày đầy đủ các chứng minh cho phép quy đổi Closed-TSPTW sang Open-TSPTW qua đỉnh đích giả \texttt{sink} (Chương~1) và các Bổ đề~\ref{lem:dumas}--\ref{lem:bisegment} (Chương~3), được tách ra nhằm giữ mạch trình bày trực quan ở phần thiết kế thuật toán.
+
+\subsection*{A.1. Chứng minh quy đổi Closed-TSPTW sang Open-TSPTW qua dummy sink}
+\begin{proof}
+Ký hiệu $\mathcal{I}_c$ là bài toán Closed-TSPTW trên $n_{\text{orig}}$ khách hàng và $\mathcal{I}_o$ là bài toán \texttt{open\_travel\_v2} tương ứng trên $N = n_{\text{orig}} + 1$ nút với $z = \text{sink}$.
+\begin{enumerate}
+    \item \textbf{Đỉnh $z$ bắt buộc đứng cuối mọi tuyến mở khả thi:} Xét một hoán vị $\pi$ trên $\{1, \dots, n_{\text{orig}}, z\}$ khả thi trong $\mathcal{I}_o$. Nếu $\pi_1 = z$ thì $A_1 = F_0 + t_{0,z} = M > l_0 = l_z$, suy ra $F_1 \ge B_1 \ge A_1 > l_z$ (vi phạm). Nếu $\pi_k = z$ với $1 < k < N$ thì nút kế tiếp $v = \pi_{k+1} \in \{1, \dots, n_{\text{orig}}\}$ có $A_{k+1} = F_k + t_{z,v} = F_k + M \ge M > l_v$, suy ra $F_{k+1} > l_v$ (vi phạm). Do đó mọi nghiệm khả thi trong $\mathcal{I}_o$ phải có $\pi_N = z$ (và $\pi_{N-1} \in \{1, \dots, n_{\text{orig}}\}$ do $N \ge 2$).
+    \item \textbf{Tương đương tính khả thi theo cả hai chiều:} Xét ánh xạ $\Phi(\sigma) = (\sigma, z)$ với $\sigma = (\sigma_1, \dots, \sigma_{n_{\text{orig}}})$ là hoán vị khách hàng của $\mathcal{I}_c$. Với $k \in \{1, \dots, n_{\text{orig}}\}$, các đại lượng $(A_k, B_k, F_k)$ và ràng buộc $F_k \le l_{\sigma_k}$ hoàn toàn trùng khớp giữa $\sigma$ trong $\mathcal{I}_c$ và $(\sigma, z)$ trong $\mathcal{I}_o$. Tại bước cuối $k = N$, do $e_z = e_0 = 0$, $s_z = 0$ và $A_N = F_{n_{\text{orig}}} + t_{\sigma_{n_{\text{orig}}}, z} = F_{n_{\text{orig}}} + t_{\sigma_{n_{\text{orig}}}, 0} \ge 0$, ta có $B_N = \max(A_N, 0) = A_N = F_N$. Vì vậy điều kiện $F_N \le l_z = l_0$ tương đương hai chiều với ràng buộc quay về depot trước hạn $l_0$ của $\mathcal{I}_c$. (Chú ý giả thiết $e_0 = 0$ là cần thiết: nếu $e_0 > 0$, bài toán đóng cho phép xuất phát muộn hơn $0$ còn lõi mở cố định $F_0 = 0$.)
+    \item \textbf{Bảo toàn chính xác hàm mục tiêu:} Do $t_{\sigma_{n_{\text{orig}}}, z} = t_{\sigma_{n_{\text{orig}}}, 0}$, chi phí tuyến mở là
+    \[
+        \mathrm{travelCost}_o(\sigma, z) = \sum_{k=1}^{n_{\text{orig}}} t_{\sigma_{k-1}, \sigma_k} + t_{\sigma_{n_{\text{orig}}}, z} = \sum_{k=1}^{n_{\text{orig}}} t_{\sigma_{k-1}, \sigma_k} + t_{\sigma_{n_{\text{orig}}}, 0} = \mathrm{travelCost}_c(\sigma).
+    \]
+    \item \textbf{Song ánh:} Ánh xạ $\Phi$ là song ánh từ tập hoán vị trên $\{1, \dots, n_{\text{orig}}\}$ lên tập hoán vị trên $\{1, \dots, n_{\text{orig}}, z\}$ có $z$ ở vị trí cuối. Kết hợp (1) và (2), $\Phi$ là song ánh giữa hai tập nghiệm khả thi, đồng thời bảo toàn mục tiêu theo (3).
+\end{enumerate}
+\end{proof}
+
+\subsection*{A.2. Chứng minh Bổ đề~\ref{lem:dumas} (Thu hẹp khung kiểu Dumas cho tuyến mở)}
+\begin{proof}
+Ta chứng minh bằng quy nạp theo từng phép cập nhật với bất biến ``mọi lộ trình khả thi $\pi \in \mathcal{F}(P)$ vẫn khả thi theo cận hiện tại và giữ nguyên $(B_k, F_k)$''.
+\begin{itemize}
+    \item \emph{Loại cung không tương thích:} Nếu $\max(e_u + s_u + t_{uv}, e_v) + s_v > l_v$, thì do $F_u \ge e_u + s_u$ trên mọi tuyến khả thi, hai nút $u, v$ không thể đứng liên tiếp trong bất kỳ $\pi \in \mathcal{F}(P)$ nào.
+    \item \emph{Nâng $e_v$:} Với mọi $\pi \in \mathcal{F}(P)$, nút tiền nhiệm $u$ của $v$ (kể cả depot $0$ với $\mathrm{leave}_0 = 0$) nằm trong $\mathrm{Pred}(v)$ theo giả thiết quy nạp. Do đó $A_v = F_u + t_{uv} \ge \mathrm{leave}_u + t_{uv} \ge \min_{u' \in \mathrm{Pred}(v)}(\mathrm{leave}_{u'} + t_{u'v}) =: e_v^{\text{new}}$. Vì $e_v^{\text{new}} \le A_v$, ta có
+    \[
+        \max(A_v, e_v') = \max\bigl(A_v, \max(e_v, e_v^{\text{new}})\bigr) = \max\bigl(\max(A_v, e_v^{\text{new}}), e_v\bigr) = \max(A_v, e_v),
+    \]
+    nên $(B_v, F_v)$ và tính khả thi giữ nguyên bất kể $A_v < e_v$ hay $A_v \ge e_v$.
+    \item \emph{Hạ $l_u$:} Giả sử tồn tại $w \in V_c \setminus \{u\}$ thỏa $e_w + s_w > l_u - s_u$. Nếu $u$ đứng cuối một tuyến khả thi $\pi$, thì $w$ phải đứng trước $u$; do $t_{ij} \ge 0$ và $s_i \ge 0$, thời điểm hoàn thành không giảm dọc tuyến nên $e_w + s_w \le F_w \le A_u \le B_u \le l_u - s_u$, mâu thuẫn. Do đó $u$ chắc chắn có nút kế tiếp $q \in \mathrm{Succ}(u)$, suy ra $F_u + t_{uq} = A_q \le B_q \le l_q - s_q$, tức $F_u \le \max_{q' \in \mathrm{Succ}(u)}(l_{q'} - s_{q'} - t_{uq'})$. Vậy việc hạ $l_u$ không loại bỏ $\pi$ nào trong $\mathcal{F}(P)$.
+\end{itemize}
+Bất biến được bảo toàn sau mỗi lượt lặp (thứ tự tuần tự hay đồng thời không ảnh hưởng tính đúng). Ngoài ra, mọi bước hậu kiểm nghiệm cuối (\texttt{evaluateSolution} trong \texttt{src/evaluator.cpp}) và trình chấm chuẩn luôn kiểm tra trên cận $(e_u, l_u, s_u)$ gốc.
+\end{proof}
+
+\subsection*{A.3. Chứng minh Bổ đề~\ref{lem:savelsbergh} (Đệ quy hậu tố Savelsbergh)}
+\begin{proof}
+Chứng minh bằng quy nạp lùi theo $k$. Tại $k = m-1$, tồn tại $B_{m-1} \in [e_{\pi_{m-1}}, l_{\pi_{m-1}} - s_{\pi_{m-1}}]$ khi và chỉ khi $e_{\pi_{m-1}} + s_{\pi_{m-1}} \le l_{\pi_{m-1}}$, và cực đại là $l_{\pi_{m-1}} - s_{\pi_{m-1}}$. Giả sử công thức đúng tại $k+1$. Nếu $\mathrm{LS}[k+1] = -\infty_{\text{slk}}$, hậu tố vô nghiệm nên $\mathrm{LS}[k] = -\infty_{\text{slk}}$. Nếu $\mathrm{LS}[k+1]$ hữu hạn, điều kiện cần và đủ để tồn tại lịch khả thi từ $k$ là $e_{\pi_k} \le B_k \le l_{\pi_k} - s_{\pi_k}$ và $A_{k+1} = B_k + s_{\pi_k} + t_{\pi_k, \pi_{k+1}} \le \mathrm{LS}[k+1]$ (đủ vì $e_{\pi_{k+1}} \le \mathrm{LS}[k+1]$ theo bước quy nạp, nên $B_{k+1} = \max(A_{k+1}, e_{\pi_{k+1}}) \le \mathrm{LS}[k+1]$). Suy ra $B_k \le \mathrm{limit}_k$, khả thi khi và chỉ khi $e_{\pi_k} \le \mathrm{limit}_k$. Phần điều kiện chèn (i)--(ii) suy ra trực tiếp trong $O(1)$.
+\end{proof}
+
+\subsection*{A.4. Chứng minh Bổ đề~\ref{lem:bisegment} (Tính đóng kín và kết hợp của \texttt{BiSegment})}
+\begin{proof}
+Xét hai hàm $f_1(t) = \mathrm{clamp}(t, a_1, b_1) + c_1$ và $f_2(u) = \mathrm{clamp}(u, a_2, b_2) + c_2$ ($a_i \le b_i$) nối qua cung có độ dài $\delta \ge 0$. Đặt $c_1' = c_1 + \delta$, $\mathrm{low}_2 = a_2 - c_1'$ và $\mathrm{high}_2 = b_2 - c_1'$. Khi đó $u = f_1(t) + \delta = \mathrm{clamp}(t, a_1, b_1) + c_1'$, nên:
+\begin{align*}
+    f_2(f_1(t) + \delta) &= \mathrm{clamp}\bigl(\mathrm{clamp}(t, a_1, b_1) + c_1', \, a_2, \, b_2\bigr) + c_2 \\
+    &= \mathrm{clamp}\bigl(\mathrm{clamp}(t, a_1, b_1), \, \mathrm{low}_2, \, \mathrm{high}_2\bigr) + c_1' + c_2.
+\end{align*}
+Phép giao hai khoảng $[a_1, b_1]$ và $[\mathrm{low}_2, \mathrm{high}_2]$ cho ra đúng ba nhánh:
+\begin{itemize}
+    \item Nếu $b_1 \le \mathrm{low}_2$: mọi giá trị của $\mathrm{clamp}(t, a_1, b_1)$ đều $\le \mathrm{low}_2$, nên đầu ra là hằng số $\mathrm{low}_2 + c_1' + c_2 = a_2 + c_2$.
+    \item Nếu $a_1 \ge \mathrm{high}_2$: mọi giá trị của $\mathrm{clamp}(t, a_1, b_1)$ đều $\ge \mathrm{high}_2$, nên đầu ra là hằng số $\mathrm{high}_2 + c_1' + c_2 = b_2 + c_2$.
+    \item Ngược lại: $\max(a_1, \mathrm{low}_2) \le \min(b_1, \mathrm{high}_2)$, đầu ra là $\mathrm{clamp}\bigl(t, \max(a_1, \mathrm{low}_2), \min(b_1, \mathrm{high}_2)\bigr) + (c_1' + c_2)$.
+\end{itemize}
+(Trường hợp $f_1$ hoặc $f_2$ đã là hàm hằng cho ra ngay hàm hằng tương ứng.)
+
+Với độ trễ tích lũy, dưới \textit{Time-Warp relaxation} của Vidal et al.~\cite{vidal2013} (khi đến muộn $A_v > l_v$, thời gian được đặt lại về $l_v$ và cộng phần vượt $A_v - l_v$ vào biến \textit{time-warp}), hàm ra $f_1(t)$ bão hòa ở $b_1 = \mathrm{lat}_1$ (không đổi khi $t > \mathrm{lat}_1$ và có độ dốc $0$ hoặc $1$ khi $t \le \mathrm{lat}_1$). Do đó tổng $\mathrm{evalTW}_1(t) + \mathrm{evalTW}_2(f_1(t) + \delta)$ là hằng số cho tới một ngưỡng đơn $\mathrm{lat}'$ rồi tăng với độ dốc $1$ sau ngưỡng đó, nên đóng kín về dạng $\mathrm{tw}' + \max(0, t - \mathrm{lat}')$.
+
+Cuối cùng, trên tập các đoạn hợp lệ lưu kèm đầu mút $(\mathrm{first}, \mathrm{last})$ và hai hướng $(\mathrm{fwd}, \mathrm{rev})$ trong \texttt{BiSegment} (phần tử đơn vị \texttt{empty()} có $\mathrm{len} = 0$), xét ba đoạn liền kề $A, B, C$: cả $(A \oplus B) \oplus C$ và $A \oplus (B \oplus C)$ đều sử dụng đúng hai cung nối $t_{\mathrm{last}(A), \mathrm{first}(B)}$ và $t_{\mathrm{last}(B), \mathrm{first}(C)}$, đồng thời thừa hưởng tính kết hợp của phép hợp thành hàm. Do phép nối phụ thuộc cung nối giữa đầu mút, cấu trúc chính xác là bộ tóm tắt đoạn có phép nối kết hợp (hỗ trợ mở rộng $O(1)$, không có nghịch đảo) chứ không phải monoid toàn phần trên riêng bộ 6 số nguyên.
+\end{proof}
+\end{spacing}

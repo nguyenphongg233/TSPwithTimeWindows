@@ -1,0 +1,55 @@
+\section{Mô hình hóa bài toán}
+\label{sec:formulation}
+
+Để biểu diễn chặt chẽ bài toán Open-TSPTW và làm cơ sở kiểm chứng nghiệm tối ưu toàn cục trên các bộ test cỡ nhỏ và vừa, ta xây dựng mô hình Quy hoạch nguyên hỗn hợp (MILP) như sau.
+
+\subsection{Biến quyết định và tham số}
+
+Gọi $V = \{0, 1, \dots, N\}$ là tập toàn bộ đỉnh và $V_c = \{1, \dots, N\}$ là tập khách hàng.
+\begin{itemize}[leftmargin=1.4em]
+    \item $x_{i,j} \in \{0, 1\}$ ($i \in V, j \in V_c, i \ne j$): biến nhị phân nhận giá trị $1$ nếu xe đi trực tiếp từ đỉnh $i$ tới khách hàng $j$, ngược lại bằng $0$.
+    \item $f_i \in \mathbb{Z}$ ($i \in V$): thời điểm hoàn thành phục vụ tại đỉnh $i$, với $f_0 = 0$ và $e_i + s_i \le f_i \le l_i$ cho mọi $i \in V_c$.
+\end{itemize}
+
+\subsection{Hàm mục tiêu và hệ ràng buộc}
+
+Hàm mục tiêu cần cực tiểu hóa tổng chi phí di chuyển:
+\begin{equation}
+    \min \sum_{i \in V} \sum_{\substack{j \in V_c \\ j \ne i}} t_{i,j} \, x_{i,j}.
+\end{equation}
+
+Hệ ràng buộc gồm 5 nhóm sau:
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Xuất phát tại kho:} Có đúng một cung đi ra từ depot $0$ tới một khách hàng đầu tiên:
+    \begin{equation}
+        \sum_{j \in V_c} x_{0,j} = 1.
+        \label{eq:depot_out}
+    \end{equation}
+
+    \item \textbf{Ghé thăm khách hàng:} Mỗi khách hàng $j \in V_c$ có đúng một cung đi vào:
+    \begin{equation}
+        \sum_{\substack{i \in V \\ i \ne j}} x_{i,j} = 1, \qquad \forall j \in V_c.
+        \label{eq:in_deg}
+    \end{equation}
+
+    \item \textbf{Hành trình mở:} Mỗi khách hàng $i \in V_c$ có tối đa một cung đi ra (khách hàng cuối cùng trên tuyến sẽ có bậc ra bằng $0$):
+    \begin{equation}
+        \sum_{\substack{j \in V_c \\ j \ne i}} x_{i,j} \le 1, \qquad \forall i \in V_c.
+        \label{eq:out_deg}
+    \end{equation}
+
+    \item \textbf{Lan truyền thời gian và loại trừ chu trình con:} Nếu cung $(i, j)$ được chọn ($x_{i,j} = 1$), thời điểm hoàn thành tại $j$ phải lớn hơn hoặc bằng thời điểm hoàn thành tại $i$ cộng thời gian di chuyển và thời gian phục vụ tại $j$:
+    \begin{equation}
+        f_j \ge f_i + t_{i,j} + s_j - M_{i,j}(1 - x_{i,j}), \qquad \forall i \in V,\; j \in V_c,\; i \ne j.
+        \label{eq:time_prop}
+    \end{equation}
+
+    \item \textbf{Miền khung thời gian:} Thời điểm hoàn thành phục vụ tại mỗi khách hàng nằm trong khoảng cho phép:
+    \begin{equation}
+        e_i + s_i \le f_i \le l_i, \qquad \forall i \in V_c.
+        \label{eq:tw_bounds}
+    \end{equation}
+\end{enumerate}
+
+Khi $t_{i,j} + s_j > 0$, bất đẳng thức \eqref{eq:time_prop} buộc $f_j > f_i$ dọc theo mọi cung được chọn, nên không thể tồn tại chu trình khép kín trên tập khách hàng $V_c$. Nhờ vậy mô hình không cần khai báo thêm biến thứ tự MTZ. Với các bài toán quy mô lớn, báo cáo trình bày các thuật toán heuristic và metaheuristic trong các chương tiếp theo.

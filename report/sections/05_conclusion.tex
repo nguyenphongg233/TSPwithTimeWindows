@@ -1,0 +1,13 @@
+\section{Kết luận và hướng phát triển}
+
+\subsection{Kết luận}
+
+Báo cáo đã mô hình hóa bài toán Open-TSPTW (hỗ trợ quy đổi Closed-TSPTW qua dummy sink), thiết kế bộ giải \texttt{ALNS-4VND-EP} và đối sánh trên tổng cộng \textbf{540 bài toán}:
+\begin{itemize}[itemsep=2pt, topsep=2pt]
+    \item \textbf{Đối sánh 120s (Apple M5 Pro, \texttt{-j 12}):} \texttt{ALNS-4VND-EP} đạt $465/465$ khả thi ($0$ vi phạm), $464/465 \le$ BKS trên 465 bài quốc tế (Gap $+0.0022\%$, TTB $0.46\text{s}$; khớp cận dưới trên \texttt{rbg233.2} và đạt $16{,}667$ trên \texttt{n400w300.001}); đạt $75/75$ khả thi trên bài tự sinh (\texttt{GVNS}: $70/75$, \texttt{GLS}: $44/75$) và khớp $38/38$ nghiệm \texttt{OPTIMAL} của \texttt{CP-SAT}.
+    \item \textbf{Đối sánh đồng nhất 60s (Colab Pro):} \texttt{ALNS-4VND-EP} dẫn đầu cả hai bộ chuẩn so với \texttt{GRTS-PR v2}, \texttt{GVNS}, \texttt{GRTS-PR v1}, \texttt{TS}, \texttt{SA}, \texttt{Heuristic}, \texttt{Beam Search} và \texttt{CP-SAT} ($75/75$ tốt nhất ở bộ tự sinh; $463/465 \le$ BKS, TTB $1.35\text{s}$ ở bộ quốc tế).
+\end{itemize}
+
+\subsection{Hướng phát triển}
+
+(1) Đánh giá đa seed kèm kiểm định thống kê cho toàn bộ các thuật toán đối sánh; (2) khảo sát độ nhạy tham số ($K=48$, $B=12$, ngưỡng $N=350$) và lịch làm nguội SA theo thời gian thực; (3) mở rộng bài toán sang các biến thể thực tế như nhiều xe hoặc ràng buộc tải trọng (\texttt{VRPTW}).
