@@ -52,4 +52,24 @@ Hệ ràng buộc gồm 5 nhóm sau:
     \end{equation}
 \end{enumerate}
 
-Khi $t_{i,j} + s_j > 0$, bất đẳng thức \eqref{eq:time_prop} buộc $f_j > f_i$ dọc theo mọi cung được chọn, nên không thể tồn tại chu trình khép kín trên tập khách hàng $V_c$. Nhờ vậy mô hình không cần khai báo thêm biến thứ tự MTZ. Với các bài toán quy mô lớn, báo cáo trình bày các thuật toán heuristic và metaheuristic trong các chương tiếp theo.
+Khi $t_{i,j} + s_j > 0$, bất đẳng thức \eqref{eq:time_prop} buộc $f_j > f_i$ dọc theo mọi cung được chọn, nên không thể tồn tại chu trình khép kín trên tập khách hàng $V_c$. Nhờ vậy mô hình không cần khai báo thêm biến thứ tự MTZ.
+
+\subsection{Mô hình Lập trình ràng buộc (OR-Tools CP-SAT)}
+
+Trong cài đặt thực tế (\texttt{src/cpsolver.py}), bài toán được biểu diễn bằng \textbf{OR-Tools CP-SAT} trên tập cung tương thích (quy ước $e_0 = s_0 = 0$):
+\[
+    \mathcal{A} = \bigl\{(i, j) \in V \times V_c : i \ne j,\; e_i + s_i + t_{i,j} + s_j \le l_j\bigr\}.
+\]
+\begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
+    \item \textbf{Biến quyết định:} $x_{i,j} \in \{0, 1\}$ với $(i, j) \in \mathcal{A}$; thời điểm hoàn thành $f_i \in [e_i + s_i, l_i]$ ($f_0 = 0$); và biến thứ tự ghé thăm $\mathrm{ord}_i \in \{1, \dots, N\}$ ($\forall i \in V_c$) để loại trừ chu trình con kể cả khi $t_{i,j} + s_j = 0$.
+    \item \textbf{Ràng buộc bậc:} Giới hạn trên $\mathcal{A}$: $\sum_{(0,j)\in\mathcal{A}} x_{0,j} = 1$, $\sum_{(i,j)\in\mathcal{A}} x_{i,j} = 1$ ($\forall j \in V_c$) và $\sum_{(i,j)\in\mathcal{A}} x_{i,j} \le 1$ ($\forall i \in V_c$).
+    \item \textbf{Ràng buộc chỉ thị (\texttt{only\_enforce\_if}, không dùng Big-$M$):} Với mọi $(i, j) \in \mathcal{A}$:
+    \begin{align}
+        x_{i,j} = 1 &\implies f_j \ge f_i + t_{i,j} + s_j, \\
+        x_{0,j} = 1 &\implies \mathrm{ord}_j = 1, \qquad
+        x_{i,j} = 1 \implies \mathrm{ord}_j \ge \mathrm{ord}_i + 1 \;\; (i \in V_c).
+    \end{align}
+    \item \textbf{Hàm mục tiêu:} $\min \sum_{(i,j)\in\mathcal{A}} t_{i,j}\,x_{i,j}$.
+\end{itemize}
+
+Với các bài toán quy mô lớn, báo cáo trình bày các thuật toán heuristic và metaheuristic trong các chương tiếp theo.
