@@ -96,7 +96,7 @@ Chi tiết tại [`results/ablation_n1000/ablation_summary.md`](results/ablation
 
 ### 3.5. Thực nghiệm Bộ giải Chính xác & Cầu nối (Nhóm 1 & Nhóm 2)
 
-Bên cạnh `ALNS 7-Ops`, `CP-SAT`, `GVNS` và `SA/TS`, dự án tích hợp thêm **5 bộ giải Nhóm 1 & Nhóm 2** ([`include/exact_search.hpp`](include/exact_search.hpp), [`src/exact_search.cpp`](src/exact_search.cpp), [`src/milpsolver.py`](src/milpsolver.py)):
+Bên cạnh `ALNS 7-Ops`, `CP-SAT`, `GVNS` và `SA/TS`, dự án tích hợp thêm **5 bộ giải Nhóm 1 & Nhóm 2** ([`include/exact_search.hpp`](include/exact_search.hpp), [`src/exact_search.cpp`](src/exact_search.cpp), [`src/milpsolver.py`](src/milpsolver.py); mô tả thuật toán chi tiết tại [`EXACT_BRIDGE_ALGORITHMS.md`](EXACT_BRIDGE_ALGORITHMS.md)):
 
 - **Nhóm 1 (Chính xác cho quy mô nhỏ):**
   1. **Branch and Bound (`bnb`):** Tìm kiếm DFS cắt tỉa nhánh cận với đường đi ngắn nhất mọi cặp đỉnh `spTravel` (Lookahead Feasibility đúng cả khi vi phạm bất đẳng thức tam giác) và cận dưới tuyến mở hợp lệ $\max(\text{LB}_{\text{in}}, \text{LB}_{\text{out}})$.
@@ -104,34 +104,36 @@ Bên cạnh `ALNS 7-Ops`, `CP-SAT`, `GVNS` và `SA/TS`, dự án tích hợp th�
   3. **MILP (`src/milpsolver.py`):** Công thức MTZ với Big-$M$ chặt theo từng cung $M_{i,j} = \max(0, l_i + t_{i,j} - e_j)$, chạy bằng backend **SciPy HiGHS** (`scipy 1.18.1`, có hỗ trợ fallback sang OR-Tools SCIP/CBC).
 - **Nhóm 2 (Cầu nối Chính xác – Heuristic):**
   4. **Best-First A\* Search (`astar`):** Hàng đợi ưu tiên cực tiểu theo $f = g + h$ kết hợp bảng đóng Pareto `closedPareto[(mask, u)]`, đảm bảo trạng thái đích đầu tiên bật ra là tối ưu toàn cục ($N \le 60$).
-  5. **Beam Search (`beam`):** Tìm kiếm phân tầng giới hạn độ rộng chùm $W \in \{64, 256\}$ dùng bitset gọn, Zobrist khử trùng và Lookahead 25 đỉnh gấp nhất, chạy được trên toàn bộ $N = 10 \dots 1000$.
+  5. **Beam Search (`beam`):** Tìm kiếm phân tầng giới hạn độ rộng chùm $W = 64$ dùng bitset gọn, Zobrist khử trùng và Lookahead 25 đỉnh gấp nhất, chạy được trên toàn bộ $N = 10 \dots 1000$.
 
-#### Kết quả trên `30` bài `Small` ($N \in \{10, 20, 50\}$, giới hạn `5.0s`/bài)
-Chi tiết CSV tại [`results/bnb_benchmark_results.csv`](results/bnb_benchmark_results.csv), [`results/dp_benchmark_results.csv`](results/dp_benchmark_results.csv), [`results/milp_benchmark_results.csv`](results/milp_benchmark_results.csv), [`results/astar_benchmark_results.csv`](results/astar_benchmark_results.csv), [`results/beam_benchmark_results.csv`](results/beam_benchmark_results.csv):
+#### Kết quả `60.0s` / bài trên toàn bộ `75` bài Tự sinh (`data/input/`, $N = 10 \dots 1000$)
+Chi tiết tổng hợp tại [`results/exact_bridge_60s/summary_60s.md`](results/exact_bridge_60s/summary_60s.md) và các file CSV [`generated_bnb.csv`](results/exact_bridge_60s/generated_bnb.csv), [`generated_dp.csv`](results/exact_bridge_60s/generated_dp.csv), [`generated_milp.csv`](results/exact_bridge_60s/generated_milp.csv), [`generated_astar.csv`](results/exact_bridge_60s/generated_astar.csv), [`generated_beam.csv`](results/exact_bridge_60s/generated_beam.csv):
 
-| Bộ giải | `N = 10` (10 bài) | `N = 20` (10 bài) | `N = 50` (10 bài) | Tổng `Small` (30 bài) | Khớp `OPTIMAL` | `Avg Gap` | `Avg Time / bài` |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`A* Search` (`astar`)** | **10/10** (`4,869.1`) | **10/10** (`7,386.7`) | **10/10** (`13,261.6`) | **30/30** | **30/30 (`100%`)** | **`0.000%`** | **`0.0002s`** |
-| **`Branch & Bound` (`bnb`)** | **10/10** (`4,869.1`) | **10/10** (`7,386.7`) | **10/10** (`13,267.5`) | **30/30** | **29/30 (`96.7%`)** | `0.019%` | `0.3930s` |
-| **`MILP` (`SciPy HiGHS`)** | **10/10** (`4,869.1`) | **10/10** (`7,386.7`) | 8/10 (`13,607.4`) | 28/30 | **28/30 (`93.3%`)** | **`0.000%`** | `1.2572s`* |
-| **`Dominance DP` (`dp`, $N \le 22$)** | **10/10** (`4,869.1`) | **10/10** (`7,386.7`) | — *(bỏ qua $N>22$)* | **20/20** ($N \le 20$) | **20/20 (`100%`)** | **`0.000%`** | **`<0.0001s`** |
-| **`Beam Search` (`W = 64`)** | **10/10** (`4,869.1`) | 9/10 (`7,456.9`) | **10/10** (`13,262.3`) | 29/30 | 28/30 (`93.3%`) | `0.002%` | `0.0002s` |
+| Bộ giải | `N=10` (10) | `N=20` (10) | `N=50` (10) | `N=200` (15) | `N=500` (15) | `N=1000` (15) | Tổng Khả thi (`75`) | `Avg Gap` vs Ref | `Avg Time` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`Branch & Bound` (`bnb`)** | 10/10 (`4,869.1`) | 10/10 (`7,386.7`) | 10/10 (`13,266.4`) | **15/15** (`25,344.9`) | **10/15** (`41,831.0`) | **9/15** (`59,744.6`) | **64/75** | +1.523% | 30.198s |
+| **`MILP` (`SciPy HiGHS`)** | 10/10 (`4,869.1`) | 10/10 (`7,386.7`) | **10/10** (`13,261.6`) | 9/15 (`26,334.6`) | 5/15 (`42,515.2`) | 1/15 (`59,455.0`) | **45/75** (`44` OPT) | +0.004% | 31.996s |
+| **`Beam Search` (`W = 64`)** | 10/10 (`4,869.1`) | 9/10 (`7,456.9`) | 10/10 (`13,262.3`) | 7/15 (`26,264.1`) | 3/15 (`42,417.0`) | 2/15 (`59,586.5`) | **41/75** | +0.002% | 0.257s |
+| **`A* Search` (`astar`, $N \le 60$)** | 10/10 (`4,869.1`) | 10/10 (`7,386.7`) | **10/10** (`13,261.6`) | — *(vượt cap)* | — | — | **30/75** | **+0.000%** | 0.100s |
+| **`Dominance DP` (`dp`, $N \le 22$)** | 10/10 (`4,869.1`) | 10/10 (`7,386.7`) | — *(vượt cap)* | — | — | — | **20/75** | **+0.000%** | 0.097s |
 
-*\*Ghi chú `MILP (SciPy HiGHS)`: Thời gian trung bình có tính cả cold-start `import scipy` ở 4 tiến trình đầu (~`5.5s`); sau khi khởi động, mỗi bài `N = 10` mất `0.001s–0.02s`, `N = 20` trung bình `0.042s`, `N = 50` giải tối ưu `8/10` bài (trừ `n50_08`, `n50_10` chạm ngưỡng `5.0s`).*
+#### Kết quả `60.0s` / bài trên toàn bộ `465` bài Chuẩn Quốc tế (`data/lit_inp/closed/`, `5` Bộ)
+Chi tiết CSV tại [`literature_bnb.csv`](results/exact_bridge_60s/literature_bnb.csv), [`literature_dp.csv`](results/exact_bridge_60s/literature_dp.csv), [`literature_milp.csv`](results/exact_bridge_60s/literature_milp.csv), [`literature_astar.csv`](results/exact_bridge_60s/literature_astar.csv), [`literature_beam.csv`](results/exact_bridge_60s/literature_beam.csv):
 
-#### Kết quả mở rộng của `Beam Search` trên toàn bộ `75` bài ($N = 10 \dots 1000$, giới hạn `10.0s`/bài)
-Chi tiết CSV tại [`results/beam_benchmark_results.csv`](results/beam_benchmark_results.csv) (`W = 64`) và [`results/beam_w256_benchmark_results.csv`](results/beam_w256_benchmark_results.csv) (`W = 256`):
-
-| Cấu hình `Beam Search` | `Small` (30) | `N=200 tight/med/wide` | `N=500 tight` | `N=1000 tight` | Tổng khả thi (`75` bài) | Khớp `ALNS/Opt` | `Avg Gap` (khả thi) | Tổng Wall-Time |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`beam` (`W = 64`)** | 29/30 | `5/5` / `2/5` / `0/5` | `3/5` (`42,417.0`) | `4/5` (`60,128.8`) | **43/75 (`57.3%`)** | **42/43** | **`0.002%`** | **`0.46s`** |
-| **`beam` (`W = 256`)** | 29/30 | `5/5` / `2/5` / **`4/5`** | `3/5` (`42,417.0`) | `4/5` (`60,128.8`) | **47/75 (`62.7%`)** | 42/47 | `0.299%` | **`0.61s`** |
+| Bộ giải | `Dumas` (135) | `Gendreau` (130) | `Ohlmann` (25) | `AFG` (50) | `SilvaUrrutia` (125) | Tổng Khả thi (`465`) | Khớp BKS | `Avg Gap` vs BKS | `Avg Time` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`Branch & Bound` (`bnb`)** | **135/135** | **130/130** | **25/25** | **50/50** | **125/125** | **465/465** | 81/465 | +8.238% | 51.642s |
+| **`Beam Search` (`W = 64`)** | 124/135 | 117/130 | 15/25 | 45/50 | 73/125 | **374/465** | 146/374 | +3.621% | 0.084s |
+| **`MILP` (`SciPy HiGHS`)** | 65/135 | 27/130 | 0/25 | 26/50 | 52/125 | **170/465** (`142` OPT) | 144/170 | +0.471% | 50.618s |
+| **`A* Search` (`astar`, $N \le 60$)** | 50/135 | 39/130 | 0/25 | 26/50 | 0/125 | **115/465** | **115/115** | **+0.000%** | 0.286s |
+| **`Dominance DP` (`dp`, $N \le 22$)** | 25/135 | 25/130 | 0/25 | 20/50 | 0/125 | **70/465** | **70/70** | **+0.000%** | 0.309s |
 
 - **Nhận xét chính:**
-  - Trên cỡ nhỏ ($N \le 50$), **`A* Search`** vượt trội hoàn toàn `Branch & Bound` DFS nhờ bảng đóng **Pareto Dominance** (giải trọn `30/30` bài đạt `100% OPTIMAL` chỉ trong **`0.0136s`** tổng thời gian thực, trong khi `bnb` chạm giới hạn `5s` ở `n50_09`, `n50_10`).
-  - **`Dominance DP`** cực nhanh (`0.0077s` cho toàn bộ 20 bài $N = 10, 20$) và chứng minh tối ưu tuyệt đối, nhưng bị chặn bởi độ phức tạp không gian $O(2^N)$ khi $N > 22$.
-  - **`MILP (SciPy HiGHS)`** chứng minh `OPTIMAL` toàn cục cho **`28/30`** bài `Small` (`10/10` ở `N = 10, 20` và `8/10` ở `N = 50` trong `5.0s`), khẳng định công thức MTZ Big-$M$ chặt theo cung hoạt động chính xác nhưng chậm hơn đáng kể so với `A*` C++20 trên bài toán tuyến mở có cửa sổ thời gian.
-  - **`Beam Search`** có tốc độ siêu nhanh (`< 0.61s` cho cả 75 bài), đặc biệt sắc bén trên các bài cửa sổ hẹp (`tight` ở cả $N = 200, 500, 1000$ đều đạt `0.000%` gap so với ALNS/Opt), nhưng không có cơ chế sửa lỗi ngược (backtracking/destroy-repair) nên tỷ lệ khả thi giảm trên các bài `med/wide` cỡ lớn — khẳng định vai trò cần thiết của `ALNS 7-Ops + 4-VND` ở quy mô $N = 500 \dots 1000$.
+  - Trên cỡ nhỏ ($N \le 60$), **`A* Search`** đạt `100%` tối ưu toàn cục trên toàn bộ `30/30` bài `Small` và khớp `115/115` BKS trên các bài quốc tế giải được (`0.000%` gap, `0.286s`/bài trung bình).
+  - **`Dominance DP`** chứng minh tối ưu tuyệt đối (`20/20` `Small` và `70/70` quốc tế với `0.000%` gap, `< 0.31s`/bài), nhưng bị chặn bởi độ phức tạp không gian $O(2^N)$ khi $N > 22$.
+  - **`MILP (SciPy HiGHS)`** chứng minh `OPTIMAL` toàn cục cho `44/75` bài tự sinh (gồm `30/30` `Small`, `5/5` `N=200 tight`, `5/5` `N=500 tight`, `1/5` `N=1000 tight`) và `142` bài quốc tế (gồm `47` bài `SilvaUrrutia`), nhưng suy giảm khi cửa sổ mở rộng (`wide`, `OhlmannThomas`).
+  - **`Branch & Bound`** đạt độ phủ khả thi cao nhất (`64/75` tự sinh, `465/465` quốc tế) nhờ warm-start + DFS, nhưng thường chạm giới hạn `60s` ở $N \ge 60$ (`+8.238%` gap trên 465 bài quốc tế).
+  - **`Beam Search` (`W = 64`)** đạt tốc độ siêu nhanh (`0.084s–0.257s`/bài) và `0.000%` gap trên các bài `tight` tìm được nghiệm, nhưng thiếu backtracking nên tỷ lệ khả thi giảm trên các bài `med/wide` cỡ lớn — khẳng định vai trò cần thiết của `ALNS 7-Ops + 4-VND` ở quy mô $N = 500 \dots 1000$.
 
 ---
 
@@ -139,7 +141,9 @@ Chi tiết CSV tại [`results/beam_benchmark_results.csv`](results/beam_benchma
 
 ```text
 TSPTW/
-├── CMakeLists.txt                       # Build C++20 (-O3 -Wall -Wextra) & 4 bộ CTest
+├── CMakeLists.txt                       # Build C++20 (-O3 -Wall -Wextra) & CTest
+├── EXACT_BRIDGE_ALGORITHMS.md           # Tài liệu kỹ thuật 5 bộ giải Nhóm 1 & 2 (BnB, DP, MILP, A*, Beam)
+├── GRTS_PR_ALGORITHM.md                 # Tài liệu kỹ thuật GRTS-PR Tabu Search
 ├── include/                             # Header-only English docblocks (problem, solution, evaluator,
 │                                        #   heuristic, local_search, alns, exact_search, utils)
 ├── src/                                 # Cài đặt C++20 ALNS 7-Ops + 4-VND, Exact/Bridge (BnB, DP, A*, Beam),
@@ -150,6 +154,7 @@ TSPTW/
 │   ├── run_all_60s_benchmarks.py        #   Pipeline 6 Phase (Ablation + 75 tự sinh + 290 quốc tế)
 │   ├── run_afg_silva_60s.py             #   Benchmark 60s trên AFG (50) & SilvaUrrutia (125)
 │   ├── run_ablation_n1000.py            #   Leave-One-Out 7-Ops Ablation trên 15 bài N=1000
+│   ├── run_exact_bridge_60s.py          #   Benchmark 60s cho 5 bộ giải Exact & Bridge trên 540 bài
 │   └── plot_charts.py                   #   Xuất 4 biểu đồ 300 DPI vào results/figures/
 ├── data/
 │   ├── input/                           # 75 bài Open-TSPTW tự sinh (N = 10..1000) + reference_costs.csv
@@ -157,6 +162,7 @@ TSPTW/
 │   └── output/                          # Toàn bộ nghiệm .out tốt nhất đã kiểm chứng độc lập
 └── results/
     ├── ablation_n1000/                  # Kết quả & log 8 cấu hình Ablation 7-Ops (60s)
+    ├── exact_bridge_60s/                # Kết quả 60s của 5 bộ giải Exact & Bridge trên 540 bài
     ├── generated_60s/                   # Kết quả & log 4 bộ giải trên 75 bài tự sinh (60s)
     ├── literature_closed_60s/           # Kết quả & log 4 bộ giải trên 290 bài cổ điển (60s)
     ├── literature_extra_60s/            # Kết quả & log ALNS vs GVNS trên AFG (50) & SilvaUrrutia (125)
@@ -179,12 +185,9 @@ cmake -S baseline -B baseline/build && cmake --build baseline/build
 # Giải 1 bài lẻ N = 1000 bằng ALNS 7-Ops (60s, seed 42)
 ./build/tsptw data/input/n1000_wide_01.inp data/output/alns/n1000_wide_01.out alns -t 60.0 --seed 42
 
-# Chạy các bộ giải Nhóm 1 & Nhóm 2 (BnB, Dominance DP, A*, Beam Search, MILP)
-./build/tsptw --bench small bnb -t 5.0 -j 8
-./build/tsptw --bench small dp -t 5.0 -j 8
-./build/tsptw --bench small astar -t 5.0 -j 8
-./build/tsptw --bench all beam -t 10.0 --beam-width 64 -j 8
-python3 src/milpsolver.py data/input/n20_01.inp 30.0   # yêu cầu `pip install scipy` hoặc `ortools`
+# Chạy các bộ giải Nhóm 1 & Nhóm 2 (BnB, Dominance DP, A*, Beam Search, MILP) trên 540 bài (60s)
+python3 scripts/run_exact_bridge_60s.py --solvers beam dp astar bnb milp -t 60.0 -j 12
+python3 src/milpsolver.py data/input/n20_01.inp 60.0   # yêu cầu `pip install scipy` hoặc `ortools`
 
 # Chạy toàn bộ chiến dịch 60s (Ablation + 75 bài tự sinh + 290 bài quốc tế trên 4 bộ giải)
 python3 scripts/run_all_60s_benchmarks.py -t 60.0 -j 12
