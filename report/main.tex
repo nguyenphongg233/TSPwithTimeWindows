@@ -1,8 +1,34 @@
 \documentclass[12pt,a4paper]{article}
 
-\usepackage[utf8]{inputenc}
-\usepackage[T5]{fontenc}
-\usepackage[vietnamese]{babel}
+\usepackage{iftex}
+\ifPDFTeX
+    \usepackage[utf8]{inputenc}
+    \usepackage[T5]{fontenc}
+    \usepackage[vietnamese]{babel}
+\else
+    \usepackage{fontspec}
+    \setmainfont{cmunrm.otf}[
+        BoldFont = cmunbx.otf,
+        ItalicFont = cmunti.otf,
+        BoldItalicFont = cmunbi.otf
+    ]
+    \setsansfont{cmunss.otf}[
+        BoldFont = cmunsx.otf,
+        ItalicFont = cmunsi.otf,
+        BoldItalicFont = cmunso.otf
+    ]
+    \setmonofont{cmuntt.otf}[
+        BoldFont = cmuntb.otf,
+        ItalicFont = cmunit.otf,
+        BoldItalicFont = cmuntx.otf
+    ]
+    \renewcommand{\contentsname}{Mục lục}
+    \renewcommand{\listtablename}{Danh mục bảng biểu}
+    \renewcommand{\listfigurename}{Danh mục hình vẽ}
+    \renewcommand{\tablename}{Bảng}
+    \renewcommand{\figurename}{Hình}
+    \renewcommand{\refname}{Tài liệu tham khảo}
+\fi
 \usepackage{geometry}
 \geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.2cm}
 
@@ -94,7 +120,7 @@
     1. Nguyễn Phong & \hspace{1.2cm} MSSV: 202400066 \\[0.18cm]
     2. [Họ và tên thành viên 2] & \hspace{1.2cm} MSSV: [MSSV] \\[0.18cm]
     3. [Họ và tên thành viên 3] & \hspace{1.2cm} MSSV: [MSSV] \\[0.18cm]
-    4. [Họ và tên thành viên 4] & \hspace{1.2cm} MSSV: [MSSV] \\[0.18cm]
+    4. Nguyễn Hà Anh Tuấn & \hspace{1.2cm} MSSV: 20230076 \\[0.18cm]
 \end{tabular}
 \end{flushleft}
 
@@ -129,7 +155,7 @@
 % =====================================================================
 % TAI LIEU THAM KHAO
 % =====================================================================
-\begin{thebibliography}{24}
+\begin{thebibliography}{28}
 \bibitem{dumas1995}
 Y. Dumas, J. Desrosiers, E. G\'elinas, and M. M. Solomon,
 ``An optimal algorithm for the traveling salesman problem with time windows,''
@@ -244,6 +270,21 @@ in \textit{Principles and Practice of Constraint Programming -- CP98}, LNCS vol.
 C. Voudouris and E. Tsang,
 ``Guided local search and its application to the traveling salesman problem,''
 \textit{European Journal of Operational Research}, vol. 113, no. 2, pp. 469--499, 1999.
+
+\bibitem{battiti1994}
+R. Battiti and G. Tecchiolli,
+``The reactive tabu search,''
+\textit{ORSA Journal on Computing}, vol. 6, no. 2, pp. 126--140, 1994.
+
+\bibitem{glover1997}
+F. Glover and M. Laguna,
+\textit{Tabu Search},
+Boston, MA: Kluwer Academic Publishers, 1997.
+
+\bibitem{nagata2010}
+Y. Nagata, O. Br\"aysy, and W. Dullaert,
+``A penalty-based edge assembly memetic algorithm for the vehicle routing problem with time windows,''
+\textit{Computers \& Operations Research}, vol. 37, no. 4, pp. 724--737, 2010.
 \end{thebibliography}
 
 \end{document}

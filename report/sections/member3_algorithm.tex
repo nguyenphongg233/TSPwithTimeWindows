@@ -1,16 +1,164 @@
-\section{Thuật toán 3 -- [Tên thuật toán]}
+\section{Thiết kế kỹ thuật thuật toán \texttt{GRTS-PR}}
 \label{sec:member3_algorithm}
 
-\textit{[TODO -- Thành viên 4: Thay thế nội dung mẫu dưới đây bằng phần trình bày chi tiết thuật toán phụ trách.]}
+Thuật toán \textbf{\texttt{GRTS-PR}} (\textit{Granular Reactive Tabu Search with Path Relinking}) được cài đặt bằng C++20 đơn luồng (\texttt{-O3}) tại \texttt{include/tabu\_search.hpp} và \texttt{src/tabu\_search.cpp}, trình bày theo đúng thứ tự thực thi từ kiến trúc tổng thể và tiền xử lý, khởi tạo và phục hồi khả thi Pha~1, đại số đánh giá nhanh \textit{Time-Warp Monoid} cùng lập lịch \texttt{Token-Ring}, cho tới bộ nhớ phản ứng, liên kết đường và nâng cấp thích nghi cửa sổ rộng (\texttt{v1} $\to$ \texttt{v2}).
 
-\subsection{Ý tưởng và thiết kế thuật toán}
+\subsection{Kiến trúc tổng thể và tiền xử lý (\texttt{GranularPreprocessor})}
 
-\textit{[TODO: Trình bày ý tưởng chính, cấu trúc dữ liệu, sơ đồ khối/mã giả và độ phức tạp tính toán.]}
+Khác với tìm kiếm cục bộ thuần khả thi dễ bị cô lập trong các thành phần liên thông hẹp khi khung thời gian chặt, bộ giải vận hành theo kiến trúc \textbf{hai pha trên không gian mở rộng} (minh họa ở Hình~\ref{fig:grts_flowchart}): cho phép tạm thời đi qua nghiệm vi phạm hạn chót ở Pha~1 để tìm đường về miền khả thi ($TW = 0$), sau đó chuyển sang Pha~2 để tối ưu chi phí tuyến mở $C(\pi)$. Hàm mục tiêu phạt thích nghi kết hợp phạt tần suất dài hạn đối với các nước đi không cải thiện được định nghĩa như sau:
+\begin{equation}
+    f_{\alpha}(\pi) = C(\pi) + \alpha \cdot TW(\pi), \qquad
+    \mathrm{score}(m) = f_{\alpha}(\pi') + \lambda_{\text{div}} \cdot \bar{t}\sqrt{N} \cdot \frac{\sum_{(u,v) \in A^{+}(m)} \mathrm{freq}(u,v)}{\max(1, \mathrm{iter})},
+\end{equation}
+trong đó $C(\pi) = \sum_{k=1}^{N} t_{\pi_{k-1}, \pi_k}$, $TW(\pi)$ là tổng biến dạng thời gian (\textit{Time-Warp}), $\bar{t}$ là chi phí cạnh trung bình, $A^{+}(m)$ là tập cung mới thêm vào bởi nước đi $m$ và $\lambda_{\text{div}} = 0.015$.
 
-\subsection{Cài đặt và cấu hình tham số}
+\begin{figure}[htbp]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+    box/.style={
+        draw=soictblue!80, fill=accentbg, rounded corners=3pt,
+        minimum height=1.3cm, text width=4.6cm, align=center, font=\footnotesize, inner sep=5pt
+    },
+    phasebox/.style={
+        draw=emerald!75!black, fill=emerald!7, rounded corners=3pt,
+        minimum height=1.55cm, text width=4.6cm, align=center, font=\footnotesize, inner sep=5pt
+    },
+    warnbox/.style={
+        draw=hustred!75, fill=hustred!7, rounded corners=3pt,
+        minimum height=1.55cm, text width=4.4cm, align=center, font=\footnotesize, inner sep=5pt
+    },
+    dec/.style={
+        diamond, draw=soictblue!85, fill=soictblue!8, aspect=2.2,
+        align=center, font=\footnotesize, inner sep=3pt
+    },
+    stag/.style={
+        draw=mutedink!85, dashed, fill=tablehead, rounded corners=3pt,
+        minimum height=1.55cm, text width=4.6cm, align=center, font=\footnotesize, inner sep=5pt
+    },
+    outbox/.style={
+        draw=soictblue!85, fill=soictblue!12, rounded corners=3pt,
+        minimum height=1.05cm, text width=4.4cm, align=center, font=\footnotesize, inner sep=5pt
+    },
+    arrow/.style={-{Stealth[length=4.5pt]}, thick, soictblue!85},
+    greenarrow/.style={-{Stealth[length=4.5pt]}, thick, emerald!75!black},
+    redarrow/.style={-{Stealth[length=4.5pt]}, thick, hustred!80},
+    grayarrow/.style={-{Stealth[length=4.5pt]}, thick, mutedink!80, dashed},
+    lbl/.style={font=\scriptsize, fill=white, inner sep=1.5pt}
+]
 
-\textit{[TODO: Mô tả ngắn gọn cách cài đặt, ngôn ngữ/thư viện sử dụng và bảng tham số cấu hình chính.]}
+\node[box, fill=soictblue!10] (pre) at (0, 0) {\textbf{1. Tiền xử lý Open-TSPTW}\\ Thu hẹp 8 lượt + Hạt 2 chiều\\ (\texttt{effK} thích nghi ở Pha 2)};
+\node[box, fill=soictblue!10] (init) at (6.4, 0) {\textbf{2. Khởi tạo \& Index}\\ Windowed Insertion\\ \texttt{RouteTimeWarpIndex} $O(N)$};
+\node[dec] (feas) at (12.8, 0) {Khả thi?\\($TW = 0$)};
 
-\subsection{Kết quả thực nghiệm và nhận xét}
+\node[warnbox] (p1) at (0, -4.3) {\textbf{Pha 1: Tìm khả thi}\\ \texttt{Relocate $\leftrightarrow$ 2-Opt}\\ Mỗi 35: \texttt{ExactRepair}\\ $\ge 180$: Unjam / Restart};
+\node[phasebox] (tr) at (6.4, -4.3) {\textbf{3. Quét hạt \texttt{Token-Ring}}\\ Lọc $C(\pi')$ $O(1)$ $\to$ Monoid\\ Tabu + Aspiration + \texttt{div}};
+\node[stag] (deep) at (12.8, -4.3) {\textbf{Trì trệ Pha 2 (\texttt{v2})}\\ Nhẹ: Nới $K$ + \textit{Ejection Chain}\\ Sâu (\texttt{mod 3}): (1) \textit{Destroy-Repair}\\ (2) \textit{Path Relink}, (0) \textit{Wide DB}};
 
-\textit{[TODO: Báo cáo kết quả trên bộ dữ liệu chung (tỷ lệ khả thi, chi phí, thời gian chạy, so sánh với mốc chuẩn) và rút ra ưu/nhược điểm.]}
+\node[phasebox] (mem) at (6.4, -8.4) {\textbf{4. Cập nhật \& Thích nghi}\\ \texttt{Zobrist Reactive TS} ($\theta$)\\ \textit{Strategic Oscillation} ($\alpha$)\\ Cập nhật \texttt{EliteSet} (12)};
+\node[outbox] (out) at (0, -8.4) {\textbf{Hết $T_{\text{limit}}$: Trả về $\pi^*$}\\ (hậu kiểm \texttt{evaluateSolution})};
+
+\draw[arrow] (pre) -- (init);
+\draw[arrow] (init) -- (feas);
+\draw[redarrow] (feas.south) -- (12.8, -1.65) -- node[lbl, pos=0.62] {Chưa ($TW > 0$)} (0, -1.65) -- (p1.north);
+\draw[greenarrow] (feas.south) -- (12.8, -2.35) -- node[lbl, pos=0.52] {Có ($TW = 0$)} (6.4, -2.35) -- (tr.north);
+\draw[greenarrow] (p1.east) -- node[above, lbl] {$TW'=0$} (tr.west);
+\draw[redarrow] (p1.west) -- (-3.05, -4.3) -- node[lbl, midway, rotate=90] {lặp Pha 1} (-3.05, -6.0) -- (-1.0, -6.0) -- ([xshift=-1.0cm]p1.south);
+\draw[greenarrow] ([xshift=0.9cm]tr.south) -- node[lbl, midway, right=2pt] {chọn $m^*$} ([xshift=0.9cm]mem.north);
+\draw[grayarrow] ([xshift=-0.9cm]mem.north) -- node[lbl, midway, left=2pt] {lặp tiếp} ([xshift=-0.9cm]tr.south);
+\draw[grayarrow] (tr.east) -- node[above, lbl] {trì trệ} (deep.west);
+\draw[grayarrow] (deep.south) |- (mem.east);
+\draw[redarrow] (mem.west) -- node[above, lbl] {hết giờ} (out.east);
+\end{tikzpicture}%
+}
+\caption{Kiến trúc luồng xử lý thích nghi hai pha của \texttt{GRTS-PR v2} (\texttt{src/tabu\_search.cpp})}
+\label{fig:grts_flowchart}
+\end{figure}
+
+Trong $O(N^2)$ thời gian và bộ nhớ một lần duy nhất, lớp \texttt{GranularPreprocessor} thực hiện hai bước tiền xử lý bảo toàn tuyến mở:
+\begin{enumerate}[itemsep=2pt, topsep=2pt]
+    \item \textbf{Thu hẹp cửa sổ thời gian 8 lượt an toàn cho Open-TSPTW:} Tính ma trận tương thích \texttt{compatible(u,v)} theo điều kiện $\max(\texttt{tightE}[u] + s_u + t_{uv}, \texttt{tightE}[v]) + s_v \le \texttt{tightL}[v]$ và nâng \texttt{tightE[v]} từ các tiền nhiệm tương thích. Chỉ hạ \texttt{tightL[u]} khi chắc chắn $u$ không thể đứng cuối tuyến ($\exists w \ne u: \texttt{tightE}[w] + s_w > \texttt{tightL}[u] - s_u$), bảo đảm giữ nguyên $100\%$ hoán vị khả thi ngay cả khi ma trận không thỏa bất đẳng thức tam giác.
+    \item \textbf{Danh sách ứng viên hạt hai chiều (\texttt{fwdCandidates}, \texttt{bwdCandidates}):} Định nghĩa tỷ số độ rộng chuẩn hóa $\mathrm{widthRatio} = \frac{1}{N}\sum_{u=1}^{N}\max(1, l_u - e_u)/\max(1, \bar{t})$ và hệ số trọng số $w_{\text{slack}} = 0.12/(1 + 1.5\,\mathrm{widthRatio})$. Mỗi đỉnh lưu $K$ láng giềng tốt nhất theo điểm không-thời gian $t_{uv} + 0.45\,\mathrm{minWait}_{uv} + w_{\text{slack}}\,\mathrm{slackGap}_{uv}$ (cộng phạt lớn $10^9 + 10\cdot\mathrm{viol}$ nếu vi phạm), tự cân bằng giữa đồng bộ thời gian khi cửa sổ hẹp và hình học khoảng cách khi cửa sổ rộng.
+\end{enumerate}
+
+\subsection{Khởi tạo đa phương thức và phục hồi khả thi Pha 1}
+
+\begin{itemize}[itemsep=2pt, topsep=2pt]
+    \item \textbf{Khởi tạo (\texttt{buildInitialTour}):} Kết hợp các thứ tự sắp xếp theo hạn chót (\textit{Earliest Due Date}) và thuật toán chèn theo cửa sổ (\texttt{buildWindowedInsertionTour}) dưới cả chế độ cứng (ưu tiên giữ $TW=0$) và mềm (cân bằng chi phí--vi phạm), chọn nghiệm xuất phát có bộ $(TW, C)$ nhỏ nhất theo thứ tự từ điển để khởi tạo \texttt{RouteTimeWarpIndex} và \texttt{EliteSet}.
+    \item \textbf{Pha 1 phục hồi khả thi ($TW > 0$):} Khi chưa có nghiệm khả thi, vòng lặp thu hẹp về cặp toán tử nhanh \texttt{Relocate} $\leftrightarrow$ \texttt{2-Opt} với ngưỡng kiên nhẫn \texttt{patience} $= 6$ nhằm tối đa hóa tốc độ giảm Time-Warp. Trong lúc $TW > 1{,}500$ và basin vẫn đang hạ đều (\texttt{itersSinceBasinTW} $< 60$), trọng số phạt $\alpha$ được chặn trần ở $35\bar{t}$ để tránh đánh đổi đường vòng quá lớn chỉ để giảm rất ít vi phạm. Cứ mỗi 35 vòng, thuật toán gọi \texttt{repairViolatedNodesExact} (quét chính xác các nút trễ hạn mà không bị lọc hạt); nếu kẹt basin $\ge 180$ vòng, tự động lắc có dẫn hướng quanh vị trí vi phạm (\textit{targeted unjam}) hoặc tái khởi tạo chèn theo cửa sổ (\texttt{buildWindowedInsertionTour}).
+\end{itemize}
+
+\subsection{Đại số Monoid Time-Warp, \texttt{RouteTimeWarpIndex} và lập lịch \texttt{Token-Ring}}
+
+\paragraph{Đại số Monoid Time-Warp (\texttt{SegmentSummary}):}
+Áp dụng kỹ thuật \textit{Time-Warp Monoid} \cite{nagata2010,vidal2013} cho bài toán tuyến mở, mỗi đoạn con $\sigma$ được tóm tắt bởi bộ bất biến $(\mathrm{first}, \mathrm{last}, C, D, TW, E, L)$: kho $0$ có $(0,0,0,0)$ và khách hàng $u$ có $(s_u, 0, e_u, l_u - s_u)$. Khi ghép đoạn $A$ theo sau bởi $B$ qua cạnh $t = t_{A.\mathrm{last}, B.\mathrm{first}}$, phép nối kết hợp $O(1)$ (\texttt{concatSegments}) tính theo:
+\begin{equation}
+\label{eq:tw_monoid}
+\begin{aligned}
+    \Delta &= D_A - TW_A + t, \quad
+    \Delta_{WT} = \max(0, E_B - L_A - \Delta), \quad
+    \Delta_{TW} = \max(0, E_A + \Delta - L_B), \\
+    C_{A \oplus B} &= C_A + C_B + t, \qquad
+    D_{A \oplus B} = D_A + D_B + t + \Delta_{WT}, \\
+    TW_{A \oplus B} &= TW_A + TW_B + \Delta_{TW}, \\
+    E_{A \oplus B} &= \max(E_A, E_B - \Delta) - \Delta_{WT}, \qquad
+    L_{A \oplus B} = \min(L_A, L_B - \Delta) + \Delta_{TW}.
+\end{aligned}
+\end{equation}
+Nhờ tính kết hợp $(A \oplus B) \oplus C = A \oplus (B \oplus C)$, một tuyến $\pi$ khả thi khi và chỉ khi $TW(\pi) = 0$.
+
+\paragraph{Chỉ mục \texttt{RouteTimeWarpIndex} và cắt tỉa cận dưới $O(1)$:}
+Sau mỗi nước đi được chấp nhận, \texttt{RouteTimeWarpIndex::build} dựng lại trong $O(N)$: các mảng tiền tố \texttt{pref}, hậu tố \texttt{suff} và khối ngắn 2--3 nút xuôi/ngược (\texttt{block2/3}, \texttt{revBlock2/3}) truy xuất $O(1)$, kết hợp \textbf{Segment Tree lặp} (khoảng 160~KB tại $N=1{,}000$) cho phép truy vấn đoạn bất kỳ \texttt{queryFwd} và \texttt{queryRev} trong $O(\log N)$ để xử lý chính xác ma trận bất đối xứng. Đồng thời, hai mảng cộng dồn chi phí \texttt{fwdCostPref} và \texttt{revCostPref} cho phép \texttt{eval*CostO1} tính đúng $C(\pi')$ (và cận dưới Time-Warp) trong $O(1)$, loại bỏ không mất nghiệm các ứng viên tệ trước khi chạm vào Segment Tree.
+
+\paragraph{Năm họ láng giềng theo lập lịch \texttt{Token-Ring}:}
+Thay vì quét cả 5 họ láng giềng ở mọi vòng (\texttt{Union}) hoặc đổi cứng sau một số vòng cố định (\texttt{Round-Robin}), Pha~2 áp dụng cơ chế \textbf{\texttt{Token-Ring}}: tập trung khai thác một họ tới khi không cải thiện $f_{\alpha}$ qua \texttt{patience} vòng liên tiếp mới chuyển sang họ kế tiếp gồm: (1)~\texttt{Relocate} (\texttt{patience}=14); (2)~\texttt{2-Opt} \cite{lin1965} (12); (3)~\texttt{Or-Opt(2,3)} \cite{or1976} (7); (4)~\texttt{RevOr-Opt(2,3)} (7); (5)~\texttt{Swap} (7). Về độ phức tạp, tiền xử lý tốn $O(N^2)$ một lần, dựng lại chỉ mục tốn $O(N)$ mỗi bước chấp nhận, và mỗi vòng quét hạt với kích thước ứng viên $K_{\text{act}}$ có cận trên $O(N K_{\text{act}} \log N)$ nhưng phần lớn bị chặn sớm ở tầng lọc $O(1)$.
+
+\subsection{Bộ nhớ phản ứng, liên kết đường và nâng cấp thích nghi cửa sổ rộng (\texttt{v1} $\to$ \texttt{v2})}
+
+\paragraph{Bộ nhớ 3 tầng \texttt{TabuMemory}, Dao động chiến lược và \texttt{EliteSet}:}
+\begin{itemize}[itemsep=1.5pt, topsep=2pt]
+    \item \textbf{Cấm theo cạnh và Khát vọng:} Các cung bị phá trong \texttt{m.removed} bị cấm tái chèn trong \texttt{currentTenure} vòng (\texttt{tabuUntil[u][v]}); \textit{Aspiration Criterion} cho phép vượt rào nếu lập kỷ lục khả thi mới hoặc giảm \texttt{bestMinTW\_}.
+    \item \textbf{Reactive TS dùng Zobrist 64-bit \cite{zobrist1970,battiti1994}:} Mã băm toàn tuyến $H(\pi)$ cập nhật $O(1)$ qua phép XOR cạnh vào/ra; khi phát hiện lặp chu trình ngắn $\le \max(80, 4\theta_{\max})$, tự tăng tenure $\times 1.25$ (trần $\max(45, \lfloor 3.5\sqrt{N}\rceil)$), giảm $\times 0.90$ khi không lặp và kích hoạt Escape nếu lặp 5 chu trình liên tiếp.
+    \item \textbf{Dao động chiến lược và Liên kết đường:} Trọng số phạt giảm $\alpha \gets \max(\alpha_{\min}, \alpha/(1+\delta))$ khi $TW=0$ và tăng $\alpha \gets \min(\alpha_{\max}, \alpha(1+\delta))$ khi $TW>0$ ($\delta=0.15$). Khi trì trệ nhẹ (\texttt{ejectPeriod} $= 140/70/45$), thuật toán nới $K_{\text{act}}$ trong 12 vòng và thử \textit{2-Step Ejection Chain}. Khi trì trệ sâu (\texttt{prThreshold}), phiên bản \texttt{v1} chạy \textbf{Path Relinking} \cite{glover1997} giữa cặp nghiệm trong \texttt{EliteSet} (lưu tối đa 12 nghiệm khả thi khác biệt tối thiểu $3\%$ cạnh theo \textit{Broken-Pairs}) kèm làm mịn Tabu ngắn, hoặc nhảy \textit{Low-Warp Double-Bridge} (\texttt{maxSpan} $= 44$).
+\end{itemize}
+
+\paragraph{Nút thắt của \texttt{v1} và 3 nâng cấp thích nghi Pha~2 trên \texttt{GRTS-PR v2}:}
+Dù \texttt{GRTS-PR v1} giải tốt bài toán cỡ lớn khả thi $75/75$ và đạt chuẩn BKS trên các bộ hẹp (\texttt{Dumas} $135/135$, \texttt{GendreauDumasExtended} $128/130$, \texttt{OhlmannThomas} $25/25$), hiệu năng trên \texttt{SilvaUrrutia} suy giảm mạnh khi nới rộng cửa sổ (từ $25/25$ ở \texttt{w100} xuống còn $3/25$ ở \texttt{w400} và $2/25$ ở \texttt{w500}) do ba nguyên nhân: (i)~độ hạt cố định $K=28$ cắt bỏ các cung hình học xa khi bài toán tiệm cận TSP; (ii)~biên độ \textit{Double-Bridge} \texttt{maxSpan} $=44$ quá nhỏ so với cụm cực tiểu ở $N=250\text{--}400$; và (iii)~nhánh trì trệ sâu lặp đơn điệu \textit{Path Relinking} khi $|\texttt{EliteSet}| \ge 2$. Từ đó, \texttt{GRTS-PR v2} bổ sung ba cải tiến \textbf{chỉ kích hoạt ở Pha~2} (giữ nguyên toàn bộ Pha~1), tóm tắt ở Thuật toán~\ref{alg:grts_pr}:
+\begin{enumerate}[itemsep=1.5pt, topsep=2pt]
+    \item \textbf{Độ hạt thích nghi theo cửa sổ (\texttt{useAdaptiveWindowK}):} Khi $\mathrm{widthRatio} > 3.5$ ở Pha~2, tự động mở rộng \texttt{effBaseK}/\texttt{effMaxK} lên tới $80/140$ ($N \le 450$) và $52/112$ ($N > 450$).
+    \item \textbf{Mở rộng \textit{Low-Warp Double-Bridge}:} Nới \texttt{maxSpan} từ $44$ lên tối đa $144$ nút (80 phép thử với \texttt{wideFactor} $>0.2$), giữ bước nhảy 4-opt có Time-Warp thấp.
+    \item \textbf{Luân phiên 3 chế độ khi trì trệ sâu (\texttt{deepStagCount mod 3}):} Chế độ~1 gọi \textbf{\texttt{Savelsbergh O(1) Destroy-Repair Kick}} phá $q \in [6, 40]$ nút ($50\%$ \textit{Segment Removal}, $50\%$ \textit{Related/Shaw Removal} \cite{shaw1998}) rồi tái xây dựng bằng kiểm tra khả thi đuôi $O(1)$ \texttt{maxLatestStart} \cite{savelsbergh1985} kết hợp \textit{2-Regret} ($60\%$) \cite{potvin1993} và \textit{Noisy-Greedy} ($40\%$, nhiễu $\pm 3\%\bar{t}$); chế độ~2 chạy \textit{Path Relinking} + làm mịn Tabu ngắn; chế độ~0 rút từ kỷ lục hoặc \texttt{EliteSet} để nhảy \textit{Wide Double-Bridge}.
+\end{enumerate}
+
+Chi tiết cấu hình tham số mặc định (\texttt{TabuConfig}), kiểm thử đơn vị \texttt{tabu\_test}, nghiên cứu loại trừ \texttt{V1} $\to$ \texttt{V6} và đối chứng \texttt{v1} $\to$ \texttt{v2} trên 540 bài toán được trình bày tập trung tại Mục~\ref{sec:experiments} (Bảng~\ref{tab:grts_params}, Bảng~\ref{tab:unified_gen75}--\ref{tab:grts_v1_v2}).
+
+\begin{algorithm}[htbp]
+\caption{Vòng lặp chính của thuật toán \texttt{GRTS-PR v2} (\texttt{TabuSolver::solve})}
+\label{alg:grts_pr}
+\scriptsize
+\begin{algorithmic}[1]
+\Require Problem $P$, config \texttt{TabuConfig}, time limit $T_{\text{limit}}$ \quad \Ensure Best verified solution $\pi^*$
+\State Run \texttt{GranularPreprocessor}: 8-pass tightening, $\mathrm{widthRatio}$, \texttt{fwd}/\texttt{bwdCandidates}
+\State Scale Phase-2 bounds $(\mathrm{effBaseK}, \mathrm{effMaxK})$ from $\mathrm{widthRatio}$ if \texttt{useAdaptiveWindowK}
+\State $\pi \gets \Call{buildInitialTour}{P}$; init \texttt{RouteTimeWarpIndex}, \texttt{TabuMemory}, \texttt{EliteSet}, $\alpha$
+\While{\textbf{not} \Call{isTimeUp}{$T_{\text{limit}}$}}
+    \State $K_{\text{act}} \gets$ (\textbf{if} $\mathrm{hasFeas}$ \textbf{then} $\mathrm{effBaseK}$ \textbf{else} $K_{\text{base}}$); widen to $\mathrm{effMaxK}$ if \texttt{widenCounter} $>0$
+    \State Select neighborhood filter via \texttt{Token-Ring} (Phase 1: 2 ops; Phase 2: 5 ops)
+    \State $m^* \gets \Call{selectBestMove}{\pi, K_{\text{act}}}$ ($O(1)$ cost prune $\to$ Monoid $O(\log N)$ $\to$ Tabu + \texttt{div})
+    \State Apply $m^*$ to $\pi$, rebuild \texttt{RouteTimeWarpIndex} ($O(N)$), update best record \& \texttt{EliteSet}
+    \State Update \texttt{TabuMemory} (Zobrist cycle $\to$ tenure $\theta$) and \textit{Strategic Oscillation} $\alpha$
+    \If{\textbf{not} $\mathrm{hasFeas}$} \Comment{Phase 1: feasibility recovery}
+        \State Every 35 iters call \Call{repairViolatedNodesExact}{}; if basin stalls $\ge 180$, unjam/restart
+    \Else \Comment{Phase 2: cost optimization}
+        \State Mild stagnation (\texttt{ejectPeriod}): widen $K_{\text{act}}$ (12 iters) + \Call{tryEjectionChain}{}
+        \If{$\mathrm{itersSinceBest} \ge \mathrm{prThreshold}$} \Comment{Deep stagnation: rotate 3 modes}
+            \State Increment $\mathrm{deepStagCount}$; execute mode $(\mathrm{deepStagCount} \bmod 3)$:
+            \State \quad \textbf{Mode 1:} \Call{runDestroyRepairKick}{} (Segment/Shaw + $O(1)$ 2-Regret/Noisy repair)
+            \State \quad \textbf{Mode 2:} \Call{runPathRelinking}{\texttt{EliteSet}} + \Call{polishTourShortTabu}{}
+            \State \quad \textbf{Mode 0:} Wide Double-Bridge (\texttt{maxSpan} $\le 144$) from $\pi^*$ or \texttt{EliteSet}
+        \EndIf
+    \EndIf
+\EndWhile
+\State \Return $\pi^*$ after \Call{evaluateSolution}{$\pi^*, \mathrm{true}$}
+\end{algorithmic}
+\end{algorithm}
