@@ -5,7 +5,7 @@
 
 Thực nghiệm chuyên sâu chạy trên máy trạm \textbf{Apple M5 Pro} (15 nhân, 24 GB RAM), C++20 (\texttt{-O3 -Wall -Wextra}, 0 cảnh báo, qua 5 bộ \texttt{CTest} gồm cả \texttt{tabu\_test}) và \texttt{Google OR-Tools 9.15.6755} \cite{ortools}. Ba bộ giải (\texttt{ALNS-4VND-EP}, \texttt{GVNS} \cite{silva2010}, \texttt{OR-Tools GLS} \cite{ortools,voudouris1999}) chạy đồng đều \texttt{-j 12} tiến trình đơn luồng, giới hạn $120.0\text{s}$/bài (\texttt{seed = 42}). Song song đó, để đối sánh công bằng toàn bộ các thuật toán của nhóm (\texttt{ALNS-4VND-EP}, \texttt{GRTS-PR v1/v2}, \texttt{GVNS}, \texttt{TS}, \texttt{SA}, \texttt{Heuristic}, \texttt{Beam Search}, \texttt{CP-SAT}) trên cùng phần cứng, một đợt chạy thống nhất ở ngân sách $60.0\text{s}$/bài (\texttt{seed = 42}) được thực hiện trên \textbf{Google Colab Pro} (\texttt{AMD EPYC 7B12}, 8 vCPU, \texttt{g++ 13.3.0 -O3}). Tập dữ liệu gồm \textbf{465 bài chuẩn quốc tế} (5 bộ: \texttt{AFG} \cite{ascheuer2001}, \texttt{Dumas} \cite{dumas1995}, \texttt{GendreauDumasExtended} \cite{gendreau1998}, \texttt{OhlmannThomas} \cite{ohlmann2007}, \texttt{SilvaUrrutia} \cite{silva2010}; BKS từ \cite{lopezibanez2010,lopezibanez_repo} và cận dưới \cite{baldacci2012,kuroiwa2024}) và \textbf{75 bài Open-TSPTW tự sinh} ($N=10\dots 1{,}000$; \texttt{Ref} là cận trên khả thi heuristic).
 
-Các chỉ số gồm: \textbf{Tỷ lệ khả thi} ($N_{\text{feas}}/N_{\text{inst}}$); \textbf{\textit{Gap \%}} ($100\times(C_{\text{alg}}-C_{\text{ref}})/C_{\text{ref}}$, trung bình trên các bài khả thi của từng bộ giải -- cần đọc kèm $N_{\text{feas}}$); \textbf{TTB} (thời gian tới lần cải thiện cuối); \textbf{Peak RAM} (\texttt{/usr/bin/time -l}); và \textbf{Win/Tie/Loss} từng cặp. Tái lập qua \texttt{scripts/run\_benchmark\_suite.py} và dữ liệu \texttt{results/\allowbreak unified\_colab\_pro\_60s/}.
+Các chỉ số gồm: \textbf{Tỷ lệ khả thi} ($N_{\text{feas}}/N_{\text{inst}}$); \textbf{\textit{Gap \%}} ($100\times(C_{\text{alg}}-C_{\text{ref}})/C_{\text{ref}}$, trung bình trên các bài khả thi của từng bộ giải -- cần đọc kèm $N_{\text{feas}}$); \textbf{TTB} (thời gian tới lần cải thiện cuối); \textbf{Peak RAM} (\texttt{/usr/bin/time -l}); và \textbf{Win/Tie/Loss} từng cặp. Tái lập qua bộ kịch bản benchmark thống nhất của nhóm.
 
 \paragraph{Cài đặt và cấu hình tham số \texttt{GRTS-PR}:}
 Bộ giải \texttt{GRTS-PR} thiết kế theo hướng tách cờ cấu hình (\texttt{TabuConfig::presetV1..V6}) để kiểm chứng đóng góp từng thành phần, tái sử dụng toàn bộ bộ đệm tĩnh (\texttt{stamp\_}, \texttt{scratchTour\_}) tránh cấp phát động trong vòng lặp nóng, và đã qua bộ kiểm thử đơn vị \texttt{tabu\_test} trong \texttt{CTest} (kiểm tra tính kết hợp Monoid, khớp chính xác 4 họ láng giềng với bộ chấm tuyến tính, cập nhật XOR Zobrist tăng dần và bảo toàn nghiệm tối ưu khi thu hẹp cửa sổ). Bảng~\ref{tab:grts_params} tổng hợp các tham số mặc định ở cấu hình đầy đủ \texttt{presetV6} (\texttt{GRTS-PR v2}).
@@ -70,14 +70,14 @@ Bảng~\ref{tab:bench_120s_quality} tổng hợp chất lượng nghiệm và TT
 \end{table}
 
 \begin{itemize}[itemsep=2pt, topsep=2pt]
-    \item \textbf{465 bài quốc tế và đối đầu 540 bài:} \texttt{ALNS-4VND-EP} khả thi $465/465$, đạt $\le$ BKS ở $464/465$ bài (0 vi phạm qua \texttt{scripts/check\_solution.cpp} \cite{lopezibanez_repo}; duy nhất \texttt{n40w180.003} đạt $282$ so với $279$). Trên toàn bộ 540 bài, \texttt{ALNS-4VND-EP} thắng \texttt{GVNS} \textbf{23/516/1} ($5$ đối thủ bất khả thi, $18$ rẻ hơn) và thắng \texttt{OR-Tools GLS} \textbf{232/307/1} ($131$ đối thủ bất khả thi, $101$ rẻ hơn).
+    \item \textbf{465 bài quốc tế và đối đầu 540 bài:} \texttt{ALNS-4VND-EP} khả thi $465/465$, đạt $\le$ BKS ở $464/465$ bài ($0$ vi phạm qua trình kiểm chứng chính thức \cite{lopezibanez_repo}; duy nhất \texttt{n40w180.003} đạt $282$ so với $279$). Trên toàn bộ 540 bài, \texttt{ALNS-4VND-EP} thắng \texttt{GVNS} \textbf{23/516/1} ($5$ đối thủ bất khả thi, $18$ rẻ hơn) và thắng \texttt{OR-Tools GLS} \textbf{232/307/1} ($131$ đối thủ bất khả thi, $101$ rẻ hơn).
     \item \textbf{Kết quả nổi bật:} Trên \texttt{AFG/rbg233.2}, \texttt{ALNS-4VND-EP} đạt $14{,}491$ (\texttt{TTB = 0.76s}), thấp hơn BKS $14{,}492$ (\texttt{CAHDBS2} \cite{lopezibanez_repo}) và khớp đúng cận dưới công bố $14{,}491$ của Baldacci et al.~\cite{baldacci2012} (\texttt{GVNS = 14,493}, \texttt{GLS = 14,691}). Trên \texttt{SilvaUrrutia/n400w300.001}, cả \texttt{ALNS} (\texttt{TTB = 0.38s}) và \texttt{GVNS} đạt $16{,}667$ so với mốc $16{,}672$ (chưa có cận dưới chứng minh tối ưu).
     \item \textbf{75 bài tự sinh và Peak RAM:} Tại $N=1{,}000$, chỉ \texttt{ALNS-4VND-EP} giải đủ $15/15$ (\texttt{GVNS}: $10/15$, \texttt{GLS}: $0/15$). Bộ nhớ đỉnh của \texttt{ALNS} ($2.73\text{--}8.97\text{ MB}$) cao hơn nhẹ so với \texttt{GVNS} ($1.98\text{--}6.80\text{ MB}$) do lưu ma trận tương thích $O(N^2)$, nhưng thấp hơn $14.5\times\text{--}17.9\times$ so với tiến trình Python \texttt{OR-Tools GLS} ($48.25\text{--}130.05\text{ MB}$, chủ yếu do chi phí runtime Python).
 \end{itemize}
 
 \subsection{So sánh tổng hợp với các thuật toán heuristic và metaheuristic khác (60s)}
 
-Để đối chiếu công bằng giữa nhiều hướng tiếp cận trong cùng nhóm, Bảng~\ref{tab:unified_gen75} và Bảng~\ref{tab:unified_lit465} tổng hợp kết quả chạy thống nhất trên cùng cấu hình \textbf{Google Colab Pro} (\texttt{AMD EPYC 7B12}, \texttt{g++ 13.3.0 -O3}, \texttt{seed = 42}, $60.0\text{s}$/bài; nguồn \texttt{results/\allowbreak unified\_colab\_pro\_60s/\allowbreak summary\_\allowbreak overview.csv}).
+Để đối chiếu công bằng giữa nhiều hướng tiếp cận trong cùng nhóm, Bảng~\ref{tab:unified_gen75} và Bảng~\ref{tab:unified_lit465} tổng hợp kết quả chạy thống nhất trên cùng cấu hình \textbf{Google Colab Pro} (\texttt{AMD EPYC 7B12}, \texttt{g++ 13.3.0 -O3}, \texttt{seed = 42}, $60.0\text{s}$/bài).
 
 \begin{table}[htbp]
 \centering
@@ -138,7 +138,7 @@ Bảng~\ref{tab:bench_120s_quality} tổng hợp chất lượng nghiệm và TT
 
 \subsection{Nghiên cứu loại trừ và phân tích nâng cấp thuật toán \texttt{GRTS-PR} (\texttt{V1} $\to$ \texttt{V6}, \texttt{v1} $\to$ \texttt{v2})}
 
-Bảng~\ref{tab:grts_ablation_v1_v5} và Bảng~\ref{tab:grts_move_strategy} phân tích đóng góp từng thành phần kiến trúc từ \texttt{V1} đến \texttt{V5} (ngân sách ngắn 1--12s) và hiệu năng bốn chiến lược quét láng giềng (\texttt{tabu\_ablation\_v1\_v5.csv}, \texttt{tabu\_move\_strategy\_comparison.csv}). Tiếp đó, Bảng~\ref{tab:grts_v1_v2} tổng hợp bước nhảy chất lượng từ \texttt{GRTS-PR v1} lên \texttt{GRTS-PR v2} trên toàn bộ 540 bài chuẩn tại môi trường \textbf{Google Colab Pro} (60.0s/bài).
+Bảng~\ref{tab:grts_ablation_v1_v5} và Bảng~\ref{tab:grts_move_strategy} phân tích đóng góp từng thành phần kiến trúc từ \texttt{V1} đến \texttt{V5} (ngân sách ngắn 1--12s) và hiệu năng bốn chiến lược quét láng giềng. Tiếp đó, Bảng~\ref{tab:grts_v1_v2} tổng hợp bước nhảy chất lượng từ \texttt{GRTS-PR v1} lên \texttt{GRTS-PR v2} trên toàn bộ 540 bài chuẩn tại môi trường \textbf{Google Colab Pro} (60.0s/bài).
 
 \begin{table}[htbp]
 \centering
@@ -221,7 +221,7 @@ Bảng~\ref{tab:grts_ablation_v1_v5} và Bảng~\ref{tab:grts_move_strategy} ph�
 
 \subsection{Đối chiếu với \texttt{CP-SAT} (60s) và khả năng mở rộng}
 
-Trên 75 bài tự sinh ở ngân sách $60\text{s}$, \texttt{OR-Tools CP-SAT} (mô hình ở mục~\ref{sec:formulation}) chứng minh \textbf{\texttt{OPTIMAL} trên 38 bài}, tìm được nghiệm \texttt{FEASIBLE} ở 7 bài và không tìm ra nghiệm ở 30 bài (khung rộng $N\ge 200$ hoặc $N=1{,}000$). Bảng~\ref{tab:cpsat_38} xác nhận \texttt{ALNS-4VND-EP} khớp chính xác $38/38$ nghiệm tối ưu toàn cục (Avg TTB $0.0004\text{s}$), dù cần lưu ý 38 bài này là tập con dễ nhất nên không suy rộng sang 37 bài còn lại. Hình~\ref{fig:convergence}--\ref{fig:scalability} minh họa tốc độ hội tụ và khả năng mở rộng từ $N=10$ đến $1{,}000$.
+Trên 75 bài tự sinh ở ngân sách $60\text{s}$, \texttt{OR-Tools CP-SAT} (mô hình ở Mục~\ref{subsec:cp_model}) chứng minh \textbf{\texttt{OPTIMAL} trên 38 bài}, tìm được nghiệm \texttt{FEASIBLE} ở 7 bài và không tìm ra nghiệm ở 30 bài (khung rộng $N\ge 200$ hoặc $N=1{,}000$). Bảng~\ref{tab:cpsat_38} xác nhận \texttt{ALNS-4VND-EP} khớp chính xác $38/38$ nghiệm tối ưu toàn cục (Avg TTB $0.0004\text{s}$), dù cần lưu ý 38 bài này là tập con dễ nhất nên không suy rộng sang 37 bài còn lại. Hình~\ref{fig:convergence}--\ref{fig:scalability} minh họa tốc độ hội tụ và khả năng mở rộng từ $N=10$ đến $1{,}000$.
 
 \begin{table}[htbp]
 \centering

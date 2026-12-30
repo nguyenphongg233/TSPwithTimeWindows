@@ -34,7 +34,7 @@ Ta chứng minh bằng quy nạp theo từng phép cập nhật với bất bi�
     nên $(B_v, F_v)$ và tính khả thi giữ nguyên bất kể $A_v < e_v$ hay $A_v \ge e_v$.
     \item \emph{Hạ $l_u$:} Giả sử tồn tại $w \in V_c \setminus \{u\}$ thỏa $e_w + s_w > l_u - s_u$. Nếu $u$ đứng cuối một tuyến khả thi $\pi$, thì $w$ phải đứng trước $u$; do $t_{ij} \ge 0$ và $s_i \ge 0$, thời điểm hoàn thành không giảm dọc tuyến nên $e_w + s_w \le F_w \le A_u \le B_u \le l_u - s_u$, mâu thuẫn. Do đó $u$ chắc chắn có nút kế tiếp $q \in \mathrm{Succ}(u)$, suy ra $F_u + t_{uq} = A_q \le B_q \le l_q - s_q$, tức $F_u \le \max_{q' \in \mathrm{Succ}(u)}(l_{q'} - s_{q'} - t_{uq'})$. Vậy việc hạ $l_u$ không loại bỏ $\pi$ nào trong $\mathcal{F}(P)$.
 \end{itemize}
-Bất biến được bảo toàn sau mỗi lượt lặp (thứ tự tuần tự hay đồng thời không ảnh hưởng tính đúng). Ngoài ra, mọi bước hậu kiểm nghiệm cuối (\texttt{evaluateSolution} trong \texttt{src/evaluator.cpp}) và trình chấm chuẩn luôn kiểm tra trên cận $(e_u, l_u, s_u)$ gốc.
+Bất biến được bảo toàn sau mỗi lượt lặp (thứ tự tuần tự hay đồng thời không ảnh hưởng tính đúng). Ngoài ra, mọi bước hậu kiểm nghiệm cuối (\texttt{evaluateSolution}) và trình chấm chuẩn luôn kiểm tra trên cận $(e_u, l_u, s_u)$ gốc.
 \end{proof}
 
 \subsection*{A.3. Chứng minh Bổ đề~\ref{lem:savelsbergh} (Đệ quy hậu tố Savelsbergh)}

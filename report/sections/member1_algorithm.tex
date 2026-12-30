@@ -1,16 +1,304 @@
-\section{Thuật toán 1 -- [Tên thuật toán]}
+\section{Nhóm thuật toán chính xác}
 \label{sec:member1_algorithm}
 
-\textit{[TODO -- Thành viên 2: Thay thế nội dung mẫu dưới đây bằng phần trình bày chi tiết thuật toán phụ trách.]}
+Chương này trình bày hệ thống \textbf{6 thuật toán thuộc Nhóm chính xác và Cầu nối tìm kiếm không gian trạng thái} cho bài toán Open-TSPTW, sử dụng thống nhất ký hiệu $(V, V_c, e_u, l_u, s_u, t_{u,v}, A_k, B_k, F_k)$ và phép quy đổi tuyến đóng--mở từ Chương~\ref{sec:introduction}, đồng thời kế thừa trực tiếp tập cung tương thích $\mathcal{A}$, biến quyết định và hệ ràng buộc nền từ Chương~\ref{sec:formulation}:
+\begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
+    \item \textbf{Bốn phương pháp chính xác thuần túy:} Nhánh và Cận theo chiều sâu (\texttt{Branch and Bound -- bnb}), Quy hoạch động bitmask thống trị Pareto (\texttt{Dominance DP -- dp}), Quy hoạch nguyên hỗn hợp (\texttt{Integer Programming / MILP}) và Lập trình ràng buộc (\texttt{Constraint Programming / CP-SAT}).
+    \item \textbf{Hai phương pháp cầu nối tìm kiếm không gian trạng thái:} Tìm kiếm Best-First \texttt{A*} (\texttt{astar} -- đảm bảo tối ưu toàn cục trong ngưỡng bitmask $N \le 60$) và Tìm kiếm chùm giới hạn độ rộng (\texttt{Beam Search -- beam} -- mở rộng heuristic tới $N = 1{,}000$).
+\end{itemize}
+Các bộ giải tìm kiếm tổ hợp (\texttt{bnb}, \texttt{dp}, \texttt{astar}, \texttt{beam}) được cài đặt bằng C++20 (\texttt{-O3}), còn hai bộ giải dựa trên mô hình hóa khai báo (\texttt{MILP} và \texttt{CP-SAT}) được cài đặt bằng Python sử dụng các thư viện tối ưu chuyên dụng. Kiến trúc tổng thể minh họa ở Hình~\ref{fig:exact_bridge_flowchart}.
 
-\subsection{Ý tưởng và thiết kế thuật toán}
+\begin{figure}[htbp]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+    box/.style={
+        draw=soictblue!80, fill=accentbg, rounded corners=3pt,
+        minimum height=1.1cm, text width=4.6cm, align=center, font=\footnotesize, inner sep=4pt
+    },
+    exactbox/.style={
+        draw=emerald!75!black, fill=emerald!7, rounded corners=3pt,
+        minimum height=1.35cm, text width=3.65cm, align=center, font=\footnotesize, inner sep=4pt
+    },
+    bridgebox/.style={
+        draw=soictblue!85, fill=soictblue!8, rounded corners=3pt,
+        minimum height=1.35cm, text width=3.65cm, align=center, font=\footnotesize, inner sep=4pt
+    },
+    modelbox/.style={
+        draw=emerald!75!black, fill=emerald!7, rounded corners=3pt,
+        minimum height=1.35cm, text width=4.3cm, align=center, font=\footnotesize, inner sep=4pt
+    },
+    outbox/.style={
+        draw=soictblue!85, fill=soictblue!12, rounded corners=3pt,
+        minimum height=0.95cm, text width=5.8cm, align=center, font=\footnotesize, inner sep=4pt
+    },
+    arrow/.style={-{Stealth[length=4.5pt]}, thick, soictblue!85},
+    greenarrow/.style={-{Stealth[length=4.5pt]}, thick, emerald!75!black}
+]
 
-\textit{[TODO: Trình bày ý tưởng chính, cấu trúc dữ liệu, sơ đồ khối/mã giả và độ phức tạp tính toán.]}
+\node[box, fill=soictblue!10, text width=5.8cm] (inp) at (5.9, 0) {\textbf{Đầu vào Open-TSPTW}: $(N, e, l, s, t)$};
 
-\subsection{Cài đặt và cấu hình tham số}
+\node[box, fill=soictblue!10, text width=4.9cm] (pre) at (2.35, -1.8) {\textbf{Tiền xử lý \texttt{BoundPrecomp}}\\ \texttt{minIn}, \texttt{minOut}, \texttt{deadlineOrder}, \texttt{spTravel}};
+\node[box, fill=soictblue!10, text width=4.7cm] (arc) at (10.3, -1.8) {\textbf{Lọc cung tương thích $\mathcal{A}$}\\ $e_i+s_i+t_{ij}+s_j \le l_j$ (Chương~\ref{sec:formulation})};
 
-\textit{[TODO: Mô tả ngắn gọn cách cài đặt, ngôn ngữ/thư viện sử dụng và bảng tham số cấu hình chính.]}
+\node[exactbox] (bnb) at (0.0, -4.3) {\textbf{1. \texttt{Branch \& Bound}} (C++20)\\ DFS + Warm-start\\ Lookahead + $\max(\mathrm{LB}_{\text{in}},\mathrm{LB}_{\text{out}})$};
+\node[exactbox] (dp) at (4.7, -4.3) {\textbf{2. \texttt{Dominance DP}} (C++20)\\ Theo tầng ($N \le 22$)\\ Lọc Pareto $(F, C)$};
+
+\node[bridgebox] (astar) at (0.0, -6.9) {\textbf{5. \texttt{A* Search}} (C++20)\\ Min-heap $f = g + h$\\ \texttt{closedPareto} ($N \le 60$)};
+\node[bridgebox] (beam) at (4.7, -6.9) {\textbf{6. \texttt{Beam Search}} (C++20)\\ $W = 64$, $N \le 1000$\\ Lookahead 25 + Zobrist};
+
+\node[modelbox] (milp) at (10.3, -4.3) {\textbf{3. \texttt{MILP}} (Python)\\ Tight Big-$M_{ij}$ + MTZ có ĐK\\ \textbf{SciPy HiGHS} / SCIP};
+\node[modelbox] (cpsat) at (10.3, -6.9) {\textbf{4. \texttt{CP-SAT}} (Python)\\ Ràng buộc \texttt{only\_enforce\_if}\\ Lan truyền miền + LCG đa luồng};
+
+\node[outbox] (out) at (5.9, -9.4) {\textbf{Kiểm chứng độc lập} trên cận gốc \& xuất nghiệm chuẩn};
+
+\draw[arrow] (inp.south) -- (5.9, -0.85) -| (pre.north);
+\draw[arrow] (inp.south) -- (5.9, -0.85) -| (arc.north);
+
+\draw[greenarrow] (pre.south) -- (2.35, -4.3) -- (bnb.east);
+\draw[greenarrow] (pre.south) -- (2.35, -4.3) -- (dp.west);
+\draw[arrow] (2.35, -4.3) -- (2.35, -6.9) -- (astar.east);
+\draw[arrow] (2.35, -4.3) -- (2.35, -6.9) -- (beam.west);
+
+\draw[greenarrow] (arc.south) -- (milp.north);
+\draw[greenarrow] (arc.west) -- (7.5, -1.8) |- (cpsat.west);
+
+\draw[arrow] (bnb.west) -- (-2.4, -4.3) |- (out.west);
+\draw[arrow] (astar.west) -- (-2.4, -6.9) |- (out.west);
+\draw[arrow] (dp.east) -- (7.05, -4.3) |- (5.9, -8.45) -- (out.north);
+\draw[arrow] (beam.east) -- (7.05, -6.9) |- (5.9, -8.45);
+\draw[arrow] (milp.east) -- (13.1, -4.3) |- (out.east);
+\draw[arrow] (cpsat.east) -- (13.1, -6.9) |- (out.east);
+\end{tikzpicture}%
+}
+\caption{Phân tầng các bộ giải Nhóm chính xác và Cầu nối cho bài toán Open-TSPTW}
+\label{fig:exact_bridge_flowchart}
+\end{figure}
+
+\subsection{Tiền xử lý dùng chung và cận dưới tuyến mở (\texttt{BoundPrecomp})}
+
+Các bộ giải tìm kiếm trạng thái C++20 dùng chung cấu trúc \texttt{BoundPrecomp} để tính trước các đại lượng hỗ trợ cắt tỉa trong $O(N^2)$ (hoặc $O(N^3)$ khi $N \le 200$):
+\begin{enumerate}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
+    \item \textbf{Cận cung vào/ra tối thiểu:} $\mathrm{minIn}[v] = \min_{u \in V \setminus \{v\}} t_{u,v}$ ($\forall v \in V_c$) và $\mathrm{minOut}[u] = \min_{v \in V_c \setminus \{u\}} t_{u,v}$ ($\forall u \in V$).
+    \item \textbf{Thứ tự khẩn cấp (\texttt{deadlineOrder}):} Sắp xếp các khách hàng tăng dần theo $(l_v, e_v)$ để ưu tiên kiểm tra các nút dễ trễ hạn nhất khi cắt tỉa nhìn trước.
+    \item \textbf{Đường đi ngắn nhất mọi cặp đỉnh (\texttt{spTravel}, khi $N \le 200$):} Chạy Floyd--Warshall có cộng thời gian phục vụ trung gian $s_k$:
+    \[
+        \mathrm{sp}[u][v] \leftarrow \min\bigl(\mathrm{sp}[u][v],\; \mathrm{sp}[u][k] + s_k + \mathrm{sp}[k][v]\bigr),
+    \]
+    giúp phép kiểm tra \textit{lookahead} hợp lệ ngay cả khi ma trận $t_{u,v}$ vi phạm bất đẳng thức tam giác. Khi $N > 200$, \texttt{minTimeTo(u,v)} dùng trực tiếp $t_{u,v}$.
+\end{enumerate}
+
+Dựa trên các đại lượng này, ba phép kiểm tra cốt lõi được dùng xuyên suốt trong \texttt{bnb}, \texttt{dp}, \texttt{astar} và \texttt{beam}:
+\begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
+    \item \textbf{Kiểm tra bước (\texttt{stepFeasible}):} Khi đi từ $\mathrm{cur}$ (hoàn thành tại $t_{\mathrm{cur}}$) tới $v$, tính $F_v = \max(t_{\mathrm{cur}} + t_{\mathrm{cur}, v}, e_v) + s_v$ và loại bỏ ngay nếu $F_v > l_v$.
+    \item \textbf{Kiểm tra nhìn trước (\texttt{lookaheadFeasible64}):} Duyệt các khách hàng $v \in U$ chưa thăm theo \texttt{deadlineOrder}; nếu tồn tại $v$ mà $\max(t_{\mathrm{cur}} + \mathrm{minTimeTo}(\mathrm{cur}, v), e_v) + s_v > l_v$ thì nhánh hiện tại vô nghiệm.
+    \item \textbf{Cận dưới tuyến mở hợp lệ (\texttt{computeAdmissibleLB64}):} Với đỉnh hiện tại $\mathrm{cur}$ và tập khách hàng chưa thăm $U \ne \emptyset$:
+    \begin{equation}
+    \label{eq:open_lb}
+        \mathrm{LB}_{\text{in}}(U) = \sum_{v \in U} \mathrm{minIn}[v], \quad
+        \mathrm{LB}_{\text{out}}(\mathrm{cur}, U) = \mathrm{minOut}[\mathrm{cur}] + \sum_{v \in U} \mathrm{minOut}[v] - \max_{v \in U} \mathrm{minOut}[v],
+    \end{equation}
+    \[
+        \mathrm{LB}(\mathrm{cur}, U) = \max\bigl(\mathrm{LB}_{\text{in}}(U),\; \mathrm{LB}_{\text{out}}(\mathrm{cur}, U)\bigr).
+    \]
+    Khác với tuyến đóng, đại lượng $\max_{v \in U} \mathrm{minOut}[v]$ được trừ đi vì đỉnh cuối cùng của hành trình mở không cần cung đi ra.
+\end{itemize}
+
+\subsection{Bốn thuật toán thuộc Nhóm chính xác}
+
+\subsubsection{Nhánh và Cận theo chiều sâu (\texttt{Branch and Bound DFS -- bnb})}
+Thuật toán \texttt{solveBranchAndBound} duyệt không gian hoán vị theo chiều sâu (DFS) kết hợp ba tầng cắt tỉa:
+\begin{enumerate}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
+    \item \textbf{Khởi tạo cận trên (\textit{Warm-Start}):} Khi \texttt{useWarmStart = true}, gọi bộ khởi tạo heuristic nhanh (\texttt{buildInitialSolution}) với ngân sách $\min(0.05\text{s},\; 0.1\,T_{\text{limit}})$ để có ngay kỷ lục khả thi $\mathrm{bestCost}$ trước khi bắt đầu DFS.
+    \item \textbf{Cắt tỉa tại mỗi nút $(d, \mathrm{cur}, t_{\mathrm{cur}}, C_{\mathrm{cur}})$:} Nếu $d = N$ thì cập nhật $\mathrm{bestCost}$. Ngược lại, kiểm tra khả thi nhìn trước trên toàn bộ đỉnh chưa thăm (dùng $t_{\mathrm{cur}} + \mathrm{minTimeTo}(\mathrm{cur}, v)$ khi \texttt{hasSP = true}, hoặc $t_{\mathrm{cur}}$ khi $N > 200$ nhằm bảo toàn tuyệt đối tính hợp lệ khi không có Floyd--Warshall), sau đó tính cận dưới \eqref{eq:open_lb} và cắt nhánh ngay nếu $C_{\mathrm{cur}} + \mathrm{LB} \ge \mathrm{bestCost}$. Với từng ứng viên kế tiếp $v$, tiếp tục loại nếu \texttt{stepFeasible} sai hoặc $C_{\mathrm{cur}} + t_{\mathrm{cur},v} + (\mathrm{LB}_{\text{in}}(U) - \mathrm{minIn}[v]) \ge \mathrm{bestCost}$.
+    \item \textbf{Thứ tự phân nhánh ưu tiên:} Các ứng viên $v$ hợp lệ được sắp tăng dần theo hàm điểm
+    \[
+        \mathrm{score}(v) = 2\,t_{\mathrm{cur},v} + \left\lfloor \frac{l_v - F_v}{4} \right\rfloor
+    \]
+    nhằm cân bằng giữa chi phí cạnh ngắn và độ gấp của hạn chót, sớm tìm được nghiệm tốt để thu hẹp cây tìm kiếm.
+\end{enumerate}
+
+\subsubsection{Quy hoạch động bitmask thống trị Pareto (\texttt{Dominance DP -- dp})}
+Áp dụng ý tưởng quy hoạch động trạng thái có thống trị nhãn cho TSPTW của Dumas et al.~\cite{dumas1995}, hàm \texttt{solveDominanceDP} giải chính xác theo từng tầng $k = 1 \dots N$ đối với $N \le \mathrm{maxDpN} = 22$ (chặn cứng tối đa $30$ để tránh bùng nổ bộ nhớ $O(2^N)$):
+\begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
+    \item \textbf{Trạng thái và cắt tỉa trước mở rộng:} Khóa trạng thái $(S, u)$ được nén gọn vào số nguyên 64-bit $(\mathrm{mask} \ll 6) \mid u$. Có thể tận dụng cận trên \textit{warm-start} $\mathrm{upperBound}$; khi chuyển từ $(S, u)$ sang $v \notin S$, nhánh bị loại ngay nếu $C_{\text{new}} + \mathrm{LB}(v, V_c \setminus (S \cup \{v\})) \ge \mathrm{upperBound}$, hoặc không qua \texttt{stepFeasible} / \texttt{lookaheadFeasible64}.
+    \item \textbf{Lọc thống trị Pareto (\textit{Pareto Dominance}):} Với cùng trạng thái $(S', v)$ tại tầng kế tiếp, một nhãn $(t_2, C_2)$ bị nhãn $(t_1, C_1)$ \emph{thống trị} khi $t_1 \le t_2$ và $C_1 \le C_2$ (do hàm thời gian hoàn thành không giảm theo $t$). Toàn bộ nhãn ứng viên trong mỗi \textit{bucket} được sắp xếp tăng dần theo $(t, C)$ và chỉ giữ lại dãy nhãn có chi phí $C$ giảm nghiêm ngặt ($C < \mathrm{minCostSeen}$). Khi kết thúc tầng $N$, chọn nhãn có $C$ nhỏ nhất và truy vết ngược qua chỉ số cha \texttt{parentIdx}.
+\end{itemize}
+
+\subsubsection{Quy hoạch nguyên hỗn hợp (\texttt{Integer Programming / MILP})}
+\label{subsec:milp_model}
+Mô hình Quy hoạch nguyên hỗn hợp kế thừa tập cung tương thích $\mathcal{A}$ \eqref{eq:arc_set}, biến nhị phân $x_{i,j} \in \{0, 1\}$, biến thời điểm hoàn thành liên tục $f_i \in \mathbb{R}$ ($f_0 = 0$), hàm mục tiêu \eqref{eq:graph_obj} và các ràng buộc bậc hành trình mở cùng miền khung thời gian \eqref{eq:depot_out}--\eqref{eq:tw_bounds} từ Chương~\ref{sec:formulation}. Để tuyến tính hóa điều kiện lan truyền thời gian và loại trừ chu trình con, mô hình MILP bổ sung các nhóm ràng buộc sau:
+\begin{enumerate}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
+    \item \textbf{Ràng buộc lan truyền thời gian với Big-$M$ chặt theo từng cung:} Thay vì dùng một hằng số $M$ chung lỏng lẻo làm yếu nghiệm nới lỏng LP, hệ số $M_{i,j}$ được siết chặt cho từng cung $(i, j) \in \mathcal{A}$:
+    \begin{equation}
+    \label{eq:milp_depot_time}
+        f_j - M_{0,j}\,x_{0,j} \ge t_{0,j} + s_j - M_{0,j}, \qquad M_{0,j} = \max(0,\, t_{0,j} - e_j), \quad \forall (0, j) \in \mathcal{A} \text{ có } M_{0,j} > 0,
+    \end{equation}
+    \begin{equation}
+    \label{eq:milp_cust_time}
+        f_j - f_i - M_{i,j}\,x_{i,j} \ge t_{i,j} + s_j - M_{i,j}, \qquad M_{i,j} = \max(0,\, l_i + t_{i,j} - e_j), \quad \forall (i, j) \in \mathcal{A},\; i \in V_c.
+    \end{equation}
+    Khi $x_{i,j} = 1$, hai bất đẳng thức trên suy biến thành $f_j \ge t_{0,j} + s_j$ (tại depot $f_0 = 0$) và $f_j \ge f_i + t_{i,j} + s_j$. Khi $x_{i,j} = 0$, do $f_i \le l_i$ và $f_j \ge e_j + s_j$, vế phải $\le e_j + s_j \le f_j$ nên ràng buộc luôn tự động thỏa mãn (riêng với $i = 0$ nếu $M_{0,j} = 0$, tức $t_{0,j} \le e_j$, thì $f_j \ge e_j + s_j \ge t_{0,j} + s_j$ đã được đảm bảo bởi \eqref{eq:tw_bounds} nên bỏ qua ràng buộc \eqref{eq:milp_depot_time}).
+    \item \textbf{Ràng buộc thứ tự MTZ có điều kiện:} Khi mọi cung $(i, j) \in \mathcal{A}$ ($i \in V_c$) thỏa $t_{i,j} + s_j > 0$, bất đẳng thức \eqref{eq:milp_cust_time} buộc $f_j > f_i$ dọc theo tuyến nên không thể phát sinh chu trình con. Ngược lại, nếu tồn tại cung $(i, j) \in \mathcal{A}$ ($i \in V_c$) có $t_{i,j} + s_j \le 0$, mô hình tự động bổ sung biến thứ tự $u_i \in [1, N]$ ($\forall i \in V_c$) và ràng buộc Miller--Tucker--Zemlin:
+    \begin{equation}
+    \label{eq:milp_mtz}
+        u_j - u_i - N\,x_{i,j} \ge 1 - N, \qquad \forall (i, j) \in \mathcal{A},\; i \in V_c.
+    \end{equation}
+    \item \textbf{Cơ chế giải (\textit{LP-Relaxation \& Branch-and-Cut}):} Toàn bộ mô hình \eqref{eq:graph_obj}--\eqref{eq:tw_bounds}, \eqref{eq:milp_depot_time}--\eqref{eq:milp_mtz} được dựng dưới dạng ma trận thưa CSC và giải bằng \textbf{SciPy HiGHS} (presolve, sinh mặt phẳng cắt và nhánh cận trên cây nghiệm nguyên), có hỗ trợ dự phòng sang OR-Tools SCIP/CBC hoặc PuLP.
+\end{enumerate}
+
+\subsubsection{Lập trình ràng buộc (\texttt{Constraint Programming / OR-Tools CP-SAT})}
+\label{subsec:cp_model}
+Mô hình Lập trình ràng buộc kế thừa tập cung tương thích $\mathcal{A}$ \eqref{eq:arc_set}, hàm mục tiêu \eqref{eq:graph_obj} và các ràng buộc bậc \eqref{eq:depot_out}--\eqref{eq:out_deg} từ Chương~\ref{sec:formulation}, đồng thời biểu diễn thời gian và thứ tự ghé thăm hoàn toàn trên miền số nguyên rời rạc mà không sử dụng hằng số Big-$M$:
+\begin{enumerate}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
+    \item \textbf{Biến miền nguyên:} Ngoài $x_{i,j} \in \{0, 1\}$, định nghĩa biến nguyên thời điểm hoàn thành $f_0 = 0$, $f_i \in \{e_i + s_i, \dots, l_i\}$ và biến thứ tự ghé thăm $\mathrm{ord}_i \in \{1, \dots, N\}$ với mọi $i \in V_c$.
+    \item \textbf{Ràng buộc chỉ thị (\texttt{only\_enforce\_if}):} Với từng cung $(i, j) \in \mathcal{A}$, lan truyền thời gian và thứ tự ghé thăm được gắn trực tiếp điều kiện kích hoạt theo biến nhị phân $x_{i,j}$:
+    \begin{align}
+        x_{i,j} = 1 &\implies f_j \ge f_i + t_{i,j} + s_j, \qquad \forall (i, j) \in \mathcal{A}, \label{eq:cp_time} \\
+        x_{0,j} = 1 &\implies \mathrm{ord}_j = 1, \qquad \forall (0, j) \in \mathcal{A}, \label{eq:cp_ord0} \\
+        x_{i,j} = 1 &\implies \mathrm{ord}_j \ge \mathrm{ord}_i + 1, \qquad \forall (i, j) \in \mathcal{A},\; i \in V_c. \label{eq:cp_ord}
+    \end{align}
+    Hai ràng buộc \eqref{eq:cp_ord0}--\eqref{eq:cp_ord} ép chặt chỉ số vị trí tăng nghiêm ngặt dọc theo đường đi từ depot, loại trừ triệt để mọi chu trình con ngay cả khi $t_{i,j} + s_j = 0$.
+    \item \textbf{Lan truyền miền và Sinh mệnh đề lười (\textit{Lazy Clause Generation -- LCG}):} Nhờ biểu diễn bằng \eqref{eq:cp_time}--\eqref{eq:cp_ord} thay vì nới lỏng Big-$M$, bộ giải \textbf{OR-Tools CP-SAT} \cite{ortools} lan truyền trực tiếp cận trên/dưới của $f_i$ và $\mathrm{ord}_i$ để cắt bỏ các cung $x_{i,j}$ mâu thuẫn, kết hợp học mệnh đề xung đột dạng SAT khi quay lui và hỗ trợ tìm kiếm song song nhiều luồng (\texttt{num\_search\_workers}) trong phần ngân sách thời gian còn lại sau khi dựng mô hình.
+\end{enumerate}
+
+\subsection{Hai thuật toán cầu nối tìm kiếm không gian trạng thái}
+
+\subsubsection{Tìm kiếm Best-First \texttt{A*} (\texttt{astar})}
+Hàm \texttt{solveAStar} tìm kiếm theo thứ tự tốt nhất trước trên không gian trạng thái $(S, u)$ với bitmask 64-bit ($N \le \mathrm{maxAStarN} = 60$, trần bộ nhớ $\mathrm{maxAStarNodes} = 2{,}000{,}000$ nút):
+\begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
+    \item \textbf{Hàm đánh giá $f = g + h$:} Hàng đợi ưu tiên cực tiểu sắp xếp các nút mở rộng theo $f = g + \mathrm{LB}(u, V_c \setminus S)$ tăng dần (hòa thì ưu tiên thời điểm hoàn thành $t$ nhỏ hơn).
+    \item \textbf{Bảng đóng thống trị Pareto (\texttt{closedPareto}):} Với mỗi khóa $(S, u)$, duy trì danh sách cặp $(t', g')$ không bị trội. Một trạng thái mới $(t, g)$ bị loại ngay trước khi đẩy vào hàng đợi (và khi bật ra khỏi hàng đợi) nếu tồn tại $(t', g')$ thỏa $t' \le t$ và $g' \le g$; ngược lại, các cặp cũ bị $(t, g)$ trội sẽ bị xóa khỏi \texttt{closedPareto}.
+    \item \textbf{Tính chất đảm bảo tối ưu:} Do hàm đánh giá cận dưới $h = \mathrm{LB}$ từ \eqref{eq:open_lb} luôn thỏa điều kiện hợp lệ (\textit{admissible}: $h \le h^*$), trạng thái đích đầu tiên ($S = V_c$) bật ra khỏi hàng đợi ưu tiên \textbf{chắc chắn là nghiệm tối ưu toàn cục}.
+\end{itemize}
+
+\subsubsection{Tìm kiếm chùm giới hạn độ rộng (\texttt{Beam Search -- beam})}
+Để vượt giới hạn hàm mũ của không gian trạng thái trên quy mô $N \le 1{,}000$, hàm \texttt{solveBeamSearch} giữ lại tối đa $W$ (\texttt{beamWidth}, mặc định $64$) trạng thái triển vọng nhất ở mỗi tầng $k = 1 \dots N$:
+\begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
+    \item \textbf{Biểu diễn bộ nhớ gọn:} Tập đỉnh đã thăm dùng \textit{bitset} kích thước $\lceil N/64 \rceil$ từ 64-bit, kết hợp cây lịch sử nhẹ \texttt{history[layer]} chỉ lưu $(\mathrm{parentIdx}, \mathrm{node})$ để truy vết tuyến ở cuối mà không phải sao chép toàn tuyến trong từng trạng thái.
+    \item \textbf{Lọc cục bộ theo tầng:} Từ mỗi trạng thái trong chùm, trích tối đa $L = \min(N, 25)$ khách hàng chưa thăm có hạn chót gấp nhất để kiểm tra nhìn trước. Khi $N > 80$, chỉ mở rộng tối đa $\mathrm{beamBranchLimit} = 32$ ứng viên kế tiếp tốt nhất theo hàm khóa cục bộ $\mathrm{localKey}(v) = 4\,t_{\mathrm{cur}, v} + \mathrm{wait}_v + \lfloor (l_v - F_v)/8 \rfloor$.
+    \item \textbf{Khử trùng Zobrist 64-bit và chọn lọc chùm:} Mỗi đỉnh được gán một mã băm SplitMix64 \cite{zobrist1970} giúp cập nhật $O(1)$ mã băm tập đỉnh \texttt{maskHash}. Các ứng viên cùng mã khóa $\mathrm{maskHash} \oplus (\mathrm{nextNode} \cdot \mathrm{C})$ được gộp lại, chỉ giữ phương án có điểm toàn cục nhỏ nhất:
+    \[
+        \mathrm{score} = \bigl(C_{\text{new}} + \mathrm{LB}_{\text{in}}(U_{\text{new}})\bigr) \times 8 + \left\lfloor \frac{F_v}{16} \right\rfloor,
+    \]
+    sau đó dùng \texttt{std::nth\_element} giữ đúng $W$ trạng thái sang tầng kế tiếp.
+\end{itemize}
+
+\subsection{Cài đặt, cấu hình tham số và mã giả}
+
+Các bộ giải tìm kiếm tổ hợp dùng chung cấu hình \texttt{ExactSearchConfig} (Bảng~\ref{tab:exact_params}) và đã qua bộ kiểm thử đơn vị \texttt{CTest} (so khớp nghiệm với vét cạn/chính xác trên đồ thị đối xứng, bất đối xứng và vi phạm bất đẳng thức tam giác). Thuật toán~\ref{alg:exact_astar} minh họa luồng xử lý tiêu biểu của tìm kiếm \texttt{A*} kết hợp bảng đóng Pareto.
+
+\begin{table}[htbp]
+\centering
+\caption{Tổng hợp cấu hình tham số của Nhóm thuật toán chính xác và cầu nối}
+\label{tab:exact_params}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}p{4.35cm} p{3.45cm} X@{}}
+\toprule
+\rowcolor{tablehead}
+\textbf{Tham số / Thành phần} & \textbf{Giá trị mặc định} & \textbf{Vai trò điều khiển} \\
+\midrule
+Ngân sách $T_{\text{limit}}$ & $60.0\text{s}$/bài (thực nghiệm) & Giới hạn thời gian chạy tối đa cho mỗi bài toán. \\
+\texttt{useWarmStart} (\texttt{bnb}, \texttt{dp}) & \texttt{true} ($\le \min(0.05\text{s}, 0.1T)$) & Khởi tạo cận trên sớm bằng \texttt{buildInitialSolution}. \\
+\texttt{maxDpN} (\texttt{dp}) & $22$ (trần cứng $30$) & Giới hạn số khách hàng cho quy hoạch động bitmask. \\
+\texttt{maxAStarN} / \texttt{maxAStarNodes} & $60$ / $2{,}000{,}000$ nút & Trần kích thước bitmask 64-bit và bộ nhớ tối đa của \texttt{A*}. \\
+\texttt{beamWidth} / \texttt{beamBranchLimit} & $W = 64$ / $32$ (khi $N > 80$) & Độ rộng chùm và số nhánh con tối đa từ một trạng thái cha. \\
+\texttt{MILP} (Python) & \texttt{SciPy HiGHS} (fallback SCIP) & Ràng buộc \eqref{eq:milp_depot_time}--\eqref{eq:milp_mtz}, ma trận thưa CSC. \\
+\texttt{CP-SAT} (Python) & \texttt{OR-Tools 9.15} (\texttt{workers}=1) & Ràng buộc chỉ thị \eqref{eq:cp_time}--\eqref{eq:cp_ord}, 1 worker/tiến trình $\times 12$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{algorithm}[htbp]
+\caption{Thuật toán Best-First \texttt{A*} với cận dưới \texttt{BoundPrecomp} và thống trị Pareto (\texttt{solveAStar})}
+\label{alg:exact_astar}
+\scriptsize
+\begin{algorithmic}[1]
+\Require Problem $P$, config \texttt{ExactSearchConfig} ($N \le \mathrm{maxAStarN}$) \quad \Ensure Optimal verified solution $\pi^*$
+\State Build \texttt{BoundPrecomp}: \texttt{minIn}, \texttt{minOut}, \texttt{deadlineOrder}, and \texttt{spTravel} ($N \le 200$)
+\State Init min-heap $Q$ (ordered by $(f, t)$), $\mathrm{closedPareto} \gets \emptyset$, $\mathrm{fullMask} \gets 2^N - 1$
+\For{$v \in \{1, \dots, N\}$}
+    \If{\Call{stepFeasible}{$0, 0, v, F_v$} \textbf{and} \Call{lookaheadFeasible64}{$v, F_v, 2^{v-1}$}}
+        \State $g \gets t_{0,v}$; $h \gets \Call{computeAdmissibleLB64}{N, v, 2^{v-1}}$; push $(2^{v-1}, v, F_v, g, g+h)$ to $Q$
+    \EndIf
+\EndFor
+\While{$Q \ne \emptyset$ \textbf{and not} \Call{isTimeUp}{$T_{\text{limit}}$} \textbf{and} $|\mathrm{pool}| < \mathrm{maxAStarNodes}$}
+    \State Pop state $s = (\mathrm{mask}, u, t, g)$ with smallest $f = g + h$ from $Q$
+    \If{\Call{isDominated}{$\mathrm{closedPareto}[\mathrm{mask}, u], t, g$}} \textbf{continue} \EndIf
+    \State \Call{insertPareto}{$\mathrm{closedPareto}[\mathrm{mask}, u], t, g$} \Comment{Remove old entries dominated by $(t, g)$}
+    \If{$\mathrm{mask} = \mathrm{fullMask}$} \Comment{First goal popped is globally optimal}
+        \State Reconstruct $\pi^*$ via parent indices; verify \Call{evaluateSolution}{$\pi^*, \mathrm{true}$}; \Return $\pi^*$
+    \EndIf
+    \For{$v \notin \mathrm{mask}$}
+        \If{\textbf{not} \Call{stepFeasible}{$u, t, v, F_v$}} \textbf{continue} \EndIf
+        \State $\mathrm{mask}' \gets \mathrm{mask} \cup \{v\}$; $g' \gets g + t_{u,v}$
+        \If{\textbf{not} \Call{lookaheadFeasible64}{$v, F_v, \mathrm{mask}'$} \textbf{or} \Call{isDominated}{$\mathrm{closedPareto}[\mathrm{mask}', v], F_v, g'$}} \textbf{continue} \EndIf
+        \State $h' \gets \Call{computeAdmissibleLB64}{N, v, \mathrm{mask}'}$; push $(\mathrm{mask}', v, F_v, g', g'+h')$ to $Q$
+    \EndFor
+\EndWhile
+\State \Return infeasible (if $Q = \emptyset$) or timed-out status
+\end{algorithmic}
+\end{algorithm}
 
 \subsection{Kết quả thực nghiệm và nhận xét}
 
-\textit{[TODO: Báo cáo kết quả trên bộ dữ liệu chung (tỷ lệ khả thi, chi phí, thời gian chạy, so sánh với mốc chuẩn) và rút ra ưu/nhược điểm.]}
+Năm bộ giải (\texttt{bnb}, \texttt{dp}, \texttt{milp} dùng \texttt{SciPy 1.18.1 HiGHS}, \texttt{astar}, \texttt{beam} với $W=64$) được chạy thực nghiệm đồng nhất ở giới hạn \textbf{60.0s/bài} trên toàn bộ \textbf{540 bài toán} (toàn bộ nghiệm đầu ra đều qua hậu kiểm độc lập với $0$ lỗi). Để đối sánh trực tiếp với Lập trình ràng buộc, Bảng~\ref{tab:exact_gen75} và Bảng~\ref{tab:exact_lit465} trình bày kèm kết quả \texttt{OR-Tools CP-SAT} cùng ngân sách $60.0\text{s}$/bài trên 75 bài tự sinh và 290 bài quốc tế cổ điển.
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả 60.0s/bài của Nhóm chính xác và cầu nối trên 75 bài Open-TSPTW tự sinh}
+\label{tab:exact_gen75}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l c c c c c c c c c@{}}
+\toprule
+\rowcolor{tablehead}
+\textbf{Bộ giải} & \textbf{$N=10$} (10) & \textbf{$N=20$} (10) & \textbf{$N=50$} (10) & \textbf{$N=200$} (15) & \textbf{$N=500$} (15) & \textbf{$N=1000$} (15) & \textbf{Khả thi} & \textbf{Avg Gap} & \textbf{Avg Time} \\
+\midrule
+\rowcolor{accentbg}
+\textbf{\texttt{bnb}} & 10/10 (4,869.1) & 10/10 (7,386.7) & 10/10 (13,266.4) & \textbf{15/15} (25,344.9) & \textbf{10/15} (41,831.0) & \textbf{9/15} (59,744.6) & \textbf{64/75} & +1.523\% & 30.198s \\
+\textbf{\texttt{milp}} (HiGHS) & 10/10 (4,869.1) & 10/10 (7,386.7) & \textbf{10/10} (13,261.6) & 9/15 (26,334.6) & 5/15 (42,515.2) & 1/15 (59,455.0) & \textbf{45/75} (44 OPT) & +0.004\% & 31.996s \\
+\textbf{\texttt{cp-sat}} (OR-Tools) & 10/10 (4,869.1) & 10/10 (7,386.7) & \textbf{10/10} (13,261.6) & 10/15 (26,495.4) & 5/15 (42,515.2) & 0/15 (---) & \textbf{45/75} (38 OPT) & +0.229\% & 31.908s \\
+\textbf{\texttt{beam}} ($W=64$) & 10/10 (4,869.1) & 9/10 (7,456.9) & 10/10 (13,262.3) & 7/15 (26,264.1) & 3/15 (42,417.0) & 2/15 (59,586.5) & \textbf{41/75} & +0.002\% & 0.257s \\
+\textbf{\texttt{astar}} ($N \le 60$) & 10/10 (4,869.1) & 10/10 (7,386.7) & \textbf{10/10} (13,261.6) & --- & --- & --- & \textbf{30/75} & \textbf{+0.000\%} & 0.100s \\
+\textbf{\texttt{dp}} ($N \le 22$) & 10/10 (4,869.1) & 10/10 (7,386.7) & --- & --- & --- & --- & \textbf{20/75} & \textbf{+0.000\%} & 0.097s \\
+\bottomrule
+\end{tabular}%
+}
+\par\vspace{2pt}\raggedright\scriptsize\textit{Ghi chú:} Trên 38 bài tự sinh mà cả \texttt{milp} và \texttt{cp-sat} đều chứng minh \texttt{OPTIMAL}, giá trị tối ưu trùng khớp 100\% ($38/38$). Dấu ``---'' với \texttt{dp}/\texttt{astar} là các bài vượt ngưỡng \texttt{maxDpN}/\texttt{maxAStarN}.
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả 60.0s/bài của Nhóm chính xác và cầu nối trên 465 bài chuẩn quốc tế}
+\label{tab:exact_lit465}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l c c c c c c c c c@{}}
+\toprule
+\rowcolor{tablehead}
+\textbf{Bộ giải} & \textbf{\texttt{Dumas}} & \textbf{\texttt{GendreauExt}} & \textbf{\texttt{Ohlmann}} & \textbf{\texttt{AFG}} & \textbf{\texttt{SilvaUrrutia}} & \textbf{Khả thi} & \textbf{$\le$ BKS} & \textbf{Avg Gap} & \textbf{Avg Time} \\
+\rowcolor{tablehead}
+ & (135) & (130) & (25) & (50) & (125) & & & & \\
+\midrule
+\rowcolor{accentbg}
+\textbf{\texttt{bnb}} & \textbf{135/135} & \textbf{130/130} & \textbf{25/25} & \textbf{50/50} & \textbf{125/125} & \textbf{465/465} & 81/465 & +8.238\% & 51.642s \\
+\textbf{\texttt{beam}} ($W=64$) & 124/135 & 117/130 & 15/25 & 45/50 & 73/125 & \textbf{374/465} & 146/374 & +3.621\% & 0.084s \\
+\textbf{\texttt{milp}} (HiGHS) & 65/135 & 27/130 & 0/25 & 26/50 & 52/125 & \textbf{170/465} (142 OPT) & 144/170 & +0.471\% & 50.618s \\
+\textbf{\texttt{astar}} ($N \le 60$) & 50/135 & 39/130 & 0/25 & 26/50 & 0/125 & \textbf{115/465} & \textbf{115/115} & \textbf{+0.000\%} & 0.286s \\
+\textbf{\texttt{dp}} ($N \le 22$) & 25/135 & 25/130 & 0/25 & 20/50 & 0/125 & \textbf{70/465} & \textbf{70/70} & \textbf{+0.000\%} & 0.309s \\
+\midrule
+\textbf{\texttt{cp-sat}} (290 cổ điển) & 71/135 & 52/130 & 0/25 & --- & --- & 123/290 & 65/123 & +4.660\% & --- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Từ số liệu Bảng~\ref{tab:exact_gen75} và Bảng~\ref{tab:exact_lit465}, các thuật toán cho thấy rõ sự đánh đổi giữa \emph{tính bảo chứng tối ưu} và \emph{khả năng mở rộng quy mô}:
+\begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
+    \item \textbf{Quy mô nhỏ ($N \le 60$):} \texttt{astar} đạt hiệu quả vượt trội nhất khi giải trọn $30/30$ bài tự sinh và $115/115$ bài quốc tế tìm được đều khớp chính xác BKS ($0.000\%$ gap, trung bình $0.286\text{s}$/bài) nhờ bảng đóng Pareto. \texttt{dp} đạt độ chính xác tương đương ($20/20$ tự sinh, $70/70$ quốc tế, $0.000\%$ gap) nhưng bị giới hạn ở $N \le 22$ do tăng trưởng $O(2^N)$.
+    \item \textbf{So sánh \texttt{MILP} và \texttt{CP-SAT}:} Cả hai đều đạt $45/75$ khả thi trên bộ tự sinh và khớp $100\%$ ở $38$ nghiệm \texttt{OPTIMAL} chung. Trên phân nhóm $N=200\text{--}1{,}000$, \texttt{milp} với Big-$M$ chặt chứng minh tối ưu được nhiều bài hơn ($44$ vs $38$, giải tới bài toán cửa sổ hẹp $N=1{,}000$ với chi phí $59{,}455$ trong $60\text{s}$) và đạt $142$ nghiệm \texttt{OPTIMAL} trên bộ quốc tế (gồm $47$ bài \texttt{SilvaUrrutia}), trong khi \texttt{cp-sat} nhờ lan truyền miền linh hoạt hơn ở nhóm \texttt{N=200 med} ($5/5$ vs $4/5$) và \texttt{Dumas} ($71/135$ vs $65/135$). Cả hai đều suy giảm mạnh khi khung thời gian rộng (\texttt{wide}, \texttt{OhlmannThomas}).
+    \item \textbf{\texttt{Branch \& Bound} và \texttt{Beam Search}:} \texttt{bnb} đạt độ phủ khả thi cao nhất ($64/75$ tự sinh, $465/465$ quốc tế) nhờ kết hợp warm-start và DFS, nhưng ở $N \ge 60$ cây tìm kiếm quá lớn khiến đa số bài chạm trần $60\text{s}$ (gap trung bình $+8.238\%$ trên bộ quốc tế). Ngược lại, \texttt{beam} ($W=64$) có tốc độ cực nhanh ($0.084\text{s}\text{--}0.257\text{s}$/bài) và giữ $0.000\%$ gap ở các bài khung hẹp tìm được nghiệm, song thiếu cơ chế quay lui/sửa lỗi nên tỷ lệ khả thi giảm mạnh trên miền rộng quy mô lớn -- qua đó khẳng định tính cấp thiết của các thuật toán metaheuristic ở các chương tiếp theo.
+\end{itemize}

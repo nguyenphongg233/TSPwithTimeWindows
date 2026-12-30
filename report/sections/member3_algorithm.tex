@@ -1,7 +1,7 @@
 \section{Thiết kế kỹ thuật thuật toán \texttt{GRTS-PR}}
 \label{sec:member3_algorithm}
 
-Thuật toán \textbf{\texttt{GRTS-PR}} (\textit{Granular Reactive Tabu Search with Path Relinking}) được cài đặt bằng C++20 đơn luồng (\texttt{-O3}) tại \texttt{include/tabu\_search.hpp} và \texttt{src/tabu\_search.cpp}, trình bày theo đúng thứ tự thực thi từ kiến trúc tổng thể và tiền xử lý, khởi tạo và phục hồi khả thi Pha~1, đại số đánh giá nhanh \textit{Time-Warp Monoid} cùng lập lịch \texttt{Token-Ring}, cho tới bộ nhớ phản ứng, liên kết đường và nâng cấp thích nghi cửa sổ rộng (\texttt{v1} $\to$ \texttt{v2}).
+Thuật toán \textbf{\texttt{GRTS-PR}} (\textit{Granular Reactive Tabu Search with Path Relinking}) được cài đặt bằng C++20 đơn luồng (\texttt{-O3}), trình bày theo đúng thứ tự thực thi từ kiến trúc tổng thể và tiền xử lý, khởi tạo và phục hồi khả thi Pha~1, đại số đánh giá nhanh \textit{Time-Warp Monoid} cùng lập lịch \texttt{Token-Ring}, cho tới bộ nhớ phản ứng, liên kết đường và nâng cấp thích nghi cửa sổ rộng (\texttt{v1} $\to$ \texttt{v2}).
 
 \subsection{Kiến trúc tổng thể và tiền xử lý (\texttt{GranularPreprocessor})}
 
@@ -71,7 +71,7 @@ trong đó $C(\pi) = \sum_{k=1}^{N} t_{\pi_{k-1}, \pi_k}$, $TW(\pi)$ là tổng 
 \draw[redarrow] (mem.west) -- node[above, lbl] {hết giờ} (out.east);
 \end{tikzpicture}%
 }
-\caption{Kiến trúc luồng xử lý thích nghi hai pha của \texttt{GRTS-PR v2} (\texttt{src/tabu\_search.cpp})}
+\caption{Kiến trúc luồng xử lý thích nghi hai pha của \texttt{GRTS-PR v2}}
 \label{fig:grts_flowchart}
 \end{figure}
 

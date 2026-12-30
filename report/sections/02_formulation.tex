@@ -1,75 +1,56 @@
 \section{Mô hình hóa bài toán}
 \label{sec:formulation}
 
-Để biểu diễn chặt chẽ bài toán Open-TSPTW và làm cơ sở kiểm chứng nghiệm tối ưu toàn cục trên các bộ test cỡ nhỏ và vừa, ta xây dựng mô hình Quy hoạch nguyên hỗn hợp (MILP) như sau.
+Để biểu diễn bài toán Open-TSPTW dưới dạng đồ thị có hướng và làm nền tảng chung cho các phương pháp giải dựa trên mô hình toán học, ta định nghĩa tập đỉnh $V = \{0, 1, \dots, N\}$, tập khách hàng $V_c = \{1, \dots, N\}$ và tập cung tương thích (quy ước $e_0 = s_0 = 0$):
+\begin{equation}
+    \mathcal{A} = \bigl\{(i, j) \in V \times V_c : i \ne j,\; e_i + s_i + t_{i,j} + s_j \le l_j\bigr\}.
+    \label{eq:arc_set}
+\end{equation}
+Mọi cặp đỉnh $(i, j) \notin \mathcal{A}$ đều vi phạm hạn chót tại $j$ ngay cả khi $i$ hoàn thành sớm nhất có thể, nên được loại bỏ ngay từ đầu.
 
-\subsection{Biến quyết định và tham số}
+\subsection{Biến quyết định và hàm mục tiêu chung}
+\label{subsec:milp_vars}
 
-Gọi $V = \{0, 1, \dots, N\}$ là tập toàn bộ đỉnh và $V_c = \{1, \dots, N\}$ là tập khách hàng.
 \begin{itemize}[leftmargin=1.4em]
-    \item $x_{i,j} \in \{0, 1\}$ ($i \in V, j \in V_c, i \ne j$): biến nhị phân nhận giá trị $1$ nếu xe đi trực tiếp từ đỉnh $i$ tới khách hàng $j$, ngược lại bằng $0$.
-    \item $f_i \in \mathbb{Z}$ ($i \in V$): thời điểm hoàn thành phục vụ tại đỉnh $i$, với $f_0 = 0$ và $e_i + s_i \le f_i \le l_i$ cho mọi $i \in V_c$.
+    \item $x_{i,j} \in \{0, 1\}$ với $(i, j) \in \mathcal{A}$: biến nhị phân nhận giá trị $1$ nếu xe đi trực tiếp từ đỉnh $i$ tới khách hàng $j$, ngược lại bằng $0$.
+    \item $f_i$ ($i \in V$): thời điểm hoàn thành phục vụ tại đỉnh $i$, với $f_0 = 0$ và $e_i + s_i \le f_i \le l_i$ cho mọi $i \in V_c$.
 \end{itemize}
 
-\subsection{Hàm mục tiêu và hệ ràng buộc}
-
-Hàm mục tiêu cần cực tiểu hóa tổng chi phí di chuyển:
+Hàm mục tiêu cần cực tiểu hóa tổng chi phí di chuyển trên hành trình mở:
 \begin{equation}
-    \min \sum_{i \in V} \sum_{\substack{j \in V_c \\ j \ne i}} t_{i,j} \, x_{i,j}.
+    \min \sum_{(i, j) \in \mathcal{A}} t_{i,j} \, x_{i,j}.
+    \label{eq:graph_obj}
 \end{equation}
 
-Hệ ràng buộc gồm 5 nhóm sau:
+\subsection{Hệ ràng buộc luồng và khung thời gian chung}
+\label{subsec:milp_constraints}
+
+Mọi lời giải đồ thị hợp lệ phải thỏa đồng thời các ràng buộc bậc hành trình mở và miền thời gian sau:
 
 \begin{enumerate}[leftmargin=1.5em]
-    \item \textbf{Xuất phát tại kho:} Có đúng một cung đi ra từ depot $0$ tới một khách hàng đầu tiên:
+    \item \textbf{Xuất phát tại kho:} Có đúng một cung đi ra từ depot $0$ tới khách hàng đầu tiên:
     \begin{equation}
-        \sum_{j \in V_c} x_{0,j} = 1.
+        \sum_{(0, j) \in \mathcal{A}} x_{0,j} = 1.
         \label{eq:depot_out}
     \end{equation}
 
     \item \textbf{Ghé thăm khách hàng:} Mỗi khách hàng $j \in V_c$ có đúng một cung đi vào:
     \begin{equation}
-        \sum_{\substack{i \in V \\ i \ne j}} x_{i,j} = 1, \qquad \forall j \in V_c.
+        \sum_{(i, j) \in \mathcal{A}} x_{i,j} = 1, \qquad \forall j \in V_c.
         \label{eq:in_deg}
     \end{equation}
 
-    \item \textbf{Hành trình mở:} Mỗi khách hàng $i \in V_c$ có tối đa một cung đi ra (khách hàng cuối cùng trên tuyến sẽ có bậc ra bằng $0$):
+    \item \textbf{Hành trình mở:} Mỗi khách hàng $i \in V_c$ có tối đa một cung đi ra (khách hàng cuối cùng trên tuyến có bậc ra bằng $0$):
     \begin{equation}
-        \sum_{\substack{j \in V_c \\ j \ne i}} x_{i,j} \le 1, \qquad \forall i \in V_c.
+        \sum_{(i, j) \in \mathcal{A}} x_{i,j} \le 1, \qquad \forall i \in V_c.
         \label{eq:out_deg}
     \end{equation}
 
-    \item \textbf{Lan truyền thời gian và loại trừ chu trình con:} Nếu cung $(i, j)$ được chọn ($x_{i,j} = 1$), thời điểm hoàn thành tại $j$ phải lớn hơn hoặc bằng thời điểm hoàn thành tại $i$ cộng thời gian di chuyển và thời gian phục vụ tại $j$:
-    \begin{equation}
-        f_j \ge f_i + t_{i,j} + s_j - M_{i,j}(1 - x_{i,j}), \qquad \forall i \in V,\; j \in V_c,\; i \ne j.
-        \label{eq:time_prop}
-    \end{equation}
-
-    \item \textbf{Miền khung thời gian:} Thời điểm hoàn thành phục vụ tại mỗi khách hàng nằm trong khoảng cho phép:
+    \item \textbf{Miền khung thời gian:} Thời điểm hoàn thành phục vụ tại mỗi khách hàng nằm trong khoảng hợp lệ:
     \begin{equation}
         e_i + s_i \le f_i \le l_i, \qquad \forall i \in V_c.
         \label{eq:tw_bounds}
     \end{equation}
 \end{enumerate}
 
-Khi $t_{i,j} + s_j > 0$, bất đẳng thức \eqref{eq:time_prop} buộc $f_j > f_i$ dọc theo mọi cung được chọn, nên không thể tồn tại chu trình khép kín trên tập khách hàng $V_c$. Nhờ vậy mô hình không cần khai báo thêm biến thứ tự MTZ.
-
-\subsection{Mô hình Lập trình ràng buộc (OR-Tools CP-SAT)}
-
-Trong cài đặt thực tế (\texttt{src/cpsolver.py}), bài toán được biểu diễn bằng \textbf{OR-Tools CP-SAT} trên tập cung tương thích (quy ước $e_0 = s_0 = 0$):
-\[
-    \mathcal{A} = \bigl\{(i, j) \in V \times V_c : i \ne j,\; e_i + s_i + t_{i,j} + s_j \le l_j\bigr\}.
-\]
-\begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
-    \item \textbf{Biến quyết định:} $x_{i,j} \in \{0, 1\}$ với $(i, j) \in \mathcal{A}$; thời điểm hoàn thành $f_i \in [e_i + s_i, l_i]$ ($f_0 = 0$); và biến thứ tự ghé thăm $\mathrm{ord}_i \in \{1, \dots, N\}$ ($\forall i \in V_c$) để loại trừ chu trình con kể cả khi $t_{i,j} + s_j = 0$.
-    \item \textbf{Ràng buộc bậc:} Giới hạn trên $\mathcal{A}$: $\sum_{(0,j)\in\mathcal{A}} x_{0,j} = 1$, $\sum_{(i,j)\in\mathcal{A}} x_{i,j} = 1$ ($\forall j \in V_c$) và $\sum_{(i,j)\in\mathcal{A}} x_{i,j} \le 1$ ($\forall i \in V_c$).
-    \item \textbf{Ràng buộc chỉ thị (\texttt{only\_enforce\_if}, không dùng Big-$M$):} Với mọi $(i, j) \in \mathcal{A}$:
-    \begin{align}
-        x_{i,j} = 1 &\implies f_j \ge f_i + t_{i,j} + s_j, \\
-        x_{0,j} = 1 &\implies \mathrm{ord}_j = 1, \qquad
-        x_{i,j} = 1 \implies \mathrm{ord}_j \ge \mathrm{ord}_i + 1 \;\; (i \in V_c).
-    \end{align}
-    \item \textbf{Hàm mục tiêu:} $\min \sum_{(i,j)\in\mathcal{A}} t_{i,j}\,x_{i,j}$.
-\end{itemize}
-
-Với các bài toán quy mô lớn, báo cáo trình bày các thuật toán heuristic và metaheuristic trong các chương tiếp theo.
+Ngoài bốn nhóm ràng buộc chung \eqref{eq:depot_out}--\eqref{eq:tw_bounds}, điều kiện lan truyền thời gian theo cung được chọn ($x_{i,j} = 1 \implies f_j \ge f_i + t_{i,j} + s_j$) và cơ chế loại trừ chu trình con được mô hình hóa cụ thể theo từng trường phái giải (tuyến tính hóa Big-$M$ trong Quy hoạch nguyên hỗn hợp tại Mục~\ref{subsec:milp_model} và ràng buộc chỉ thị trong Lập trình ràng buộc tại Mục~\ref{subsec:cp_model}) ở chương tiếp theo.

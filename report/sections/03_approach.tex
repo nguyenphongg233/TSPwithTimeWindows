@@ -68,7 +68,7 @@ Bộ giải vận hành theo kiến trúc \textbf{hai pha} nhằm tách biệt m
 \draw[arrow] (acc.south) -- (out.north);
 \end{tikzpicture}%
 }
-\caption{Kiến trúc luồng xử lý hai pha của \texttt{ALNS-4VND-EP} (\texttt{src/alns.cpp})}
+\caption{Kiến trúc luồng xử lý hai pha của \texttt{ALNS-4VND-EP}}
 \label{fig:alns_flowchart}
 \end{figure}
 
@@ -87,7 +87,7 @@ Ma trận di chuyển $t_{u,v}$ được làm phẳng thành mảng 1 chiều $(
 \subsection{Khởi tạo đa điểm và phục hồi khả thi Pha 1}
 
 \begin{itemize}[itemsep=2pt, topsep=2pt]
-    \item \textbf{Khởi tạo đa điểm ($\tau_{\text{init}} = \mathrm{clamp}(0.15\,T_{\text{limit}}, 0.02\text{s}, 0.40\text{s})$, \texttt{src/heuristic.cpp}):} Kết hợp \textit{Lookahead Nearest Feasible Neighbor} (từ nút hiện tại $c$, kiểm tra ứng viên $u$ có kịp đi thẳng tới $L$ nút đầu của \texttt{urgentOrder\_} với $L=25$ khi $N \le 500$, $L=45$ khi $N > 500$; thu hẹp vào \texttt{outCandidates(c)} + 128 nút khẩn nhất khi $N > 600$) và \textit{Multi-Start Randomized Greedy Insertion} (xếp theo độ rộng khung / hạn $l_u$ có nhiễu rồi chèn vào khe rẻ nhất). Giữ nghiệm tốt nhất theo thứ tự từ điển $(|U|, \mathrm{cost})$.
+    \item \textbf{Khởi tạo đa điểm ($\tau_{\text{init}} = \mathrm{clamp}(0.15\,T_{\text{limit}}, 0.02\text{s}, 0.40\text{s})$):} Kết hợp \textit{Lookahead Nearest Feasible Neighbor} (từ nút hiện tại $c$, kiểm tra ứng viên $u$ có kịp đi thẳng tới $L$ nút đầu của \texttt{urgentOrder\_} với $L=25$ khi $N \le 500$, $L=45$ khi $N > 500$; thu hẹp vào \texttt{outCandidates(c)} + 128 nút khẩn nhất khi $N > 600$) và \textit{Multi-Start Randomized Greedy Insertion} (xếp theo độ rộng khung / hạn $l_u$ có nhiễu rồi chèn vào khe rẻ nhất). Giữ nghiệm tốt nhất theo thứ tự từ điển $(|U|, \mathrm{cost})$.
     \item \textbf{Pha 1 (\texttt{U} $\ne \emptyset$):} Các vòng \emph{chẵn} gọi \textbf{\texttt{Localized Ejection Repair}}: chọn ngẫu nhiên $u^* \in U$, xác định cửa sổ $\max(28, q)$ vị trí quanh $(e_{u^*}+l_{u^*})/2$ bằng \texttt{lower\_bound} trên \texttt{finishTime}, tháo $k_{\text{ej}} \in [6, 23]$ nút có điểm cản $2\cdot\mathrm{detour}+\mathrm{rand}(0,49)$ cao nhất rồi chèn lại đồng thời $u^*$, các nút thiếu giao khung (tối đa $k_{\text{ej}}+20$) và $k_{\text{ej}}$ nút vừa tháo. Các vòng \emph{lẻ} dùng cặp Destroy--Repair chuẩn. Nghiệm $(\pi', U')$ được chấp nhận theo thứ tự từ điển $(|U'|, \mathrm{cost})$: nếu $U' = \emptyset$ (qua hậu kiểm) thì chạy \texttt{4-VND}, nạp \texttt{ElitePool}, đặt lại $T_0$ và sang Pha 2; nếu $|U'| < |U|$ nhận ngay (thưởng $8$); nếu $|U'| = |U|$ nhận theo SA $\exp(-\Delta/\max(1,T))$ (thưởng $1$); nếu $|U'| > |U|$ từ chối.
 \end{itemize}
 
@@ -120,7 +120,7 @@ Theo Savelsbergh~\cite{savelsbergh1985}, thuật toán duy trì thời điểm b
 
 \subsection{\texttt{4-VND}, \texttt{ElitePool}, lai ghép \texttt{TW-PX} và điều khiển thích nghi}
 
-\paragraph{Tìm kiếm cục bộ \texttt{candidate-restricted 4-VND} (\texttt{src/local\_search.cpp}):}
+\paragraph{Tìm kiếm cục bộ \texttt{candidate-restricted 4-VND}:}
 Khai thác tuần tự 4 láng giềng bảo toàn khả thi theo chiến lược \textit{first-improvement} (quay về \texttt{Relocate} khi \texttt{Or-opt}/\texttt{2-opt} cải thiện):
 (1)~\textbf{\texttt{Relocate}} (1-shift);
 (2)~\textbf{\texttt{Or-opt}} \cite{or1976} (khối 2, 3 nút có đảo chiều hoặc 4 nút chiều thuận khi $N\le 450$);
@@ -156,7 +156,7 @@ Top-3 Cache & Chính xác khi $m\le 1{,}600$; \textit{sparse probing} $m>1{,}600
 \end{table}
 
 \begin{algorithm}[htbp]
-\caption{Vòng lặp chính của thuật toán \texttt{ALNS-4VND-EP} (\texttt{src/alns.cpp})}
+\caption{Vòng lặp chính của thuật toán \texttt{ALNS-4VND-EP}}
 \label{alg:alns_ep}
 \scriptsize
 \begin{algorithmic}[1]
