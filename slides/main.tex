@@ -1130,6 +1130,36 @@
     \end{tabularx}}
 \end{frame}
 
+% SLIDE 24 (ALNS Operator Contributions)
+\begin{frame}{Chương 6: Mức độ đóng góp của 7 toán tử ALNS (540 bài)}
+    \framesubtitle{Mục 6.5 -- Thống kê từ log thực thi trên toàn bộ 540 bài (3.007 kỷ lục toàn cục, tiết kiệm 62.016 đơn vị)}
+    \vspace{4pt}
+    {\scriptsize
+    \begin{tabularx}{\linewidth}{@{} L{3.6cm} C{2.35cm} C{2.35cm} C{2.0cm} Y @{}}
+        \toprule
+        \thcell{Toán tử (Nhóm)} & \thcell{Kỷ lục (540 bài)} & \thcell{Chi phí tiết kiệm} & \thcell{Trọng số cuối TB} & \thcell{Riêng 75 tự sinh} \\
+        \midrule
+        \textbf{\texttt{EliteEdgeRemoval}} (D) & \textbf{1,128 (37.5\%)} & \textbf{21,545 (34.7\%)} & \textbf{1.255} & \textbf{390 (48.0\%)} \\
+        \texttt{SegmentRemoval} (D) & 702 (23.3\%) & 16,619 (26.8\%) & 0.923 & 121 (14.9\%) \\
+        \texttt{RelatedRemoval} (D, Shaw) & 669 (22.2\%) & 13,484 (21.7\%) & 1.036 & 167 (20.5\%) \\
+        \texttt{RandomRemoval} (D) & 508 (16.9\%) & 10,368 (16.7\%) & 1.047 & 135 (16.6\%) \\
+        \midrule
+        \textbf{\texttt{TwoRegretInsertion}} (R) & \textbf{1,100 (36.6\%)} & 23,338 (37.6\%) & 1.116 & \textbf{328 (40.3\%)} \\
+        \textbf{\texttt{ThreeRegretInsertion}} (R) & 1,086 (36.1\%) & \textbf{24,436 (39.4\%)} & \textbf{1.117} & 318 (39.1\%) \\
+        \texttt{GreedyInsertion} (R) & 821 (27.3\%) & 14,242 (23.0\%) & 1.054 & 167 (20.5\%) \\
+        \bottomrule
+    \end{tabularx}}
+    \vspace{7pt}
+    {\color{rulegray}\hrule}
+    \vspace{6pt}
+    {\scriptsize
+    \begin{itemize}\setlength{\itemsep}{3.5pt}
+        \item \textbf{\color{hustred}\texttt{EliteEdgeRemoval} dẫn đầu nhóm Destroy:} chiếm \textbf{37.5\%} kỷ lục, tiết kiệm \textbf{34.7\%} chi phí và có trọng số cuối cao nhất (\textbf{1.255}); tăng lên \textbf{48.0\%} trên 75 bài tự sinh.
+        \item \textbf{\color{navy}Bổ trợ cấu trúc \& đa dạng hóa:} \texttt{SegmentRemoval} đứng thứ 2 về chi phí tiết kiệm (\textbf{26.8\%}) dù trọng số TB thấp hơn ($0.923$); cặp \texttt{Related} + \texttt{Random} đóng góp \textbf{39.1\%} kỷ lục toàn cục.
+        \item \textbf{\color{teal}Nhóm \texttt{Regret} chi phối Repair:} \texttt{2-Regret} + \texttt{3-Regret} đạt \textbf{72.7\%} kỷ lục và \textbf{77.0\%} chi phí tiết kiệm trên 540 bài (\textbf{79.5\%} kỷ lục, \textbf{81.1\%} chi phí trên 75 tự sinh); \texttt{Greedy} (\textbf{27.3\%}) tinh chỉnh nhanh.
+    \end{itemize}}
+\end{frame}
+
 \section{Chương 7: Tổng hợp thực nghiệm và đánh giá các thuật toán}
 
 % SLIDE 24

@@ -190,3 +190,41 @@ Top-3 Cache & Chính xác khi $m\le 1{,}600$; \textit{sparse probing} $m>1{,}600
 \State \Return $\pi^*$
 \end{algorithmic}
 \end{algorithm}
+
+\subsection{Phân tích mức độ đóng góp của 7 toán tử}
+
+Bảng~\ref{tab:alns_op_contrib} tổng hợp thống kê từ log thực thi của \texttt{ALNS-4VND-EP} trên toàn bộ \textbf{540 bài toán} ($75$ tự sinh và $465$ quốc tế, tổng cộng \textbf{3,007} kỷ lục toàn cục và \textbf{62,016} đơn vị chi phí di chuyển được tiết kiệm qua $\sim$3.79 tỷ lượt gọi cặp toán tử).
+
+\begin{table}[htbp]
+\centering
+\caption{Thống kê đóng góp của 4 toán tử Destroy và 3 toán tử Repair từ log thực thi trên 540 bài (\texttt{results/rerun\_report/bench\_120s/logs\_alns\_v2})}
+\label{tab:alns_op_contrib}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l l c c c c@{}}
+\toprule
+\rowcolor{tablehead}
+\textbf{Nhóm} & \textbf{Toán tử} & \textbf{Kỷ lục toàn cục (540 bài)} & \textbf{Chi phí tiết kiệm (540 bài)} & \textbf{Trọng số cuối TB} & \textbf{Kỷ lục trên 75 bài tự sinh} \\
+\midrule
+\rowcolor{accentbg}
+Destroy & \textbf{\texttt{EliteEdgeRemoval}} & \textbf{1,128 (37.5\%)} & \textbf{21,545 (34.7\%)} & \textbf{1.255} & \textbf{390 (48.0\%)} \\
+Destroy & \texttt{SegmentRemoval} & 702 (23.3\%) & 16,619 (26.8\%) & 0.923 & 121 (14.9\%) \\
+Destroy & \texttt{RelatedRemoval} (Shaw) & 669 (22.2\%) & 13,484 (21.7\%) & 1.036 & 167 (20.5\%) \\
+Destroy & \texttt{RandomRemoval} & 508 (16.9\%) & 10,368 (16.7\%) & 1.047 & 135 (16.6\%) \\
+\midrule
+\rowcolor{accentbg}
+Repair & \textbf{\texttt{TwoRegretInsertion}} & \textbf{1,100 (36.6\%)} & 23,338 (37.6\%) & 1.116 & \textbf{328 (40.3\%)} \\
+\rowcolor{accentbg}
+Repair & \textbf{\texttt{ThreeRegretInsertion}} & 1,086 (36.1\%) & \textbf{24,436 (39.4\%)} & \textbf{1.117} & 318 (39.1\%) \\
+Repair & \texttt{GreedyInsertion} & 821 (27.3\%) & 14,242 (23.0\%) & 1.054 & 167 (20.5\%) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
+    \item \textbf{\texttt{EliteEdgeRemoval} dẫn đầu nhóm Destroy:} Tạo ra \textbf{37.5\%} số kỷ lục toàn cục, tiết kiệm \textbf{34.7\%} tổng chi phí và duy trì trọng số thích nghi cuối cao nhất (\textbf{1.255}); trên riêng $75$ bài tự sinh, tỷ lệ đóng góp kỷ lục tăng lên \textbf{48.0\%} ($390/813$ kỷ lục).
+    \item \textbf{Bổ trợ cấu trúc và đa dạng hóa:} \texttt{SegmentRemoval} đứng thứ hai về lượng chi phí tiết kiệm (\textbf{26.8\%}) dù trọng số trung bình thấp hơn ($0.923$), nhờ khả năng mở khóa các cụm khách hàng liên tiếp. Hai toán tử \texttt{RelatedRemoval} và \texttt{RandomRemoval} đóng góp tổng cộng \textbf{39.1\%} kỷ lục, duy trì độ phủ tìm kiếm trên không gian rộng.
+    \item \textbf{Nhóm \texttt{Regret} chi phối Repair:} Cặp \texttt{2-Regret} và \texttt{3-Regret} chiếm \textbf{72.7\%} số kỷ lục và \textbf{77.0\%} chi phí tiết kiệm trên toàn bộ $540$ bài (tăng lên \textbf{79.5\%} kỷ lục và \textbf{81.1\%} chi phí tiết kiệm trên $75$ bài tự sinh); trong khi đó \texttt{GreedyInsertion} (\textbf{27.3\%}) bổ sung các cải thiện nhanh ở giai đoạn tinh chỉnh.
+\end{itemize}
