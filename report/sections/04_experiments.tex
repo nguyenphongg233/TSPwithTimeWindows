@@ -1,43 +1,121 @@
-\section{Thực nghiệm, kiểm chứng và phân tích kết quả}
+\section{Tổng hợp thực nghiệm và đánh giá các thuật toán}
 \label{sec:experiments}
 
-\subsection{Thiết lập thực nghiệm và chỉ số đánh giá}
+\subsection{Thiết lập thực nghiệm, bộ giải đối chứng và chỉ số đánh giá}
 
-Thực nghiệm chuyên sâu chạy trên máy trạm \textbf{Apple M5 Pro} (15 nhân, 24 GB RAM), C++20 (\texttt{-O3 -Wall -Wextra}, 0 cảnh báo, qua 5 bộ \texttt{CTest} gồm cả \texttt{tabu\_test}) và \texttt{Google OR-Tools 9.15.6755} \cite{ortools}. Ba bộ giải (\texttt{ALNS-4VND-EP}, \texttt{GVNS} \cite{silva2010}, \texttt{OR-Tools GLS} \cite{ortools,voudouris1999}) chạy đồng đều \texttt{-j 12} tiến trình đơn luồng, giới hạn $120.0\text{s}$/bài (\texttt{seed = 42}). Song song đó, để đối sánh công bằng toàn bộ các thuật toán của nhóm (\texttt{ALNS-4VND-EP}, \texttt{GRTS-PR v1/v2}, \texttt{GVNS}, \texttt{TS}, \texttt{SA}, \texttt{Heuristic}, \texttt{Beam Search}, \texttt{CP-SAT}) trên cùng phần cứng, một đợt chạy thống nhất ở ngân sách $60.0\text{s}$/bài (\texttt{seed = 42}) được thực hiện trên \textbf{Google Colab Pro} (\texttt{AMD EPYC 7B12}, 8 vCPU, \texttt{g++ 13.3.0 -O3}). Tập dữ liệu gồm \textbf{465 bài chuẩn quốc tế} (5 bộ: \texttt{AFG} \cite{ascheuer2001}, \texttt{Dumas} \cite{dumas1995}, \texttt{GendreauDumasExtended} \cite{gendreau1998}, \texttt{OhlmannThomas} \cite{ohlmann2007}, \texttt{SilvaUrrutia} \cite{silva2010}; BKS từ \cite{lopezibanez2010,lopezibanez_repo} và cận dưới \cite{baldacci2012,kuroiwa2024}) và \textbf{75 bài Open-TSPTW tự sinh} ($N=10\dots 1{,}000$; \texttt{Ref} là cận trên khả thi heuristic).
+Dữ liệu kiểm thử gồm \textbf{540 bài toán} (\textbf{75 bài Open-TSPTW tự sinh} và \textbf{465 bài chuẩn quốc tế} thuộc 5 bộ kinh điển) đã được phân nhóm và mô tả đặc trưng chi tiết tại Mục~\ref{subsec:datasets} (Bảng~\ref{tab:datasets}).
 
-Các chỉ số gồm: \textbf{Tỷ lệ khả thi} ($N_{\text{feas}}/N_{\text{inst}}$); \textbf{\textit{Gap \%}} ($100\times(C_{\text{alg}}-C_{\text{ref}})/C_{\text{ref}}$, trung bình trên các bài khả thi của từng bộ giải -- cần đọc kèm $N_{\text{feas}}$); \textbf{TTB} (thời gian tới lần cải thiện cuối); \textbf{Peak RAM} (\texttt{/usr/bin/time -l}); và \textbf{Win/Tie/Loss} từng cặp. Tái lập qua bộ kịch bản benchmark thống nhất của nhóm.
+Thực nghiệm được tổ chức thành hai đợt chạy tách biệt để tránh lẫn lộn phần cứng:
+\begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
+    \item \textbf{Đợt chạy đồng nhất (Google Colab Pro -- 60.0s/bài, \texttt{seed = 42}):} Máy ảo \texttt{AMD EPYC 7B12} (8 vCPU, 50~GB RAM, \texttt{g++ 13.3.0 -O3}). Dùng để so sánh công bằng toàn bộ các thuật toán của 4 chương trên cùng một cấu hình (riêng pha chính xác \texttt{exact\_small\_30} chạy $5.0\text{s}$ và \texttt{Beam Search} chạy $10.0\text{s}$).
+    \item \textbf{Đợt chạy chuyên sâu (Apple M5 Pro -- 120.0s/bài, \texttt{-j 12}, \texttt{seed = 42}):} Máy trạm 15 nhân, 24~GB RAM, C++20 (\texttt{-O3 -Wall -Wextra}, 0 cảnh báo, qua 5 bộ \texttt{CTest} gồm cả \texttt{tabu\_test}) và \texttt{Google OR-Tools 9.15.6755}~\cite{ortools}. Dùng để đánh giá chuyên sâu \texttt{ALNS-4VND-EP} trước \texttt{GVNS} và \texttt{OR-Tools GLS} ở ngân sách dài hơn, đồng thời kiểm chứng $38$ nghiệm \texttt{OPTIMAL} của \texttt{CP-SAT} ($60.0\text{s}$).
+\end{itemize}
 
-\paragraph{Cài đặt và cấu hình tham số \texttt{GRTS-PR}:}
-Bộ giải \texttt{GRTS-PR} thiết kế theo hướng tách cờ cấu hình (\texttt{TabuConfig::presetV1..V6}) để kiểm chứng đóng góp từng thành phần, tái sử dụng toàn bộ bộ đệm tĩnh (\texttt{stamp\_}, \texttt{scratchTour\_}) tránh cấp phát động trong vòng lặp nóng, và đã qua bộ kiểm thử đơn vị \texttt{tabu\_test} trong \texttt{CTest} (kiểm tra tính kết hợp Monoid, khớp chính xác 4 họ láng giềng với bộ chấm tuyến tính, cập nhật XOR Zobrist tăng dần và bảo toàn nghiệm tối ưu khi thu hẹp cửa sổ). Bảng~\ref{tab:grts_params} tổng hợp các tham số mặc định ở cấu hình đầy đủ \texttt{presetV6} (\texttt{GRTS-PR v2}).
+Ba bộ giải đối chứng ngoài 4 chương thuật toán chính gồm: \textbf{\texttt{Heuristic}} (bộ khởi tạo đa điểm \textit{Lookahead Nearest Feasible Neighbor} + \textit{Randomized Greedy Insertion} chạy độc lập trong C++20); \textbf{\texttt{GVNS}} (cài đặt lại \textit{General Variable Neighborhood Search} theo da Silva và Urrutia~\cite{silva2010} trong \texttt{baseline/}); và \textbf{\texttt{OR-Tools GLS}} (\textit{Guided Local Search}~\cite{ortools,voudouris1999} với tuyến mở qua dummy sink và ràng buộc mềm \texttt{SetCumulVarSoftUpperBound} phạt $10^7$).
+
+Các chỉ số sử dụng: \textbf{Tỷ lệ khả thi} ($N_{\text{feas}}/N_{\text{inst}}$); \textbf{\textit{Gap \%}} ($100\times(C_{\text{alg}}-C_{\text{ref}})/C_{\text{ref}}$, trung bình trên các bài khả thi của từng bộ giải -- cần đọc kèm $N_{\text{feas}}$); \textbf{TTB} (thời gian tới lần cải thiện cuối); \textbf{Peak RAM} (\texttt{/usr/bin/time -l}); và \textbf{Win/Tie/Loss} từng cặp.
+
+\subsection{Tổng hợp kết quả toàn bộ các nhóm thuật toán (Colab Pro -- 60.0s)}
+
+Bảng~\ref{tab:all_groups_summary} tổng hợp bức tranh chung theo 4 nhóm thuật toán của Chương~\ref{sec:member1_algorithm}--\ref{sec:member3_algorithm} và Chương~6 trên cùng môi trường chuẩn hóa Google Colab Pro.
 
 \begin{table}[htbp]
 \centering
-\caption{Tổng hợp tham số cấu hình mặc định của \texttt{GRTS-PR v2} (\texttt{TabuConfig})}
-\label{tab:grts_params}
+\caption{Tổng hợp hiệu năng 4 nhóm thuật toán trong báo cáo (Google Colab Pro, đồng nhất 60.0s/bài; \texttt{Small 30} chính xác: 5.0s, \texttt{Beam}: 10.0s)}
+\label{tab:all_groups_summary}
 \scriptsize
-\begin{tabularx}{\textwidth}{@{}p{3.95cm} p{4.25cm} X@{}}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l l c c c c@{}}
 \toprule
 \rowcolor{tablehead}
-\textbf{Tham số} & \textbf{Giá trị mặc định} & \textbf{Vai trò điều khiển} \\
+\textbf{Nhóm / Chương} & \textbf{Đại diện tiêu biểu} & \textbf{Tự sinh 75 bài} & \textbf{Quốc tế 465 bài} & \textbf{Avg Gap} & \textbf{Avg TTB / Time} \\
 \midrule
-Độ hạt $K$ (Pha 1 / Pha 2) & $28/64$ (nới tới $80/140$ nếu $N\le 450$, $52/112$ nếu $N>450$) & Giới hạn láng giềng theo điểm không-thời gian (\texttt{widthRatio} $>3.5$). \\
-Phạt Time-Warp ($\alpha, \delta$) & $\alpha_0 = 8\bar{t}$, $\alpha \in [0.25\bar{t}, 5000\bar{t}]$, $\delta = 0.15$ & Dao động chiến lược quanh biên miền khả thi. \\
-Reactive Tabu Tenure $\theta$ & $[7,\, \max(45, \lfloor 3.5\sqrt{N}\rceil)]$; $\times 1.25 / \times 0.90$; $L_{\text{esc}}=5$ & Chống lặp chu trình qua băm Zobrist 64-bit \cite{battiti1994,zobrist1970}. \\
-Đa dạng hóa dài hạn ($\lambda_{\text{div}}$) & $0.015$ & Phạt tần suất cung thêm mới đối với nước đi không cải thiện. \\
-Lập lịch \texttt{Token-Ring} & \texttt{patience} $= \{14, 12, 7, 7, 7\}$ (Pha 1: $6$) & Xoay vòng 5 họ láng giềng theo ngưỡng trì trệ cục bộ. \\
-\texttt{EliteSet} \& \textit{Path Relinking} & Sức chứa $12$; khác biệt $\ge 3\%$; $\mathrm{prThreshold}=300/150/90$ & Lưu đa dạng hố cực tiểu và dẫn hướng liên kết đường \cite{glover1997}. \\
-\textit{Destroy-Repair} \& \textit{Double-Bridge} & $q \in [6, 40]$ ($60\%$ 2-Regret / $40\%$ Noisy); \texttt{maxSpan} $\le 144$ & Phá cực tiểu rộng ở Pha 2 qua kiểm tra đuôi $O(1)$ \cite{savelsbergh1985}. \\
+Ch. 3 -- Chính xác \& Cầu nối & \texttt{A*} ($N\le 60$) / \texttt{DP} ($N\le 22$) & 30/30 · 20/20 (\texttt{OPT}) & --- (xem Bảng~\ref{tab:exact_lit465}) & 0.000\% & 0.008s · 0.005s \\
+ & \texttt{MILP} (\texttt{Small 30}) / \texttt{CP-SAT} & 28/30 · 43/75 & --- & 0.000\% · +0.219\% & 1.35s · 14.43s \\
+ & \texttt{Beam Search} ($W=256$) & 45/75 (40 Best) & --- & +0.312\% & 0.03s \\
+\midrule
+Ch. 4 -- Metaheuristic đơn điểm & \texttt{SA} (Soft-TW, Metropolis) & 62/75 (35 Best) & 465/465 (74 BKS) & +1.854\% · +7.463\% & 60.03s · 60.01s \\
+ & \texttt{TS} (Best-Admissible) & 72/75 (52 Best) & 465/465 (304 BKS) & +0.256\% · +0.229\% & 60.04s · 60.01s \\
+\midrule
+Ch. 5 -- Tabu Search mở rộng & \texttt{GRTS-PR v2} (Monoid + PR) & \textbf{75/75} (57 Best) & 465/465 (453 BKS) & +0.088\% · +0.0031\% & 12.96s · 3.83s \\
+\midrule
+\rowcolor{accentbg}
+Ch. 6 -- ALNS kết hợp 4-VND & \textbf{\texttt{ALNS-4VND-EP}} & \textbf{75/75 (75 Best)} & \textbf{465/465 (463 BKS)} & \textbf{0.000\% · 0.0000\%} & \textbf{5.83s · 1.35s} \\
 \bottomrule
-\end{tabularx}
+\end{tabular}%
+}
+\par\vspace{2pt}\raggedright\scriptsize\textit{Ghi chú:} Ở cột \texttt{Avg Gap} và \texttt{Avg TTB / Time} của Ch.~4--6, giá trị trước/sau dấu ``$\cdot$'' lần lượt ứng với bộ $75$ bài tự sinh và bộ $465$ bài quốc tế.
 \end{table}
 
-\subsection{Kết quả đối sánh trên 465 bài quốc tế và 75 bài tự sinh (120s)}
-
-Bảng~\ref{tab:bench_120s_quality} tổng hợp chất lượng nghiệm và TTB trung bình của \texttt{ALNS-4VND-EP} trên cả 540 bài toán.
+Chi tiết từng bộ giải trên hai bộ chuẩn được trình bày tại Bảng~\ref{tab:unified_gen75} ($10$ bộ giải trên $75$ bài tự sinh) và Bảng~\ref{tab:unified_lit465} ($6$ metaheuristic trên $465$ bài quốc tế).
 
 \begin{table}[htbp]
 \centering
-\caption{Chất lượng nghiệm và TTB trên 465 bài quốc tế (vs BKS) và 75 bài tự sinh (vs Ref) ở ngân sách 120.0s/bài (\texttt{-j 12}, \texttt{seed = 42})}
+\caption{So sánh 10 bộ giải trên 75 bài Open-TSPTW tự sinh ($N \le 1{,}000$, Colab Pro, 60.0s; \texttt{Beam}: 10.0s)}
+\label{tab:unified_gen75}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+\rowcolor{tablehead}
+\textbf{Thuật toán} & \textbf{Khả thi (/75)} & \textbf{Đạt Best/Opt} & \textbf{Avg Gap (\%)} & \textbf{Avg TTB (s)} & \textbf{$N=1{,}000$ (\texttt{med} $\cdot$ \texttt{wide})} \\
+\midrule
+\rowcolor{accentbg}
+\textbf{\texttt{ALNS-4VND-EP}} & \textbf{75/75 (100.0\%)} & \textbf{75/75 (100.0\%)} & \textbf{0.000\%} & 5.83s & \textbf{5/5 $\cdot$ 5/5} \\
+\texttt{GRTS-PR v2} & \textbf{75/75 (100.0\%)} & 57/75 (76.0\%) & +0.088\% & 12.96s & 5/5 $\cdot$ 5/5 \\
+\texttt{GVNS} & 68/75 (90.7\%) & 58/75 (77.3\%) & +0.048\% & 3.57s & 3/5 $\cdot$ 1/5 \\
+\texttt{GRTS-PR v1} & \textbf{75/75 (100.0\%)} & 54/75 (72.0\%) & +0.321\% & 4.89s & 5/5 $\cdot$ 5/5 \\
+\texttt{Tabu Search (TS)} & 72/75 (96.0\%) & 52/75 (69.3\%) & +0.256\% & 60.04s & 5/5 $\cdot$ 2/5 \\
+\texttt{Simulated Annealing (SA)} & 62/75 (82.7\%) & 35/75 (46.7\%) & +1.854\% & 60.03s & 0/5 $\cdot$ 0/5 \\
+\texttt{Heuristic} & 62/75 (82.7\%) & 25/75 (33.3\%) & +2.149\% & 0.39s & 0/5 $\cdot$ 0/5 \\
+\texttt{Beam Search (w=256)} & 45/75 (60.0\%) & 40/75 (53.3\%) & +0.312\% & 0.03s & 0/5 $\cdot$ 0/5 \\
+\texttt{Beam Search (w=64)} & 41/75 (54.7\%) & 40/75 (53.3\%) & +0.002\% & 0.02s & 0/5 $\cdot$ 0/5 \\
+\texttt{OR-Tools CP-SAT} & 43/75 (57.3\%) & 36/75 (48.0\%) & +0.219\% & 14.43s & 0/5 $\cdot$ 0/5 \\
+\bottomrule
+\end{tabular}%
+}
+\par\vspace{2pt}\raggedright\scriptsize\textit{Ghi chú:} Do khác biệt phần cứng, trên máy trạm Apple M5 Pro (Bảng~\ref{tab:exact_gen75} và~\ref{tab:bench_120s_quality}), \texttt{CP-SAT} (60s) đạt $45/75$ và \texttt{GVNS} (120s) đạt $70/75$ (so với $43/75$ và $68/75$ trên Colab Pro 8 vCPU).
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{So sánh 6 metaheuristic trên 465 bài chuẩn quốc tế (Colab Pro, 60.0s/bài, \texttt{seed = 42})}
+\label{tab:unified_lit465}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l c c c c c c c@{}}
+\toprule
+\rowcolor{tablehead}
+\textbf{Thuật toán} & \textbf{Khả thi (/465)} & \textbf{$\le$ BKS (Tỷ lệ)} & \textbf{Beat} & \textbf{Avg Gap (\%)} & \textbf{Avg TTB (s)} & \textbf{\texttt{AFG} (/50)} & \textbf{\texttt{SilvaUrrutia} (/125)} \\
+\midrule
+\rowcolor{accentbg}
+\textbf{\texttt{ALNS-4VND-EP}} & 465/465 & \textbf{463/465 (99.57\%)} & 1 & \textbf{0.0000\%} & \textbf{1.35s} & \textbf{48/50} & \textbf{125/125} \\
+\texttt{GVNS} & 465/465 & 456/465 (98.06\%) & 1 & +0.0016\% & 17.86s & 47/50 & 119/125 \\
+\texttt{GRTS-PR v2} & 465/465 & 453/465 (97.42\%) & 1 & +0.0031\% & 3.83s & 47/50 & 116/125 \\
+\texttt{GRTS-PR v1} & 465/465 & 391/465 (84.09\%) & 0 & +0.1007\% & 2.25s & 44/50 & 59/125 \\
+\texttt{Tabu Search (TS)} & 465/465 & 304/465 (65.38\%) & 0 & +0.2294\% & 60.01s & 31/50 & 60/125 \\
+\texttt{Simulated Annealing (SA)} & 465/465 & 74/465 (15.91\%) & 0 & +7.4630\% & 60.01s & 13/50 & 0/125 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
+    \item \textbf{Dẫn đầu trên cả hai bộ chuẩn:} \texttt{ALNS-4VND-EP} đạt kết quả tốt nhất trên cả tỷ lệ khả thi và chất lượng nghiệm ($75/75$ tốt nhất trên bộ tự sinh, $463/465 \le$ BKS với TTB trung bình $1.35\text{s}$ trên bộ quốc tế).
+    \item \textbf{Nhóm bám đuổi và khoảng cách:} \texttt{GRTS-PR v2} là bộ giải thứ hai đạt $100\%$ khả thi ($540/540$), tăng thêm $+62$ bài $\le$ BKS so với \texttt{v1} nhờ cơ chế thích nghi cửa sổ rộng (đạt TTB $3.83\text{s}$, nhanh gấp $4.7\times$ \texttt{GVNS}, và thắng \texttt{GVNS} \textbf{15/54/6} trên 75 bài tự sinh), nhưng vẫn còn khoảng cách nhỏ trước \texttt{ALNS} trên miền cực rộng ($+1.17\%$ ở \texttt{n1000\_wide}, $116/125$ vs $125/125$ trên \texttt{SilvaUrrutia}).
+    \item \textbf{Nhóm cơ sở và chính xác:} \texttt{TS} đạt độ ổn định tốt hơn rõ rệt so với \texttt{SA} ($304/465$ vs $74/465 \le$ BKS); \texttt{Heuristic} và \texttt{Beam Search} có tốc độ dưới $0.4\text{s}$ nhưng mất khả thi khi $N \ge 500$ khung vừa/rộng; \texttt{CP-SAT} cho nghiệm tối ưu ở cỡ nhỏ và khung hẹp nhưng chạm ngưỡng $60\text{s}$ khi bài toán lớn.
+\end{itemize}
+
+\subsection{Đối sánh chuyên sâu 120s, kiểm chứng \texttt{CP-SAT} và biểu đồ hội tụ}
+
+Bảng~\ref{tab:bench_120s_quality} đối chiếu sâu bộ giải dẫn đầu \texttt{ALNS-4VND-EP} với \texttt{GVNS} và \texttt{OR-Tools GLS} trên máy trạm Apple M5 Pro ở ngân sách $120.0\text{s}$/bài (\texttt{-j 12}).
+
+\begin{table}[htbp]
+\centering
+\caption{Chất lượng nghiệm và TTB trên 465 bài quốc tế (vs BKS) và 75 bài tự sinh (vs Ref) ở ngân sách 120.0s/bài (Apple M5 Pro, \texttt{-j 12}, \texttt{seed = 42})}
 \label{tab:bench_120s_quality}
 \scriptsize
 \setlength{\tabcolsep}{1.8pt}
@@ -69,76 +147,56 @@ Bảng~\ref{tab:bench_120s_quality} tổng hợp chất lượng nghiệm và TT
 \par\vspace{2.5pt}\raggedright\scriptsize\textit{Ghi chú:} \texttt{C}=Closed (dummy sink), \texttt{O}=Open gốc; \texttt{S}=đối xứng, \texttt{A}=bất đối xứng. Trên \textbf{tập khả thi chung}: \texttt{SilvaUrrutia} ($n=26$): $0.0000\%$/$+0.0006\%$/$+1.5978\%$; \texttt{Gen N=10..500} ($n=44$): $-4.4881\%$/$-4.4879\%$/$-4.4275\%$; \texttt{Gen N=1000} (\texttt{ALNS}/\texttt{GVNS}, $n=10$): $-8.5310\%$/$-8.4475\%$.
 \end{table}
 
-\begin{itemize}[itemsep=2pt, topsep=2pt]
-    \item \textbf{465 bài quốc tế và đối đầu 540 bài:} \texttt{ALNS-4VND-EP} khả thi $465/465$, đạt $\le$ BKS ở $464/465$ bài ($0$ vi phạm qua trình kiểm chứng chính thức \cite{lopezibanez_repo}; duy nhất \texttt{n40w180.003} đạt $282$ so với $279$). Trên toàn bộ 540 bài, \texttt{ALNS-4VND-EP} thắng \texttt{GVNS} \textbf{23/516/1} ($5$ đối thủ bất khả thi, $18$ rẻ hơn) và thắng \texttt{OR-Tools GLS} \textbf{232/307/1} ($131$ đối thủ bất khả thi, $101$ rẻ hơn).
-    \item \textbf{Kết quả nổi bật:} Trên \texttt{AFG/rbg233.2}, \texttt{ALNS-4VND-EP} đạt $14{,}491$ (\texttt{TTB = 0.76s}), thấp hơn BKS $14{,}492$ (\texttt{CAHDBS2} \cite{lopezibanez_repo}) và khớp đúng cận dưới công bố $14{,}491$ của Baldacci et al.~\cite{baldacci2012} (\texttt{GVNS = 14,493}, \texttt{GLS = 14,691}). Trên \texttt{SilvaUrrutia/n400w300.001}, cả \texttt{ALNS} (\texttt{TTB = 0.38s}) và \texttt{GVNS} đạt $16{,}667$ so với mốc $16{,}672$ (chưa có cận dưới chứng minh tối ưu).
+\begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
+    \item \textbf{465 bài quốc tế và đối đầu 540 bài:} \texttt{ALNS-4VND-EP} khả thi $465/465$, đạt $\le$ BKS ở $464/465$ bài ($0$ vi phạm qua trình kiểm chứng chính thức~\cite{lopezibanez_repo}; duy nhất \texttt{n40w180.003} đạt $282$ so với $279$). Trên 540 bài, \texttt{ALNS-4VND-EP} thắng \texttt{GVNS} \textbf{23/516/1} ($5$ đối thủ bất khả thi, $18$ rẻ hơn) và thắng \texttt{OR-Tools GLS} \textbf{232/307/1} ($131$ đối thủ bất khả thi, $101$ rẻ hơn).
+    \item \textbf{Kết quả nổi bật:} Trên \texttt{AFG/rbg233.2}, \texttt{ALNS-4VND-EP} đạt $14{,}491$ (\texttt{TTB = 0.76s}), thấp hơn BKS $14{,}492$ (\texttt{CAHDBS2}~\cite{lopezibanez_repo}) và khớp đúng cận dưới công bố $14{,}491$ của Baldacci et al.~\cite{baldacci2012} (\texttt{GVNS = 14,493}, \texttt{GLS = 14,691}). Trên \texttt{SilvaUrrutia/n400w300.001}, cả \texttt{ALNS} (\texttt{TTB = 0.38s}) và \texttt{GVNS} đạt $16{,}667$ so với mốc $16{,}672$ (chưa có cận dưới chứng minh tối ưu).
     \item \textbf{75 bài tự sinh và Peak RAM:} Tại $N=1{,}000$, chỉ \texttt{ALNS-4VND-EP} giải đủ $15/15$ (\texttt{GVNS}: $10/15$, \texttt{GLS}: $0/15$). Bộ nhớ đỉnh của \texttt{ALNS} ($2.73\text{--}8.97\text{ MB}$) cao hơn nhẹ so với \texttt{GVNS} ($1.98\text{--}6.80\text{ MB}$) do lưu ma trận tương thích $O(N^2)$, nhưng thấp hơn $14.5\times\text{--}17.9\times$ so với tiến trình Python \texttt{OR-Tools GLS} ($48.25\text{--}130.05\text{ MB}$, chủ yếu do chi phí runtime Python).
 \end{itemize}
 
-\subsection{So sánh tổng hợp với các thuật toán heuristic và metaheuristic khác (60s)}
-
-Để đối chiếu công bằng giữa nhiều hướng tiếp cận trong cùng nhóm, Bảng~\ref{tab:unified_gen75} và Bảng~\ref{tab:unified_lit465} tổng hợp kết quả chạy thống nhất trên cùng cấu hình \textbf{Google Colab Pro} (\texttt{AMD EPYC 7B12}, \texttt{g++ 13.3.0 -O3}, \texttt{seed = 42}, $60.0\text{s}$/bài).
+Trên $75$ bài tự sinh ở ngân sách $60\text{s}$ (Apple M5 Pro), \texttt{OR-Tools CP-SAT} (mô hình ở Mục~\ref{subsec:cp_model}) chứng minh \textbf{\texttt{OPTIMAL} trên 38 bài}, tìm được nghiệm \texttt{FEASIBLE} ở 7 bài và không tìm ra nghiệm ở 30 bài. Bảng~\ref{tab:cpsat_38} xác nhận \texttt{ALNS-4VND-EP} khớp chính xác $38/38$ nghiệm tối ưu toàn cục (Avg TTB $0.0004\text{s}$). Hình~\ref{fig:convergence}--\ref{fig:scalability} minh họa riêng hành vi hội tụ theo thời gian thực và khả năng mở rộng của bộ giải mạnh nhất \texttt{ALNS-4VND-EP} so với baseline kinh điển \texttt{GVNS} từ $N=10$ đến $1{,}000$.
 
 \begin{table}[htbp]
 \centering
-\caption{So sánh 10 bộ giải trên 75 bài Open-TSPTW tự sinh ($N \le 1{,}000$, Colab Pro, 60s; \texttt{Beam}: 10s)}
-\label{tab:unified_gen75}
+\caption{Đối chiếu trên 38 bài tự sinh được \texttt{OR-Tools CP-SAT} chứng minh \texttt{OPTIMAL} (60.0s, Apple M5 Pro)}
+\label{tab:cpsat_38}
 \scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\resizebox{\textwidth}{!}{%
+\setlength{\tabcolsep}{4pt}
+\resizebox{0.92\textwidth}{!}{%
 \begin{tabular}{@{}l c c c c c@{}}
 \toprule
 \rowcolor{tablehead}
-\textbf{Thuật toán} & \textbf{Khả thi (/75)} & \textbf{Đạt Best/Opt} & \textbf{Avg Gap (\%)} & \textbf{Avg TTB (s)} & \textbf{$N=1{,}000$ (\texttt{med} $\cdot$ \texttt{wide})} \\
+\textbf{Nhóm kích thước} & \textbf{Bài \texttt{OPTIMAL}} & \textbf{Khớp \texttt{ALNS}} & \textbf{\texttt{CP-SAT} Avg (Max) Time} & \textbf{\texttt{ALNS} Avg (Max) TTB} & \textbf{Gap \%} \\
+\midrule
+$N=10$ (\texttt{small}) & 10 & \textbf{10/10} & 0.78s (0.79s) & 0.0001s (0.0001s) & 0.0000\% \\
+$N=20$ (\texttt{small}) & 10 & \textbf{10/10} & 0.50s (0.79s) & 0.0001s (0.0001s) & 0.0000\% \\
+$N=50$ (\texttt{small}) & 9 & \textbf{9/9} & 2.33s (14.40s) & 0.0006s (0.0044s) & 0.0000\% \\
+$N=200$ (\texttt{tight}) & 5 & \textbf{5/5} & 0.73s (0.85s) & 0.0003s (0.0004s) & 0.0000\% \\
+$N=500$ (\texttt{tight}) & 4 & \textbf{4/4} & 25.33s (50.68s) & 0.0016s (0.0027s) & 0.0000\% \\
 \midrule
 \rowcolor{accentbg}
-\textbf{\texttt{ALNS-4VND-EP}} & \textbf{75/75 (100.0\%)} & \textbf{75/75 (100.0\%)} & \textbf{0.000\%} & 5.83s & \textbf{5/5 $\cdot$ 5/5} \\
-\texttt{GRTS-PR v2} & \textbf{75/75 (100.0\%)} & 57/75 (76.0\%) & +0.088\% & 12.96s & 5/5 $\cdot$ 5/5 \\
-\texttt{GVNS} & 68/75 (90.7\%) & 58/75 (77.3\%) & +0.048\% & 3.57s & 3/5 $\cdot$ 1/5 \\
-\texttt{GRTS-PR v1} & \textbf{75/75 (100.0\%)} & 54/75 (72.0\%) & +0.321\% & 4.89s & 5/5 $\cdot$ 5/5 \\
-\texttt{Tabu Search (TS)} & 72/75 (96.0\%) & 52/75 (69.3\%) & +0.256\% & 60.04s & 5/5 $\cdot$ 2/5 \\
-\texttt{Simulated Annealing (SA)} & 62/75 (82.7\%) & 35/75 (46.7\%) & +1.854\% & 60.03s & 0/5 $\cdot$ 0/5 \\
-\texttt{Heuristic} & 62/75 (82.7\%) & 25/75 (33.3\%) & +2.149\% & 0.39s & 0/5 $\cdot$ 0/5 \\
-\texttt{Beam Search (w=256)} & 45/75 (60.0\%) & 40/75 (53.3\%) & +0.312\% & 0.03s & 0/5 $\cdot$ 0/5 \\
-\texttt{Beam Search (w=64)} & 41/75 (54.7\%) & 40/75 (53.3\%) & +0.002\% & 0.02s & 0/5 $\cdot$ 0/5 \\
-\texttt{OR-Tools CP-SAT} & 43/75 (57.3\%) & 36/75 (48.0\%) & +0.219\% & 14.43s & 0/5 $\cdot$ 0/5 \\
+\textbf{Tổng hợp 38 bài} & \textbf{38} & \textbf{38/38 (0 lệch)} & \textbf{3.65s (50.68s)} & \textbf{0.0004s (0.0044s)} & \textbf{0.0000\%} \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-\begin{table}[htbp]
-\centering
-\caption{So sánh 6 metaheuristic trên 465 bài chuẩn quốc tế (Colab Pro, 60.0s/bài, \texttt{seed = 42})}
-\label{tab:unified_lit465}
-\scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}l c c c c c c c@{}}
-\toprule
-\rowcolor{tablehead}
-\textbf{Thuật toán} & \textbf{Khả thi (/465)} & \textbf{$\le$ BKS (Tỷ lệ)} & \textbf{Beat} & \textbf{Avg Gap (\%)} & \textbf{Avg TTB (s)} & \textbf{\texttt{AFG} (/50)} & \textbf{\texttt{SilvaUrrutia} (/125)} \\
-\midrule
-\rowcolor{accentbg}
-\textbf{\texttt{ALNS-4VND-EP}} & 465/465 & \textbf{463/465 (99.57\%)} & 1 & \textbf{0.0000\%} & \textbf{1.35s} & \textbf{48/50} & \textbf{125/125} \\
-\texttt{GVNS} & 465/465 & 456/465 (98.06\%) & 1 & +0.0016\% & 17.86s & 47/50 & 119/125 \\
-\texttt{GRTS-PR v2} & 465/465 & 453/465 (97.42\%) & 1 & +0.0031\% & 3.83s & 47/50 & 116/125 \\
-\texttt{GRTS-PR v1} & 465/465 & 391/465 (84.09\%) & 0 & +0.1007\% & 2.25s & 44/50 & 59/125 \\
-\texttt{Tabu Search (TS)} & 465/465 & 304/465 (65.38\%) & 0 & +0.2294\% & 60.01s & 31/50 & 60/125 \\
-\texttt{Simulated Annealing (SA)} & 465/465 & 74/465 (15.91\%) & 0 & +7.4630\% & 60.01s & 13/50 & 0/125 \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.86\textwidth]{figures/fig1_convergence.png}
+    \caption{Quỹ đạo hội tụ theo thời gian thực giữa \texttt{ALNS-4VND-EP} và \texttt{GVNS} trên bài khung rộng $N=200\text{--}1000$ (60s)}
+    \label{fig:convergence}
+\end{figure}
 
-\begin{itemize}[itemsep=1.5pt, topsep=2pt]
-    \item \textbf{Dẫn đầu trên cả hai bộ chuẩn:} \texttt{ALNS-4VND-EP} xếp hạng \#1 tuyệt đối về cả tỷ lệ khả thi lẫn chất lượng nghiệm ($75/75$ tốt nhất trên bộ tự sinh, $463/465 \le$ BKS với TTB trung bình $1.35\text{s}$ trên bộ quốc tế).
-    \item \textbf{Nhóm bám đuổi và khoảng cách:} \texttt{GRTS-PR v2} là bộ giải thứ hai đạt $100\%$ khả thi ($540/540$), tăng thêm $+62$ bài $\le$ BKS so với \texttt{v1} nhờ cơ chế thích nghi cửa sổ rộng (đạt TTB $3.83\text{s}$, nhanh gấp $4.7\times$ \texttt{GVNS}, và thắng \texttt{GVNS} \textbf{15/54/6} trên 75 bài tự sinh), nhưng vẫn còn khoảng cách nhỏ trước \texttt{ALNS} trên miền cực rộng ($+1.17\%$ ở \texttt{n1000\_wide}, $116/125$ vs $125/125$ trên \texttt{SilvaUrrutia}); \texttt{TS}, \texttt{SA}, \texttt{Heuristic} và \texttt{Beam Search} tụt rõ khi quy mô tăng hoặc khung thời gian mở rộng (\texttt{SA} đạt $0/125$ BKS trên \texttt{SilvaUrrutia}, Gap trung bình $+7.46\%$).
-\end{itemize}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.86\textwidth]{figures/fig3_scalability.png}
+    \caption{Tỷ lệ khả thi từ $N=10 \to 1000$ (75 bài tự sinh) và tỷ lệ chạm BKS trên \texttt{SilvaUrrutia} (60s)}
+    \label{fig:scalability}
+\end{figure}
 
-\subsection{Nghiên cứu loại trừ và phân tích nâng cấp thuật toán \texttt{GRTS-PR} (\texttt{V1} $\to$ \texttt{V6}, \texttt{v1} $\to$ \texttt{v2})}
+\subsection{Phân tích đóng góp thành phần và nâng cấp \texttt{GRTS-PR} (\texttt{V1} $\to$ \texttt{V6}, \texttt{v1} $\to$ \texttt{v2})}
 
-Bảng~\ref{tab:grts_ablation_v1_v5} và Bảng~\ref{tab:grts_move_strategy} phân tích đóng góp từng thành phần kiến trúc từ \texttt{V1} đến \texttt{V5} (ngân sách ngắn 1--12s) và hiệu năng bốn chiến lược quét láng giềng. Tiếp đó, Bảng~\ref{tab:grts_v1_v2} tổng hợp bước nhảy chất lượng từ \texttt{GRTS-PR v1} lên \texttt{GRTS-PR v2} trên toàn bộ 540 bài chuẩn tại môi trường \textbf{Google Colab Pro} (60.0s/bài).
+Bảng~\ref{tab:grts_ablation_v1_v5} và Bảng~\ref{tab:grts_move_strategy} phân tích đóng góp từng thành phần kiến trúc từ \texttt{V1} đến \texttt{V5} (ngân sách ngắn 1--12s) và hiệu năng bốn chiến lược quét láng giềng. Tiếp đó, Bảng~\ref{tab:grts_v1_v2} tổng hợp bước nhảy chất lượng từ \texttt{GRTS-PR v1} lên \texttt{GRTS-PR v2} trên toàn bộ $540$ bài chuẩn tại môi trường Google Colab Pro ($60.0\text{s}$/bài).
 
 \begin{table}[htbp]
 \centering
@@ -213,51 +271,8 @@ Bảng~\ref{tab:grts_ablation_v1_v5} và Bảng~\ref{tab:grts_move_strategy} ph�
 }
 \end{table}
 
-\begin{itemize}[itemsep=2pt, topsep=2pt]
-    \item \textbf{Đóng góp từng tầng và lập lịch \texttt{Token-Ring}:} Từ Bảng~\ref{tab:grts_ablation_v1_v5}, đại số Time-Warp (\texttt{V2}) tăng tốc vòng lặp $3.4\times$; tìm kiếm hạt kết hợp dao động chiến lược (\texttt{V3}) mở khóa thông lượng $112\times$ ($1{,}963.2$ vòng) và đạt $9/10$ khả thi; bổ sung Zobrist Reactive TS và đa dạng hóa dài hạn (\texttt{V4}) hoàn tất $10/10$ khả thi (giải được \texttt{n1000\_wide\_01}), còn Path Relinking và Ejection Chain (\texttt{V5}) rút tiếp chi phí bài này từ $49{,}335$ xuống $49{,}042$. Trên Bảng~\ref{tab:grts_move_strategy}, \texttt{V6\_TokenRing} đạt thông lượng cao nhất ($1{,}243.1$ vòng/bài, gấp $2.3\times$ \texttt{V6\_Union}) và giữ vững $3/3$ khả thi tại $N=1{,}000$ (trong khi \texttt{V6\_RoundRobin} trượt \texttt{n1000\_wide\_02} do bị ép đổi họ láng giềng giữa chừng).
-    \item \textbf{Hiệu quả nâng cấp cửa sổ rộng (\texttt{v1} $\to$ \texttt{v2}):} Tổng số bài khớp/vượt BKS trên 465 bài quốc tế tăng thêm \textbf{+62 bài} ($391 \to 453/465$), độ lệch trung bình giảm \textbf{32.5$\times$} (từ $+0.1007\%$ xuống $+0.0031\%$) và vượt BKS công bố trên \texttt{n400w300.001} ($16{,}667 < 16{,}672$). Riêng trên \texttt{SilvaUrrutia}, tỷ lệ đạt BKS tăng $59 \to 116/125$ (\texttt{w100}: $25/25$; \texttt{w200}: $16\to 25/25$; \texttt{w300}: $13\to 24/25$; \texttt{w400}: $3\to 22/25$, vượt \texttt{GVNS} $21/25$; \texttt{w500}: $2\to 20/25$). Trên 75 bài tự sinh, \texttt{GRTS-PR v2} cải thiện $20$ bài so với \texttt{v1} (tập trung ở nhóm \texttt{wide}) và thu hẹp khoảng cách chi phí trung bình với \texttt{ALNS} từ $+0.48\%$ xuống chỉ còn $+0.15\%$.
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt, topsep=2pt]
+    \item \textbf{Đóng góp từng tầng và lập lịch \texttt{Token-Ring}:} Từ Bảng~\ref{tab:grts_ablation_v1_v5}, đại số Time-Warp (\texttt{V2}) tăng tốc vòng lặp $3.4\times$; tìm kiếm hạt kết hợp dao động chiến lược (\texttt{V3}) tăng thông lượng lên $112\times$ ($1{,}963.2$ vòng) và đạt $9/10$ khả thi; bổ sung Zobrist Reactive TS và đa dạng hóa dài hạn (\texttt{V4}) hoàn tất $10/10$ khả thi (giải được \texttt{n1000\_wide\_01}), còn Path Relinking và Ejection Chain (\texttt{V5}) rút tiếp chi phí bài này từ $49{,}335$ xuống $49{,}042$. Trên Bảng~\ref{tab:grts_move_strategy}, \texttt{V6\_TokenRing} đạt thông lượng cao nhất ($1{,}243.1$ vòng/bài, gấp $2.3\times$ \texttt{V6\_Union}) và giữ vững $3/3$ khả thi tại $N=1{,}000$ (trong khi \texttt{V6\_RoundRobin} trượt \texttt{n1000\_wide\_02} do bị ép đổi họ láng giềng giữa chừng).
+    \item \textbf{Hiệu quả nâng cấp cửa sổ rộng (\texttt{v1} $\to$ \texttt{v2}):} Tổng số bài khớp/vượt BKS trên $465$ bài quốc tế tăng thêm \textbf{+62 bài} ($391 \to 453/465$), độ lệch trung bình giảm \textbf{32.5$\times$} (từ $+0.1007\%$ xuống $+0.0031\%$) và vượt BKS công bố trên \texttt{n400w300.001} ($16{,}667 < 16{,}672$). Riêng trên \texttt{SilvaUrrutia}, tỷ lệ đạt BKS tăng $59 \to 116/125$ (\texttt{w100}: $25/25$; \texttt{w200}: $16\to 25/25$; \texttt{w300}: $13\to 24/25$; \texttt{w400}: $3\to 22/25$, vượt \texttt{GVNS} $21/25$; \texttt{w500}: $2\to 20/25$). Trên $75$ bài tự sinh, \texttt{GRTS-PR v2} cải thiện $20$ bài so với \texttt{v1} (tập trung ở nhóm \texttt{wide}) và thu hẹp khoảng cách chi phí trung bình với \texttt{ALNS} từ $+0.48\%$ xuống chỉ còn $+0.15\%$.
     \item \textbf{Đánh giá tổng hợp ưu/nhược điểm:} \texttt{GRTS-PR v2} đạt \textbf{100\% khả thi} ($540/540$) và hội tụ nhanh gấp \textbf{4.7$\times$} so với \texttt{GVNS} ($\mathrm{Avg\ TTB} = 3.83\text{s}$ vs $17.86\text{s}$, riêng \texttt{AFG} là $2.34\text{s}$ vs $52.18\text{s}$). Tuy nhiên ở miền cực rộng quy mô lớn (\texttt{n1000\_wide} và \texttt{w500}), quỹ đạo tìm kiếm đơn điểm vẫn chịu khoảng cách nhỏ trước cơ chế quần thể của \texttt{ALNS-4VND-EP}, đồng thời chi phí dựng lại \texttt{RouteTimeWarpIndex} $O(N)$ sau mỗi nước đi làm giảm thông lượng tại $N=1{,}000$.
 \end{itemize}
-
-\subsection{Đối chiếu với \texttt{CP-SAT} (60s) và khả năng mở rộng}
-
-Trên 75 bài tự sinh ở ngân sách $60\text{s}$, \texttt{OR-Tools CP-SAT} (mô hình ở Mục~\ref{subsec:cp_model}) chứng minh \textbf{\texttt{OPTIMAL} trên 38 bài}, tìm được nghiệm \texttt{FEASIBLE} ở 7 bài và không tìm ra nghiệm ở 30 bài (khung rộng $N\ge 200$ hoặc $N=1{,}000$). Bảng~\ref{tab:cpsat_38} xác nhận \texttt{ALNS-4VND-EP} khớp chính xác $38/38$ nghiệm tối ưu toàn cục (Avg TTB $0.0004\text{s}$), dù cần lưu ý 38 bài này là tập con dễ nhất nên không suy rộng sang 37 bài còn lại. Hình~\ref{fig:convergence}--\ref{fig:scalability} minh họa tốc độ hội tụ và khả năng mở rộng từ $N=10$ đến $1{,}000$.
-
-\begin{table}[htbp]
-\centering
-\caption{Đối chiếu trên 38 bài tự sinh được \texttt{OR-Tools CP-SAT} chứng minh \texttt{OPTIMAL} (60s)}
-\label{tab:cpsat_38}
-\scriptsize
-\setlength{\tabcolsep}{4pt}
-\resizebox{0.92\textwidth}{!}{%
-\begin{tabular}{@{}l c c c c c@{}}
-\toprule
-\rowcolor{tablehead}
-\textbf{Nhóm kích thước} & \textbf{Bài \texttt{OPTIMAL}} & \textbf{Khớp \texttt{ALNS}} & \textbf{\texttt{CP-SAT} Avg (Max) Time} & \textbf{\texttt{ALNS} Avg (Max) TTB} & \textbf{Gap \%} \\
-\midrule
-$N=10$ (\texttt{small}) & 10 & \textbf{10/10} & 0.78s (0.79s) & 0.0001s (0.0001s) & 0.0000\% \\
-$N=20$ (\texttt{small}) & 10 & \textbf{10/10} & 0.50s (0.79s) & 0.0001s (0.0001s) & 0.0000\% \\
-$N=50$ (\texttt{small}) & 9 & \textbf{9/9} & 2.33s (14.40s) & 0.0006s (0.0044s) & 0.0000\% \\
-$N=200$ (\texttt{tight}) & 5 & \textbf{5/5} & 0.73s (0.85s) & 0.0003s (0.0004s) & 0.0000\% \\
-$N=500$ (\texttt{tight}) & 4 & \textbf{4/4} & 25.33s (50.68s) & 0.0016s (0.0027s) & 0.0000\% \\
-\midrule
-\rowcolor{accentbg}
-\textbf{Tổng hợp 38 bài} & \textbf{38} & \textbf{38/38 (0 lệch)} & \textbf{3.65s (50.68s)} & \textbf{0.0004s (0.0044s)} & \textbf{0.0000\%} \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.86\textwidth]{figures/fig1_convergence.png}
-    \caption{Quỹ đạo hội tụ theo thời gian thực giữa \texttt{ALNS-4VND-EP} và \texttt{GVNS} trên bài khung rộng $N=200\text{--}1000$ (60s)}
-    \label{fig:convergence}
-\end{figure}
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.86\textwidth]{figures/fig3_scalability.png}
-    \caption{Tỷ lệ khả thi từ $N=10 \to 1000$ (75 bài tự sinh) và tỷ lệ chạm BKS trên \texttt{SilvaUrrutia} (60s)}
-    \label{fig:scalability}
-\end{figure}

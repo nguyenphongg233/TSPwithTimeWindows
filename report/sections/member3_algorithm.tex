@@ -1,4 +1,4 @@
-\section{Thiết kế kỹ thuật thuật toán \texttt{GRTS-PR}}
+\section{Thiết kế thuật toán \texttt{GRTS-PR}}
 \label{sec:member3_algorithm}
 
 Thuật toán \textbf{\texttt{GRTS-PR}} (\textit{Granular Reactive Tabu Search with Path Relinking}) được cài đặt bằng C++20 đơn luồng (\texttt{-O3}), trình bày theo đúng thứ tự thực thi từ kiến trúc tổng thể và tiền xử lý, khởi tạo và phục hồi khả thi Pha~1, đại số đánh giá nhanh \textit{Time-Warp Monoid} cùng lập lịch \texttt{Token-Ring}, cho tới bộ nhớ phản ứng, liên kết đường và nâng cấp thích nghi cửa sổ rộng (\texttt{v1} $\to$ \texttt{v2}).
@@ -91,13 +91,13 @@ Trong $O(N^2)$ thời gian và bộ nhớ một lần duy nhất, lớp \texttt{
 \subsection{Đại số Monoid Time-Warp, \texttt{RouteTimeWarpIndex} và lập lịch \texttt{Token-Ring}}
 
 \paragraph{Đại số Monoid Time-Warp (\texttt{SegmentSummary}):}
-Áp dụng kỹ thuật \textit{Time-Warp Monoid} \cite{nagata2010,vidal2013} cho bài toán tuyến mở, mỗi đoạn con $\sigma$ được tóm tắt bởi bộ bất biến $(\mathrm{first}, \mathrm{last}, C, D, TW, E, L)$: kho $0$ có $(0,0,0,0)$ và khách hàng $u$ có $(s_u, 0, e_u, l_u - s_u)$. Khi ghép đoạn $A$ theo sau bởi $B$ qua cạnh $t = t_{A.\mathrm{last}, B.\mathrm{first}}$, phép nối kết hợp $O(1)$ (\texttt{concatSegments}) tính theo:
+Áp dụng kỹ thuật \textit{Time-Warp Monoid} \cite{nagata2010,vidal2013} cho bài toán tuyến mở, mỗi đoạn con $\sigma$ được tóm tắt bởi bộ bảy giá trị $(\mathrm{first},\allowbreak \mathrm{last}, C, D, TW, E, L)$: kho $0$ có $(0,0,0,0)$ và khách hàng $u$ có $(s_u, 0, e_u, l_u - s_u)$. Khi ghép đoạn $A$ theo sau bởi $B$ qua cạnh $t = t_{A.\mathrm{last}, B.\mathrm{first}}$, phép nối kết hợp $O(1)$ (\texttt{concatSegments}) tính theo:
 \begin{equation}
 \label{eq:tw_monoid}
 \begin{aligned}
     \Delta &= D_A - TW_A + t, \quad
-    \Delta_{WT} = \max(0, E_B - L_A - \Delta), \quad
-    \Delta_{TW} = \max(0, E_A + \Delta - L_B), \\
+    \Delta_{WT} = \max(0, E_B - L_A - \Delta), \\
+    \Delta_{TW} &= \max(0, E_A + \Delta - L_B), \\
     C_{A \oplus B} &= C_A + C_B + t, \qquad
     D_{A \oplus B} = D_A + D_B + t + \Delta_{WT}, \\
     TW_{A \oplus B} &= TW_A + TW_B + \Delta_{TW}, \\
@@ -108,7 +108,7 @@ Trong $O(N^2)$ thời gian và bộ nhớ một lần duy nhất, lớp \texttt{
 Nhờ tính kết hợp $(A \oplus B) \oplus C = A \oplus (B \oplus C)$, một tuyến $\pi$ khả thi khi và chỉ khi $TW(\pi) = 0$.
 
 \paragraph{Chỉ mục \texttt{RouteTimeWarpIndex} và cắt tỉa cận dưới $O(1)$:}
-Sau mỗi nước đi được chấp nhận, \texttt{RouteTimeWarpIndex::build} dựng lại trong $O(N)$: các mảng tiền tố \texttt{pref}, hậu tố \texttt{suff} và khối ngắn 2--3 nút xuôi/ngược (\texttt{block2/3}, \texttt{revBlock2/3}) truy xuất $O(1)$, kết hợp \textbf{Segment Tree lặp} (khoảng 160~KB tại $N=1{,}000$) cho phép truy vấn đoạn bất kỳ \texttt{queryFwd} và \texttt{queryRev} trong $O(\log N)$ để xử lý chính xác ma trận bất đối xứng. Đồng thời, hai mảng cộng dồn chi phí \texttt{fwdCostPref} và \texttt{revCostPref} cho phép \texttt{eval*CostO1} tính đúng $C(\pi')$ (và cận dưới Time-Warp) trong $O(1)$, loại bỏ không mất nghiệm các ứng viên tệ trước khi chạm vào Segment Tree.
+Sau mỗi nước đi được chấp nhận, \texttt{RouteTimeWarpIndex::build} dựng lại trong $O(N)$: các mảng tiền tố \texttt{pref}, hậu tố \texttt{suff} và khối ngắn 2--3 nút xuôi/ngược (\texttt{block2/3}, \texttt{revBlock2/3}) truy xuất $O(1)$, kết hợp \textbf{Segment Tree lặp} (khoảng 160~KB tại $N=1{,}000$) cho phép truy vấn đoạn bất kỳ \texttt{queryFwd} và \texttt{queryRev} trong $O(\log N)$ để xử lý chính xác ma trận bất đối xứng. Đồng thời, hai mảng cộng dồn chi phí \texttt{fwdCostPref} và \texttt{revCostPref} cho phép tính đúng $C(\pi')$ (và cận dưới Time-Warp) trong $O(1)$, loại bỏ không mất nghiệm các ứng viên tệ trước khi chạm vào Segment Tree.
 
 \paragraph{Năm họ láng giềng theo lập lịch \texttt{Token-Ring}:}
 Thay vì quét cả 5 họ láng giềng ở mọi vòng (\texttt{Union}) hoặc đổi cứng sau một số vòng cố định (\texttt{Round-Robin}), Pha~2 áp dụng cơ chế \textbf{\texttt{Token-Ring}}: tập trung khai thác một họ tới khi không cải thiện $f_{\alpha}$ qua \texttt{patience} vòng liên tiếp mới chuyển sang họ kế tiếp gồm: (1)~\texttt{Relocate} (\texttt{patience}=14); (2)~\texttt{2-Opt} \cite{lin1965} (12); (3)~\texttt{Or-Opt(2,3)} \cite{or1976} (7); (4)~\texttt{RevOr-Opt(2,3)} (7); (5)~\texttt{Swap} (7). Về độ phức tạp, tiền xử lý tốn $O(N^2)$ một lần, dựng lại chỉ mục tốn $O(N)$ mỗi bước chấp nhận, và mỗi vòng quét hạt với kích thước ứng viên $K_{\text{act}}$ có cận trên $O(N K_{\text{act}} \log N)$ nhưng phần lớn bị chặn sớm ở tầng lọc $O(1)$.
@@ -119,7 +119,7 @@ Thay vì quét cả 5 họ láng giềng ở mọi vòng (\texttt{Union}) hoặc
 \begin{itemize}[itemsep=1.5pt, topsep=2pt]
     \item \textbf{Cấm theo cạnh và Khát vọng:} Các cung bị phá trong \texttt{m.removed} bị cấm tái chèn trong \texttt{currentTenure} vòng (\texttt{tabuUntil[u][v]}); \textit{Aspiration Criterion} cho phép vượt rào nếu lập kỷ lục khả thi mới hoặc giảm \texttt{bestMinTW\_}.
     \item \textbf{Reactive TS dùng Zobrist 64-bit \cite{zobrist1970,battiti1994}:} Mã băm toàn tuyến $H(\pi)$ cập nhật $O(1)$ qua phép XOR cạnh vào/ra; khi phát hiện lặp chu trình ngắn $\le \max(80, 4\theta_{\max})$, tự tăng tenure $\times 1.25$ (trần $\max(45, \lfloor 3.5\sqrt{N}\rceil)$), giảm $\times 0.90$ khi không lặp và kích hoạt Escape nếu lặp 5 chu trình liên tiếp.
-    \item \textbf{Dao động chiến lược và Liên kết đường:} Trọng số phạt giảm $\alpha \gets \max(\alpha_{\min}, \alpha/(1+\delta))$ khi $TW=0$ và tăng $\alpha \gets \min(\alpha_{\max}, \alpha(1+\delta))$ khi $TW>0$ ($\delta=0.15$). Khi trì trệ nhẹ (\texttt{ejectPeriod} $= 140/70/45$), thuật toán nới $K_{\text{act}}$ trong 12 vòng và thử \textit{2-Step Ejection Chain}. Khi trì trệ sâu (\texttt{prThreshold}), phiên bản \texttt{v1} chạy \textbf{Path Relinking} \cite{glover1997} giữa cặp nghiệm trong \texttt{EliteSet} (lưu tối đa 12 nghiệm khả thi khác biệt tối thiểu $3\%$ cạnh theo \textit{Broken-Pairs}) kèm làm mịn Tabu ngắn, hoặc nhảy \textit{Low-Warp Double-Bridge} (\texttt{maxSpan} $= 44$).
+    \item \textbf{Dao động chiến lược và Liên kết đường:} Trọng số phạt giảm $\alpha \gets \max(\alpha_{\min},\allowbreak \alpha/(1+\delta))$ khi $TW=0$ và tăng $\alpha \gets \min(\alpha_{\max},\allowbreak \alpha(1+\delta))$ khi $TW>0$ ($\delta=0.15$). Khi trì trệ nhẹ (\texttt{ejectPeriod} $= 140/70/45$), thuật toán nới $K_{\text{act}}$ trong 12 vòng và thử \textit{2-Step Ejection Chain}. Khi trì trệ sâu (\texttt{prThreshold}), phiên bản \texttt{v1} chạy \textbf{Path Relinking} \cite{glover1997} giữa cặp nghiệm trong \texttt{EliteSet} (lưu tối đa 12 nghiệm khả thi khác biệt tối thiểu $3\%$ cạnh theo \textit{Broken-Pairs}) kèm làm mịn Tabu ngắn, hoặc nhảy \textit{Low-Warp Double-Bridge} (\texttt{maxSpan} $= 44$).
 \end{itemize}
 
 \paragraph{Nút thắt của \texttt{v1} và 3 nâng cấp thích nghi Pha~2 trên \texttt{GRTS-PR v2}:}
@@ -130,7 +130,29 @@ Dù \texttt{GRTS-PR v1} giải tốt bài toán cỡ lớn khả thi $75/75$ và
     \item \textbf{Luân phiên 3 chế độ khi trì trệ sâu (\texttt{deepStagCount mod 3}):} Chế độ~1 gọi \textbf{\texttt{Savelsbergh O(1) Destroy-Repair Kick}} phá $q \in [6, 40]$ nút ($50\%$ \textit{Segment Removal}, $50\%$ \textit{Related/Shaw Removal} \cite{shaw1998}) rồi tái xây dựng bằng kiểm tra khả thi đuôi $O(1)$ \texttt{maxLatestStart} \cite{savelsbergh1985} kết hợp \textit{2-Regret} ($60\%$) \cite{potvin1993} và \textit{Noisy-Greedy} ($40\%$, nhiễu $\pm 3\%\bar{t}$); chế độ~2 chạy \textit{Path Relinking} + làm mịn Tabu ngắn; chế độ~0 rút từ kỷ lục hoặc \texttt{EliteSet} để nhảy \textit{Wide Double-Bridge}.
 \end{enumerate}
 
-Chi tiết cấu hình tham số mặc định (\texttt{TabuConfig}), kiểm thử đơn vị \texttt{tabu\_test}, nghiên cứu loại trừ \texttt{V1} $\to$ \texttt{V6} và đối chứng \texttt{v1} $\to$ \texttt{v2} trên 540 bài toán được trình bày tập trung tại Mục~\ref{sec:experiments} (Bảng~\ref{tab:grts_params}, Bảng~\ref{tab:unified_gen75}--\ref{tab:grts_v1_v2}).
+\paragraph{Cài đặt và cấu hình tham số \texttt{GRTS-PR}:}
+Bộ giải thiết kế theo 6 cấu hình bật/tắt thành phần (\texttt{V1}--\texttt{V6}) để kiểm chứng đóng góp từng thành phần, tái sử dụng bộ đệm tĩnh tránh cấp phát động trong vòng lặp nóng, và đã qua bộ kiểm thử đơn vị \texttt{tabu\_test} trong \texttt{CTest}. Bảng~\ref{tab:grts_params} tổng hợp các tham số mặc định của \texttt{GRTS-PR v2} (\texttt{presetV6}); kết quả thực nghiệm đối sánh và phân tích nâng cấp \texttt{V1} $\to$ \texttt{V6}, \texttt{v1} $\to$ \texttt{v2} được tổng hợp tại Chương~\ref{sec:experiments}.
+
+\begin{table}[htbp]
+\centering
+\caption{Tổng hợp tham số cấu hình mặc định của \texttt{GRTS-PR v2} (\texttt{TabuConfig})}
+\label{tab:grts_params}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}p{3.95cm} p{4.25cm} X@{}}
+\toprule
+\rowcolor{tablehead}
+\textbf{Tham số} & \textbf{Giá trị mặc định} & \textbf{Vai trò điều khiển} \\
+\midrule
+Độ hạt $K$ (Pha 1 / Pha 2) & $28/64$ (nới tới $80/140$ nếu $N\le 450$, $52/112$ nếu $N>450$) & Giới hạn láng giềng theo điểm không-thời gian (\texttt{widthRatio} $>3.5$). \\
+Phạt Time-Warp ($\alpha, \delta$) & $\alpha_0 = 8\bar{t}$, $\alpha \in [0.25\bar{t}, 5000\bar{t}]$, $\delta = 0.15$ & Dao động chiến lược quanh biên miền khả thi. \\
+Reactive Tabu Tenure $\theta$ & $[7,\, \max(45, \lfloor 3.5\sqrt{N}\rceil)]$; $\times 1.25 / \times 0.90$; $L_{\text{esc}}=5$ & Chống lặp chu trình qua băm Zobrist 64-bit \cite{battiti1994,zobrist1970}. \\
+Đa dạng hóa dài hạn ($\lambda_{\text{div}}$) & $0.015$ & Phạt tần suất cung thêm mới đối với nước đi không cải thiện. \\
+Lập lịch \texttt{Token-Ring} & \texttt{patience} $= \{14, 12, 7, 7, 7\}$ (Pha 1: $6$) & Xoay vòng 5 họ láng giềng theo ngưỡng trì trệ cục bộ. \\
+\texttt{EliteSet} \& \textit{Path Relinking} & Sức chứa $12$; khác biệt $\ge 3\%$; $\mathrm{prThreshold}=300/150/90$ & Lưu đa dạng hố cực tiểu và dẫn hướng liên kết đường \cite{glover1997}. \\
+\textit{Destroy-Repair} \& \textit{Double-Bridge} & $q \in [6, 40]$ ($60\%$ 2-Regret / $40\%$ Noisy); \texttt{maxSpan} $\le 144$ & Phá cực tiểu rộng ở Pha 2 qua kiểm tra đuôi $O(1)$ \cite{savelsbergh1985}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \begin{algorithm}[htbp]
 \caption{Vòng lặp chính của thuật toán \texttt{GRTS-PR v2} (\texttt{TabuSolver::solve})}

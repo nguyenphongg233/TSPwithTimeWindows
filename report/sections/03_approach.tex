@@ -1,6 +1,6 @@
-\section{Thiết kế kỹ thuật thuật toán \texttt{ALNS-4VND-EP}}
+\section{Thiết kế thuật toán \texttt{ALNS-4VND-EP}}
 
-Thuật toán \textbf{\texttt{ALNS-4VND-EP}} được cài đặt bằng C++20 đơn luồng (\texttt{-O3}), trình bày theo đúng thứ tự thực thi từ tiền xử lý, khởi tạo, hai pha tìm kiếm cho tới điều khiển thích nghi.
+Chương này trình bày thiết kế của bộ giải \textbf{\texttt{ALNS-4VND-EP}} (cài đặt bằng C++20 đơn luồng, biên dịch \texttt{-O3}), kết hợp tìm kiếm lân cận lớn thích nghi, tìm kiếm cục bộ 4 láng giềng và tập nghiệm tinh hoa.
 
 \subsection{Kiến trúc tổng thể và tiền xử lý (\texttt{SpatioTemporalGraph})}
 
@@ -112,7 +112,7 @@ Khi đánh giá chèn $u$ vào vị trí $p$, thuật toán luân phiên $50\%$ 
 \end{itemize}
 
 \paragraph{Kiểm tra đuôi $O(1)$ và \texttt{Waiting-Barrier Top-3 Cache}:}
-Theo Savelsbergh~\cite{savelsbergh1985}, thuật toán duy trì thời điểm bắt đầu muộn nhất $\mathrm{LS}[k]$ (\texttt{maxLatestStart[k]}) từ cuối tuyến về đầu tuyến ($-\infty_{\text{slk}}=-10^{15}$): $\mathrm{LS}[m-1]=l_{\pi_{m-1}}-s_{\pi_{m-1}}$ (nếu khả thi) và $\mathrm{LS}[k]=\mathrm{limit}_k=\min(l_{\pi_k}-s_{\pi_k},\,\mathrm{LS}[k+1]-s_{\pi_k}-t_{\pi_k,\pi_{k+1}})$ nếu $e_{\pi_k}\le \mathrm{limit}_k$ (ngược lại $-\infty_{\text{slk}}$). Phép chèn $u$ vào vị trí $p$ khả thi khi và chỉ khi $A_u = F_{p-1}+t_{\pi_{p-1},u} \le l_u - s_u$ và (nếu $p<m$) $F_u + t_{u,\pi_p} \le \mathrm{LS}[p]$ -- kiểm tra trong **$O(1)$**. Hai phép tìm kiếm nhị phân trên mảng đơn điệu \texttt{finishTime} và $\mathrm{LS}$ khoanh vùng khoảng $[\mathrm{minPos}, \mathrm{maxPos}]$. Sau mỗi lần chèn ở \texttt{runIncrementalRegretInsert}, lan truyền xuôi dừng tại \texttt{changedFwdEnd} (nơi thời gian chờ hấp thụ hết độ trễ) và lan truyền ngược dừng tại \texttt{changedBwdStart}. Mọi vị trí ngoài $[\mathrm{changedBwdStart}, \mathrm{changedFwdEnd}+1]$ giữ nguyên điểm số và tính khả thi:
+Theo Savelsbergh~\cite{savelsbergh1985}, thuật toán duy trì thời điểm bắt đầu muộn nhất $\mathrm{LS}[k]$ (\texttt{maxLatestStart[k]}) từ cuối tuyến về đầu tuyến ($-\infty_{\text{slk}}=-10^{15}$): $\mathrm{LS}[m-1]=l_{\pi_{m-1}}-s_{\pi_{m-1}}$ (nếu khả thi) và $\mathrm{LS}[k]=\mathrm{limit}_k=\min(l_{\pi_k}-s_{\pi_k},\,\mathrm{LS}[k+1]-s_{\pi_k}-t_{\pi_k,\pi_{k+1}})$ nếu $e_{\pi_k}\le \mathrm{limit}_k$ (ngược lại $-\infty_{\text{slk}}$). Phép chèn $u$ vào vị trí $p$ khả thi khi và chỉ khi $A_u = F_{p-1}+t_{\pi_{p-1},u} \le l_u - s_u$ và (nếu $p<m$) $F_u + t_{u,\pi_p} \le \mathrm{LS}[p]$ -- kiểm tra trong \textbf{$O(1)$}. Hai phép tìm kiếm nhị phân trên mảng đơn điệu \texttt{finishTime} và $\mathrm{LS}$ khoanh vùng khoảng $[\mathrm{minPos}, \mathrm{maxPos}]$. Sau mỗi lần chèn ở \texttt{runIncrementalRegretInsert}, lan truyền xuôi dừng tại \texttt{changedFwdEnd} (nơi thời gian chờ hấp thụ hết độ trễ) và lan truyền ngược dừng tại \texttt{changedBwdStart}. Mọi vị trí ngoài $[\mathrm{changedBwdStart}, \mathrm{changedFwdEnd}+1]$ giữ nguyên điểm số và tính khả thi:
 \begin{itemize}[itemsep=1.5pt, topsep=2pt]
     \item Với $m \le 1{,}600$ (bao trùm toàn bộ $N \le 1{,}000$), cache tính lại chính xác nút nào có Top-3 cũ rơi vào đoạn biến động và chỉ quét lại đoạn ảnh hưởng khi $\mathrm{affectedTimeLo} \le l_u - s_u$, nên bảo toàn \textbf{chính xác $100\%$} Top-3 (thực tế $O(q(r+q))$, xấu nhất $O(q^2m)$).
     \item Với $m > 1{,}600$, chuyển sang \textit{sparse probing} theo candidate list để giữ tốc độ ở bài siêu lớn.

@@ -95,12 +95,12 @@ Dựa trên các đại lượng này, ba phép kiểm tra cốt lõi được d
     \item \textbf{Cận dưới tuyến mở hợp lệ (\texttt{computeAdmissibleLB64}):} Với đỉnh hiện tại $\mathrm{cur}$ và tập khách hàng chưa thăm $U \ne \emptyset$:
     \begin{equation}
     \label{eq:open_lb}
-        \mathrm{LB}_{\text{in}}(U) = \sum_{v \in U} \mathrm{minIn}[v], \quad
-        \mathrm{LB}_{\text{out}}(\mathrm{cur}, U) = \mathrm{minOut}[\mathrm{cur}] + \sum_{v \in U} \mathrm{minOut}[v] - \max_{v \in U} \mathrm{minOut}[v],
+    \begin{aligned}
+        \mathrm{LB}_{\text{in}}(U) &= \sum_{v \in U} \mathrm{minIn}[v], \\
+        \mathrm{LB}_{\text{out}}(\mathrm{cur}, U) &= \mathrm{minOut}[\mathrm{cur}] + \sum_{v \in U} \mathrm{minOut}[v] - \max_{v \in U} \mathrm{minOut}[v], \\
+        \mathrm{LB}(\mathrm{cur}, U) &= \max\bigl(\mathrm{LB}_{\text{in}}(U),\; \mathrm{LB}_{\text{out}}(\mathrm{cur}, U)\bigr).
+    \end{aligned}
     \end{equation}
-    \[
-        \mathrm{LB}(\mathrm{cur}, U) = \max\bigl(\mathrm{LB}_{\text{in}}(U),\; \mathrm{LB}_{\text{out}}(\mathrm{cur}, U)\bigr).
-    \]
     Khác với tuyến đóng, đại lượng $\max_{v \in U} \mathrm{minOut}[v]$ được trừ đi vì đỉnh cuối cùng của hành trình mở không cần cung đi ra.
 \end{itemize}
 
@@ -266,7 +266,7 @@ Năm bộ giải (\texttt{bnb}, \texttt{dp}, \texttt{milp} dùng \texttt{SciPy 1
 \bottomrule
 \end{tabular}%
 }
-\par\vspace{2pt}\raggedright\scriptsize\textit{Ghi chú:} Trên 38 bài tự sinh mà cả \texttt{milp} và \texttt{cp-sat} đều chứng minh \texttt{OPTIMAL}, giá trị tối ưu trùng khớp 100\% ($38/38$). Dấu ``---'' với \texttt{dp}/\texttt{astar} là các bài vượt ngưỡng \texttt{maxDpN}/\texttt{maxAStarN}.
+\par\vspace{2pt}\raggedright\scriptsize\textit{Ghi chú:} Thực nghiệm trong bảng này chạy ở $60.0\text{s}$/bài trên máy trạm Apple M5 Pro (\texttt{CP-SAT} đạt $45/75$); đợt chạy đồng nhất trên Google Colab Pro (8 vCPU, Bảng~\ref{tab:unified_gen75}) ghi nhận \texttt{CP-SAT} đạt $43/75$ do khác biệt hiệu năng đơn nhân. Trên 38 bài tự sinh mà cả \texttt{milp} và \texttt{cp-sat} đều chứng minh \texttt{OPTIMAL}, giá trị tối ưu trùng khớp 100\% ($38/38$). Dấu ``---'' với \texttt{dp}/\texttt{astar} là các bài vượt ngưỡng \texttt{maxDpN}/\texttt{maxAStarN}.
 \end{table}
 
 \begin{table}[htbp]
@@ -298,7 +298,7 @@ Năm bộ giải (\texttt{bnb}, \texttt{dp}, \texttt{milp} dùng \texttt{SciPy 1
 
 Từ số liệu Bảng~\ref{tab:exact_gen75} và Bảng~\ref{tab:exact_lit465}, các thuật toán cho thấy rõ sự đánh đổi giữa \emph{tính bảo chứng tối ưu} và \emph{khả năng mở rộng quy mô}:
 \begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
-    \item \textbf{Quy mô nhỏ ($N \le 60$):} \texttt{astar} đạt hiệu quả vượt trội nhất khi giải trọn $30/30$ bài tự sinh và $115/115$ bài quốc tế tìm được đều khớp chính xác BKS ($0.000\%$ gap, trung bình $0.286\text{s}$/bài) nhờ bảng đóng Pareto. \texttt{dp} đạt độ chính xác tương đương ($20/20$ tự sinh, $70/70$ quốc tế, $0.000\%$ gap) nhưng bị giới hạn ở $N \le 22$ do tăng trưởng $O(2^N)$.
+    \item \textbf{Quy mô nhỏ ($N \le 60$):} \texttt{astar} đạt hiệu quả cao nhất khi giải trọn $30/30$ bài tự sinh và $115/115$ bài quốc tế tìm được đều khớp chính xác BKS ($0.000\%$ gap, trung bình $0.286\text{s}$/bài) nhờ bảng đóng Pareto. \texttt{dp} đạt độ chính xác tương đương ($20/20$ tự sinh, $70/70$ quốc tế, $0.000\%$ gap) nhưng bị giới hạn ở $N \le 22$ do tăng trưởng $O(2^N)$.
     \item \textbf{So sánh \texttt{MILP} và \texttt{CP-SAT}:} Cả hai đều đạt $45/75$ khả thi trên bộ tự sinh và khớp $100\%$ ở $38$ nghiệm \texttt{OPTIMAL} chung. Trên phân nhóm $N=200\text{--}1{,}000$, \texttt{milp} với Big-$M$ chặt chứng minh tối ưu được nhiều bài hơn ($44$ vs $38$, giải tới bài toán cửa sổ hẹp $N=1{,}000$ với chi phí $59{,}455$ trong $60\text{s}$) và đạt $142$ nghiệm \texttt{OPTIMAL} trên bộ quốc tế (gồm $47$ bài \texttt{SilvaUrrutia}), trong khi \texttt{cp-sat} nhờ lan truyền miền linh hoạt hơn ở nhóm \texttt{N=200 med} ($5/5$ vs $4/5$) và \texttt{Dumas} ($71/135$ vs $65/135$). Cả hai đều suy giảm mạnh khi khung thời gian rộng (\texttt{wide}, \texttt{OhlmannThomas}).
-    \item \textbf{\texttt{Branch \& Bound} và \texttt{Beam Search}:} \texttt{bnb} đạt độ phủ khả thi cao nhất ($64/75$ tự sinh, $465/465$ quốc tế) nhờ kết hợp warm-start và DFS, nhưng ở $N \ge 60$ cây tìm kiếm quá lớn khiến đa số bài chạm trần $60\text{s}$ (gap trung bình $+8.238\%$ trên bộ quốc tế). Ngược lại, \texttt{beam} ($W=64$) có tốc độ cực nhanh ($0.084\text{s}\text{--}0.257\text{s}$/bài) và giữ $0.000\%$ gap ở các bài khung hẹp tìm được nghiệm, song thiếu cơ chế quay lui/sửa lỗi nên tỷ lệ khả thi giảm mạnh trên miền rộng quy mô lớn -- qua đó khẳng định tính cấp thiết của các thuật toán metaheuristic ở các chương tiếp theo.
+    \item \textbf{\texttt{Branch \& Bound} và \texttt{Beam Search}:} \texttt{bnb} đạt độ phủ khả thi cao nhất ($64/75$ tự sinh, $465/465$ quốc tế) nhờ kết hợp warm-start và DFS, nhưng ở $N \ge 60$ cây tìm kiếm quá lớn khiến đa số bài chạm trần $60\text{s}$ (gap trung bình $+8.238\%$ trên bộ quốc tế). Ngược lại, \texttt{beam} ($W=64$) có tốc độ cực nhanh ($0.084\text{s}\text{--}0.257\text{s}$/bài) và giữ $0.000\%$ gap ở các bài khung hẹp tìm được nghiệm, song thiếu cơ chế quay lui/sửa lỗi nên tỷ lệ khả thi giảm mạnh trên miền rộng quy mô lớn -- cho thấy vai trò cần thiết của các thuật toán metaheuristic ở các chương tiếp theo.
 \end{itemize}

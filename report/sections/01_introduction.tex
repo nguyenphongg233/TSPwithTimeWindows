@@ -27,7 +27,7 @@ Hàm mục tiêu của bài toán là cực tiểu hóa tổng thời gian di ch
     \min \; \mathrm{travelCost}(\pi) = \sum_{k=1}^{N} t_{\pi_{k-1}, \pi_k}.
 \end{equation}
 
-\textbf{Quy đổi từ Closed-TSPTW sang Open-TSPTW:} Các bộ dữ liệu chuẩn trong tài liệu tham khảo đều phát biểu cho tuyến đóng (xe phải quay về kho $0$ trước hạn $l_0$). Để đánh giá bộ giải trên các bộ chuẩn này mà không sửa mã nguồn lõi, ta thêm một đỉnh đích giả $\text{sink} = N + 1$ với $e_{\text{sink}} = e_0$, $l_{\text{sink}} = l_0$, $s_{\text{sink}} = 0$. Chi phí đi vào $\text{sink}$ được đặt bằng $t_{u, \text{sink}} = t_{u, 0}$, còn chi phí đi ra $t_{\text{sink}, v}$ được gán hằng số đủ lớn $M$ để buộc $\text{sink}$ luôn nằm ở cuối tuyến. Khi đó, mọi nghiệm khả thi của bài toán tuyến mở trên đồ thị mở rộng đều tương ứng 1--1 và có cùng chi phí với bài toán tuyến đóng ban đầu.
+\textbf{Quy đổi từ Closed-TSPTW sang Open-TSPTW:} Các bộ dữ liệu chuẩn trong tài liệu tham khảo đều phát biểu cho tuyến đóng (xe xuất phát tại kho $0$ với $e_0 = 0$ và phải quay về kho trước hạn $l_0$). Để đánh giá bộ giải trên các bộ chuẩn này mà không sửa mã nguồn lõi, ta thêm một đỉnh đích giả $\text{sink} = N + 1$ với $e_{\text{sink}} = e_0 = 0$, $l_{\text{sink}} = l_0$, $s_{\text{sink}} = 0$. Chi phí đi vào $\text{sink}$ từ mỗi khách hàng được đặt bằng $t_{u, \text{sink}} = t_{u, 0}$ ($\forall u \in V_c$), còn $t_{0, \text{sink}} = t_{\text{sink}, v} = M$ ($\forall v \in V_c$) với hằng số đủ lớn $M$ để buộc $\text{sink}$ luôn nằm ở cuối tuyến. Khi đó, mọi nghiệm khả thi của bài toán tuyến mở trên đồ thị mở rộng đều tương ứng 1--1 và có cùng chi phí với bài toán tuyến đóng ban đầu.
 
 \subsection{Định dạng dữ liệu vào/ra}
 
@@ -43,3 +43,63 @@ Hàm mục tiêu của bài toán là cực tiểu hóa tổng thời gian di ch
     \item Dòng 1: Số lượng khách hàng $N$.
     \item Dòng 2: Dãy $N$ số nguyên $\pi_1 \; \pi_2 \; \dots \; \pi_N$ là hoán vị của $\{1, \dots, N\}$.
 \end{itemize}
+
+\subsection{Bộ dữ liệu kiểm thử và đặc trưng các nhóm bài toán}
+\label{subsec:datasets}
+
+Để đánh giá các thuật toán từ độ chính xác ở quy mô nhỏ đến khả năng mở rộng trên bài lớn, nhóm sử dụng tổng cộng \textbf{540 bài toán} chia thành hai bộ độc lập (tóm tắt tại Bảng~\ref{tab:datasets}):
+\begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
+    \item \textbf{75 bài Open-TSPTW tự sinh (\texttt{data/input/}):} Khoảng cách Euclid nguyên đối xứng ($t_{ij} = \lfloor \|x_j - x_i\|_2 \rfloor + 1$), được sinh quanh một lộ trình khả thi gieo trước nên luôn tồn tại nghiệm hợp lệ; chi phí lộ trình gieo (\texttt{Ref}) là cận trên khả thi heuristic. Bộ này chia thành 4 nhóm theo quy mô $N$ và biên độ khung thời gian (\texttt{slack}): \texttt{Small} (30 bài) phục vụ kiểm chứng tối ưu toàn cục, còn \texttt{tight}, \texttt{med}, \texttt{wide} (mỗi mức 15 bài, $N \in \{200, 500, 1000\}$) kiểm tra dần từ khả năng bảo toàn tính khả thi đến tối ưu chi phí trong không gian gần giống TSP.
+    \item \textbf{465 bài chuẩn quốc tế (Closed-TSPTW $\to$ Open-TSPTW):} Gồm 5 bộ kinh điển lấy từ kho benchmark của L\'opez-Ib\'a\~nez~\cite{lopezibanez2010,lopezibanez_repo} (kèm giá trị BKS công bố và cận dưới~\cite{baldacci2012,kuroiwa2024}), được quy đổi 1--1 qua đỉnh đích giả \texttt{sink}. Trong đó, \texttt{AFG} là bộ thực tế công nghiệp bất đối xứng duy nhất ($t_{ij} \ne t_{ji}$), còn \texttt{SilvaUrrutia} phân tầng đều theo 5 độ rộng cửa sổ ($W=100\dots 500$) ở quy mô lớn $N=200\text{--}400$.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Tổng hợp và đặc trưng 540 bài toán kiểm thử (75 bài Open-TSPTW tự sinh và 465 bài chuẩn quốc tế)}
+\label{tab:datasets}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}p{2.95cm} c c p{2.55cm} X@{}}
+\toprule
+\rowcolor{tablehead}
+\textbf{Bộ / Nhóm test} & \textbf{Số bài} & \textbf{$N$} & \textbf{Ma trận / Khung TW} & \textbf{Đặc trưng \& mục tiêu đánh giá} \\
+\midrule
+\texttt{Small} (tự sinh) & 30 & 10, 20, 50 & Đối xứng; \texttt{slack} $\in\{50, 250, 1000\}$ & Cỡ nhỏ, dùng kiểm chứng nghiệm tối ưu toàn cục (\texttt{A*}, \texttt{DP}, \texttt{MILP}, \texttt{CP-SAT}). \\
+\texttt{Large tight} (tự sinh) & 15 & 200, 500, 1000 & Đối xứng; \texttt{slack} $= 60$ & Cửa sổ rất hẹp (loại bỏ $\sim 85$--$95\%$ cung), kiểm tra tiền xử lý và \textit{lookahead}. \\
+\texttt{Large med} (tự sinh) & 15 & 200, 500, 1000 & Đối xứng; \texttt{slack} $= 350$ & Cân bằng giữa chi phí di chuyển và khung thời gian; bộ giải chính xác suy giảm từ $N \ge 500$. \\
+\texttt{Large wide} (tự sinh) & 15 & 200, 500, 1000 & Đối xứng; \texttt{slack} $= 2000$ & Cửa sổ rộng gần giống TSP, nhiều cực tiểu sâu; thách thức nhất tại $N=1{,}000$. \\
+\midrule
+\texttt{Dumas}~\cite{dumas1995} & 135 & 20--200 & Đối xứng; $W \in [20, 100]$ & Bộ chuẩn kinh điển khung hẹp đến vừa, đo độ chính xác và tốc độ chạm BKS. \\
+\texttt{GendreauDumasExt}~\cite{gendreau1998} & 130 & 20--100 & Đối xứng; $W \in [80, 200]$ & Mở rộng độ rộng khung từ \texttt{Dumas}, khó hơn đáng kể cho \texttt{MILP}/\texttt{CP-SAT}. \\
+\texttt{OhlmannThomas}~\cite{ohlmann2007} & 25 & 150, 200 & Đối xứng; $W \in \{120, 140, 160\}$ & Các khung thời gian chồng lấp mạnh, thử thách với \texttt{SA}, \texttt{TS} và \texttt{OR-Tools GLS}. \\
+\texttt{AFG}~\cite{ascheuer2001} & 50 & 10--231 & \textbf{Bất đối xứng} (\texttt{rbg*}) & Bài toán cần trục công nghiệp thực tế ($t_{ij} \ne t_{ji}$), kiểm tra danh sách ứng viên có hướng. \\
+\texttt{SilvaUrrutia}~\cite{silva2010} & 125 & 200--400 & Đối xứng; $W \in [100, 500]$ & Quy mô lớn phân tầng 5 mức độ rộng cửa sổ, đo khả năng mở rộng của metaheuristic. \\
+\midrule
+\rowcolor{accentbg}
+\textbf{Tổng cộng} & \textbf{540} & \textbf{10--1,000} & \textbf{490 S / 50 A (TW đa mức)} & \textbf{Bao phủ đầy đủ từ bài kiểm chứng chính xác đến quy mô lớn.} \\
+\bottomrule
+\end{tabularx}
+\par\vspace{2pt}\raggedright\scriptsize\textit{Ghi chú:} \texttt{S} = đối xứng ($490$ bài: $75$ tự sinh + $415$ quốc tế), \texttt{A} = bất đối xứng ($50$ bài \texttt{AFG}).
+\end{table}
+
+\subsection{Phân công công việc nhóm}
+
+Cả 4 thành viên cùng tham gia phân tích đề bài, thống nhất định dạng dữ liệu, chạy đối chứng trên bộ $540$ bài và hoàn thiện báo cáo với mức đóng góp ngang nhau (\textbf{25\% mỗi thành viên}), phân công chi tiết tại Bảng~\ref{tab:work_allocation}.
+
+\begin{table}[H]
+\centering
+\caption{Phân công công việc giữa 4 thành viên trong nhóm (mức đóng góp cân bằng)}
+\label{tab:work_allocation}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}p{3.15cm} c p{1.65cm} c X@{}}
+\toprule
+\rowcolor{tablehead}
+\textbf{Họ và tên} & \textbf{MSSV} & \textbf{Chương} & \textbf{Tỷ lệ} & \textbf{Nội dung phụ trách chính} \\
+\midrule
+Nguyễn Phong & 202400066 & 6 (+ 1, 7, 8) & 25\% & Thiết kế, cài đặt \texttt{ALNS-4VND-EP}; chuẩn bị bộ dữ liệu, đối chứng \texttt{GVNS}/\texttt{OR-Tools GLS} và biên tập tổng thể báo cáo. \\
+Lương Đức Mạnh & 20235152 & 3 (+ 2) & 25\% & Đồng bộ mô hình toán học; thiết kế, cài đặt và kiểm chứng tối ưu nhóm chính xác \& cầu nối (\texttt{BnB}, \texttt{DP}, \texttt{MILP}, \texttt{CP-SAT}, \texttt{A*}, \texttt{Beam}). \\
+Vũ Tuấn Minh & 20230053 & 4 & 25\% & Thiết kế, cài đặt và thực nghiệm \texttt{SA}, \texttt{TS} độc lập; xây dựng khung phạt \textit{Soft Time Windows} và kiểm thử đơn vị nhóm cơ sở. \\
+Nguyễn Hà Anh Tuấn & 20230076 & 5 (+ 7) & 25\% & Thiết kế, cài đặt \texttt{GRTS-PR v1/v2}; thí nghiệm loại trừ, phân tích nâng cấp \texttt{V1} $\to$ \texttt{V6}, \texttt{v1} $\to$ \texttt{v2} và đối chiếu 540 bài. \\
+\bottomrule
+\end{tabularx}
+\end{table}

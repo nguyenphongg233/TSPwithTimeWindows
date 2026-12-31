@@ -1,4 +1,4 @@
-\section{Thuật toán 2 -- \texttt{Simulated Annealing (SA)} và \texttt{Tabu Search (TS)} độc lập}
+\section{Simulated Annealing (SA) và Tabu Search (TS) độc lập}
 \label{sec:member2_algorithm}
 
 Tiếp nối các phương pháp chính xác và cầu nối ở Mục~\ref{sec:member1_algorithm} -- vốn chỉ xử lý hiệu quả quy mô nhỏ hoặc khung thời gian hẹp -- phần này trình bày hai bộ giải metaheuristic đơn điểm kinh điển là \textbf{Simulated Annealing (\texttt{sa\_solver})} và \textbf{Tabu Search (\texttt{tabu\_solver})}. Cả hai được cài đặt độc lập bằng C++20 trong thư mục \texttt{metaheuristics/}, sử dụng chung hạ tầng mô hình hóa \textit{Soft Time Windows}, tiền xử lý thu hẹp khung thời gian, khởi tạo đa điểm và đánh giá láng giềng tăng dần có thoát sớm, nhằm vừa mở rộng khả năng giải lên tới $N = 1{,}000$, vừa làm nền tảng trực tiếp cho phiên bản Tabu Search mở rộng ở Mục~\ref{sec:member3_algorithm}.
@@ -21,7 +21,7 @@ Hệ số phạt $\lambda \in [\lambda_{\min}, \lambda_{\max}]$ được tự đ
     \item Nếu $r_{\text{feas}} > 0.75$: giảm $\lambda \leftarrow \max(\lambda_{\min},\; \alpha_{\downarrow}\lambda)$ để nới lỏng biên khả thi và khuyến khích khám phá.
     \item Nếu $r_{\text{feas}} < 0.25$: tăng $\lambda \leftarrow \min(\lambda_{\max},\; \alpha_{\uparrow}\lambda)$ để kéo nhanh quỹ đạo tìm kiếm quay về miền khả thi.
 \end{itemize}
-Trong suốt quá trình tìm kiếm, thuật toán luôn lưu riêng nghiệm khả thi tốt nhất \texttt{bestFeasible} (chỉ cập nhật khi $P(\pi) = 0$ và $C(\pi) < C(\text{bestFeasible})$) và hậu kiểm toàn bộ lộ trình cùng tính hoán vị qua hàm \texttt{evaluateFullRoute(..., checkPermutation=true)} trước khi xuất kết quả.
+Trong suốt quá trình tìm kiếm, kỷ lục khả thi \texttt{bestFeasible} luôn được lưu riêng (chỉ cập nhật khi $P(\pi) = 0$ và $C(\pi)$ giảm chặt) và hậu kiểm lộ trình cùng tính hoán vị qua \texttt{evaluateFullRoute} trước khi xuất kết quả.
 
 \subsubsection{Tiền xử lý, khởi tạo đa điểm và đánh giá tăng dần có thoát sớm}
 
@@ -33,7 +33,7 @@ Trong suốt quá trình tìm kiếm, thuật toán luôn lưu riêng nghiệm k
     \end{equation}
     với $M_{\text{incomp}}$ là hằng số phạt lớn cho các cung không tương thích, giúp cắt tỉa sớm các nước đi kém triển vọng khi $N$ lớn.
 
-    \item \textbf{Khởi tạo đa điểm (\texttt{init\_heuristic.cpp}):} Trong ngân sách $\tau_{\text{init}} = \mathrm{clamp}(0.10\,T_{\text{limit}}, 0.02\text{s}, 0.25\text{s})$, bộ giải lần lượt thử $3$ thứ tự xác định theo $l_u$, $l_u - s_u$ và $(e_u + l_u)/2$, kết hợp nhiều lượt \textit{Lookahead Nearest Feasible Neighbor} ($1$ lượt xác định và các lượt ngẫu nhiên chọn trong top-$3$ ứng viên với trọng số ngẫu nhiên cho quãng đường, thời gian chờ và độ dư), có kiểm tra nhìn trước an toàn với $15$ khách hàng chưa thăm có hạn gấp nhất. Nếu chưa đạt khả thi, bộ giải giữ nghiệm có $P(\pi)$ nhỏ nhất để pha metaheuristic tiếp tục khắc phục.
+    \item \textbf{Khởi tạo đa điểm} (\texttt{init\_heuristic.cpp}): Trong ngân sách $\tau_{\text{init}} = \mathrm{clamp}(0.10\,T_{\text{limit}},$ $0.02\text{s},\, 0.25\text{s})$, bộ giải lần lượt thử $3$ thứ tự xác định theo $l_u$, $l_u - s_u$ và $(e_u + l_u)/2$, kết hợp nhiều lượt \textit{Lookahead Nearest Feasible Neighbor} ($1$ lượt xác định và các lượt ngẫu nhiên chọn trong top-$3$ ứng viên với trọng số ngẫu nhiên cho quãng đường, thời gian chờ và độ dư), có kiểm tra nhìn trước an toàn với $15$ khách hàng chưa thăm có hạn gấp nhất. Nếu chưa đạt khả thi, bộ giải giữ nghiệm có $P(\pi)$ nhỏ nhất để pha metaheuristic tiếp tục khắc phục.
 
     \item \textbf{Đánh giá tăng dần có thoát sớm (\textit{Early-Exit Suffix Evaluation}):} Với mỗi nước đi chỉ làm thay đổi đoạn vị trí $[\mathrm{minPos}, \mathrm{maxPos}]$, bộ giải duy trì mảng cộng dồn phạt tiền tố $\mathrm{prefixPen}[k] = \sum_{j=1}^{k} \omega_j$ và mảng vị trí ngược $\mathrm{posOfNode}[u]$ nhằm tránh cấp phát bộ nhớ động:
     \begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=1pt]
@@ -64,7 +64,7 @@ Thay vì lấy mẫu ngẫu nhiên từng bước như \texttt{SA}, \texttt{tabu
     \item \textbf{Short-Span \texttt{2-Opt}:} Chỉ xét các đoạn đảo ngắn có độ dài tối đa $15$ (khi $N \le 100$) hoặc $12$ (khi $N > 100$) nhằm hạn chế phá vỡ mạnh khung thời gian.
 \end{itemize}
 
-Cơ chế chống lặp sử dụng \textbf{bảng cấm theo thuộc tính} dạng mảng phẳng $\mathrm{tabuUntil}[\text{node}\cdot(N+1)+\text{pos}]$, lưu vòng lặp hết hạn cấm đưa \texttt{node} quay lại vị trí \texttt{pos}. Thời hạn cấm được rút ngẫu nhiên trong $[\theta_{\min}, \theta_{\max}]$ với $\theta_{\min} = \max(5, \lfloor\sqrt{N}\rfloor + 2)$ và $\theta_{\max} = \max(\theta_{\min} + 4, 2\theta_{\min})$. Một nước đi đang bị cấm vẫn được chấp nhận nếu thỏa \textbf{tiêu chuẩn khát vọng (\textit{Aspiration Criterion})}: tạo ra nghiệm khả thi mới phá kỷ lục \texttt{bestFeasible.travelCost}, hoặc (khi chưa có nghiệm khả thi) làm giảm mức phạt nhỏ nhất \texttt{bestOverall.penalty}. Sau $150$ vòng liên tiếp không cải thiện kỷ lục, thuật toán kích hoạt \textit{Diversification}: quay về \texttt{bestFeasible} (hoặc \texttt{bestOverall}), thực hiện $\mathrm{clamp}(\lfloor N/15 \rfloor, 3, 14)$ bước \texttt{Relocate} ngẫu nhiên và xóa sạch bảng \texttt{tabuUntil}.
+Cơ chế chống lặp sử dụng \textbf{bảng cấm thuộc tính} (mảng phẳng $\mathrm{tabuUntil}[\text{node},\,\text{pos}]$), lưu vòng lặp hết hạn cấm đưa \texttt{node} quay lại vị trí \texttt{pos}. Thời hạn cấm được rút ngẫu nhiên trong $[\theta_{\min}, \theta_{\max}]$ với $\theta_{\min} = \max(5, \lfloor\sqrt{N}\rfloor + 2)$ và $\theta_{\max} = \max(\theta_{\min} + 4, 2\theta_{\min})$. Một nước đi đang bị cấm vẫn được chấp nhận nếu thỏa \textbf{tiêu chuẩn khát vọng (\textit{Aspiration Criterion})}: tạo ra nghiệm khả thi mới phá kỷ lục \texttt{bestFeasible.travelCost}, hoặc (khi chưa có nghiệm khả thi) làm giảm mức phạt nhỏ nhất \texttt{bestOverall.penalty}. Sau $150$ vòng liên tiếp không cải thiện kỷ lục, thuật toán kích hoạt \textit{Diversification}: quay về \texttt{bestFeasible} (hoặc \texttt{bestOverall}), thực hiện $\mathrm{clamp}(\lfloor N/15 \rfloor, 3, 14)$ bước \texttt{Relocate} ngẫu nhiên và xóa sạch bảng \texttt{tabuUntil}.
 
 \begin{algorithm}[htbp]
 \caption{Vòng lặp chính của \texttt{sa\_solver} và \texttt{tabu\_solver} (\texttt{metaheuristics/src/})}
@@ -90,7 +90,7 @@ Cơ chế chống lặp sử dụng \textbf{bảng cấm theo thuộc tính} d�
         \State \textbf{if} stagnated $\ge 150$ iters \textbf{then} apply \texttt{Relocate} kick from $\pi^*$ and clear \texttt{tabuUntil}
     \EndIf
 \EndWhile
-\State \Return $\pi^*$ (verified by \texttt{evaluateFullRoute(..., checkPermutation=true)})
+\State \Return $\pi^*$ (verified by \texttt{evaluateFullRoute})
 \end{algorithmic}
 \end{algorithm}
 
@@ -98,14 +98,14 @@ Cơ chế chống lặp sử dụng \textbf{bảng cấm theo thuộc tính} d�
 
 \subsection{Cài đặt và cấu hình tham số}
 
-Hai bộ giải được đóng gói tách biệt trong thư mục \texttt{metaheuristics/} gồm các mô-đun \texttt{model.\{hpp,cpp\}}, \texttt{init\_heuristic.\{hpp,cpp\}}, \texttt{sa\_solver.\{hpp,cpp\}}, \texttt{tabu\_solver.\{hpp,cpp\}}, giao diện dòng lệnh \texttt{main.cpp} và bộ kiểm thử đơn vị \texttt{metaheuristics\_test.cpp}. Mã nguồn thuần C++20 chuẩn, không phụ thuộc thư viện ngoài, biên dịch với cờ \texttt{-O3 -Wall -Wextra}. Bảng~\ref{tab:sa_ts_params} tổng hợp bộ tham số mặc định sử dụng xuyên suốt các thực nghiệm.
+Hai bộ giải được đóng gói tách biệt trong thư mục \texttt{metaheuristics/} gồm các cặp file tiêu đề/cài đặt \texttt{model}, \texttt{init\_heuristic}, \texttt{sa\_solver}, \texttt{tabu\_solver}, giao diện dòng lệnh \texttt{main.cpp} và bộ kiểm thử đơn vị \texttt{metaheuristics\_test.cpp}. Mã nguồn thuần C++20 chuẩn, không phụ thuộc thư viện ngoài, biên dịch với cờ \texttt{-O3 -Wall -Wextra}. Bảng~\ref{tab:sa_ts_params} tổng hợp bộ tham số mặc định sử dụng xuyên suốt các thực nghiệm.
 
 \begin{table}[htbp]
 \centering
 \caption{Bảng tham số cấu hình mặc định của \texttt{sa\_solver} và \texttt{tabu\_solver}}
 \label{tab:sa_ts_params}
 \scriptsize
-\begin{tabularx}{\textwidth}{@{}p{3.4cm} c c X@{}}
+\begin{tabularx}{\textwidth}{@{}p{3.85cm} c c X@{}}
 \toprule
 \rowcolor{tablehead}
 \textbf{Tham số} & \textbf{\texttt{SAConfig}} & \textbf{\texttt{TabuConfig}} & \textbf{Vai trò chính} \\
@@ -162,7 +162,7 @@ Bảng~\ref{tab:sa_ts_results} báo cáo kết quả thực nghiệm của \text
 \paragraph{Đánh giá ưu và nhược điểm:}
 \begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
     \item \textbf{Simulated Annealing (\texttt{SA}) gọn nhẹ nhưng suy giảm mạnh khi không gian nghiệm mở rộng:} Nhờ cơ chế phạt thích nghi \textit{Soft Time Windows}, \texttt{SA} vẫn đạt khả thi $465/465$ ($100\%$) trên bộ quốc tế và khớp toàn bộ $30/30$ bài \texttt{Small} cùng $5/5$ bài \texttt{n200\_tight}. Tuy nhiên, do lấy mẫu ngẫu nhiên từng bước đơn mà không có pha khai thác cục bộ sâu (\textit{best-improvement} hoặc \texttt{VND}), chất lượng nghiệm giảm rõ rệt trên các bài quy mô lớn hoặc khung thời gian rộng ($0/10$ khả thi ở \texttt{n1000\_med/wide}, $0/125$ BKS trên \texttt{SilvaUrrutia}, Gap quốc tế $+7.463\%$).
-    \item \textbf{Tabu Search (\texttt{TS}) vượt trội rõ rệt \texttt{SA} và là mốc nền kinh điển ổn định:} Nhờ khảo sát \texttt{Best-Admissible} kết hợp bộ nhớ cấm, \texttt{TS} đạt khả thi $537/540$ ($99.4\%$), giải trọn $15/15$ ở $N=500$, $5/5$ ở \texttt{n1000\_tight} (khớp mốc tốt nhất), $5/5$ ở \texttt{n1000\_med} (Gap $+0.239\%$, vượt cả \texttt{GVNS} $3/5$) và $2/5$ ở \texttt{n1000\_wide}. Trên $465$ bài quốc tế, \texttt{TS} chạm BKS ở $304/465$ bài với Gap trung bình chỉ $+0.229\%$ (đặc biệt trên đồ thị bất đối xứng \texttt{AFG} chỉ $+0.053\%$ và \texttt{Dumas} chỉ $+0.063\%$).
+    \item \textbf{Tabu Search (\texttt{TS}) cho kết quả tốt hơn rõ rệt so với \texttt{SA} và giữ độ ổn định cao:} Nhờ khảo sát \texttt{Best-Admissible} kết hợp bộ nhớ cấm, \texttt{TS} đạt khả thi $537/540$ ($99.4\%$), giải trọn $15/15$ ở $N=500$, $5/5$ ở \texttt{n1000\_tight} (khớp mốc tốt nhất), $5/5$ ở \texttt{n1000\_med} (Gap $+0.239\%$, vượt cả \texttt{GVNS} $3/5$) và $2/5$ ở \texttt{n1000\_wide}. Trên $465$ bài quốc tế, \texttt{TS} chạm BKS ở $304/465$ bài với Gap trung bình chỉ $+0.229\%$ (đặc biệt trên đồ thị bất đối xứng \texttt{AFG} chỉ $+0.053\%$ và \texttt{Dumas} chỉ $+0.063\%$).
 \end{itemize}
 
 \paragraph{Các nút thắt còn tồn tại và động lực nâng cấp sang Tabu Search mở rộng:}
