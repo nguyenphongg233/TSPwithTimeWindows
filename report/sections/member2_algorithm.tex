@@ -1,16 +1,174 @@
-\section{Thuật toán 2 -- [Tên thuật toán]}
+\section{Thuật toán 2 -- \texttt{Simulated Annealing (SA)} và \texttt{Tabu Search (TS)} độc lập}
 \label{sec:member2_algorithm}
 
-\textit{[TODO -- Thành viên 3: Thay thế nội dung mẫu dưới đây bằng phần trình bày chi tiết thuật toán phụ trách.]}
+Tiếp nối các phương pháp chính xác và cầu nối ở Mục~\ref{sec:member1_algorithm} -- vốn chỉ xử lý hiệu quả quy mô nhỏ hoặc khung thời gian hẹp -- phần này trình bày hai bộ giải metaheuristic đơn điểm kinh điển là \textbf{Simulated Annealing (\texttt{sa\_solver})} và \textbf{Tabu Search (\texttt{tabu\_solver})}. Cả hai được cài đặt độc lập bằng C++20 trong thư mục \texttt{metaheuristics/}, sử dụng chung hạ tầng mô hình hóa \textit{Soft Time Windows}, tiền xử lý thu hẹp khung thời gian, khởi tạo đa điểm và đánh giá láng giềng tăng dần có thoát sớm, nhằm vừa mở rộng khả năng giải lên tới $N = 1{,}000$, vừa làm nền tảng trực tiếp cho phiên bản Tabu Search mở rộng ở Mục~\ref{sec:member3_algorithm}.
 
 \subsection{Ý tưởng và thiết kế thuật toán}
 
-\textit{[TODO: Trình bày ý tưởng chính, cấu trúc dữ liệu, sơ đồ khối/mã giả và độ phức tạp tính toán.]}
+\subsubsection{Hàm mục tiêu phạt thích nghi (\textit{Soft Time Windows})}
+
+Trên các bài toán quy mô lớn ($N = 200 \dots 1{,}000$) hoặc có khung thời gian chặt, việc buộc mọi bước chuyển trạng thái phải khả thi tuyệt đối dễ khiến tìm kiếm đơn điểm bị cô lập trong một thành phần liên thông hẹp. Để khắc phục, cả \texttt{SA} và \texttt{TS} đều mở rộng không gian tìm kiếm sang các nghiệm vi phạm nhẹ thông qua hàm mục tiêu phạt thích nghi:
+\begin{equation}
+\label{eq:soft_tw_obj}
+    f_{\lambda}(\pi) = C(\pi) + \lambda \cdot P(\pi),
+    \qquad
+    P(\pi) = \sum_{k=1}^{N} \max\bigl(0,\; F_k - l_{\pi_k}\bigr),
+\end{equation}
+trong đó $C(\pi) = \sum_{k=1}^{N} t_{\pi_{k-1}, \pi_k}$ là tổng chi phí di chuyển tuyến mở và $P(\pi)$ là tổng độ trễ tích lũy trên toàn tuyến. Nghiệm $\pi$ khả thi khi và chỉ khi $P(\pi) = 0$.
+
+Hệ số phạt $\lambda \in [\lambda_{\min}, \lambda_{\max}]$ được tự điều chỉnh sau mỗi chu kỳ \texttt{adaptInterval} vòng lặp dựa trên tỷ lệ nghiệm khả thi $r_{\text{feas}}$ ghi nhận trong chu kỳ đó:
+\begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
+    \item Nếu $r_{\text{feas}} > 0.75$: giảm $\lambda \leftarrow \max(\lambda_{\min},\; \alpha_{\downarrow}\lambda)$ để nới lỏng biên khả thi và khuyến khích khám phá.
+    \item Nếu $r_{\text{feas}} < 0.25$: tăng $\lambda \leftarrow \min(\lambda_{\max},\; \alpha_{\uparrow}\lambda)$ để kéo nhanh quỹ đạo tìm kiếm quay về miền khả thi.
+\end{itemize}
+Trong suốt quá trình tìm kiếm, thuật toán luôn lưu riêng nghiệm khả thi tốt nhất \texttt{bestFeasible} (chỉ cập nhật khi $P(\pi) = 0$ và $C(\pi) < C(\text{bestFeasible})$) và hậu kiểm toàn bộ lộ trình cùng tính hoán vị qua hàm \texttt{evaluateFullRoute(..., checkPermutation=true)} trước khi xuất kết quả.
+
+\subsubsection{Tiền xử lý, khởi tạo đa điểm và đánh giá tăng dần có thoát sớm}
+
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt, topsep=2pt]
+    \item \textbf{Tiền xử lý (\texttt{metaheuristics/src/model.cpp}):} Thu hẹp lặp cận dưới $\mathrm{tightE}[v]$ từ kho xuất phát và tập tiền nhiệm tương thích theo Dumas et al.~\cite{dumas1995} (tối đa $4$ lượt quét), đồng thời dựng ma trận tương thích cung $\mathrm{compatible}(u, v) \iff \max(\mathrm{tightE}[u] + s_u + t_{u,v},\, \mathrm{tightE}[v]) + s_v \le \mathrm{tightL}[v]$. Từ đó, mỗi đỉnh $u$ duy trì danh sách ứng viên \texttt{Candidate List} kích thước $K = 40$ sắp tăng dần theo điểm tổng hợp không-thời gian:
+    \begin{equation}
+    \label{eq:cand_score}
+        \mathrm{score}(u, v) = 10\,t_{u,v} + \frac{\bigl|(\mathrm{tightE}[u]+\mathrm{tightL}[u]) - (\mathrm{tightE}[v]+\mathrm{tightL}[v])\bigr|}{4} + M_{\text{incomp}},
+    \end{equation}
+    với $M_{\text{incomp}}$ là hằng số phạt lớn cho các cung không tương thích, giúp cắt tỉa sớm các nước đi kém triển vọng khi $N$ lớn.
+
+    \item \textbf{Khởi tạo đa điểm (\texttt{init\_heuristic.cpp}):} Trong ngân sách $\tau_{\text{init}} = \mathrm{clamp}(0.10\,T_{\text{limit}}, 0.02\text{s}, 0.25\text{s})$, bộ giải lần lượt thử $3$ thứ tự xác định theo $l_u$, $l_u - s_u$ và $(e_u + l_u)/2$, kết hợp nhiều lượt \textit{Lookahead Nearest Feasible Neighbor} ($1$ lượt xác định và các lượt ngẫu nhiên chọn trong top-$3$ ứng viên với trọng số ngẫu nhiên cho quãng đường, thời gian chờ và độ dư), có kiểm tra nhìn trước an toàn với $15$ khách hàng chưa thăm có hạn gấp nhất. Nếu chưa đạt khả thi, bộ giải giữ nghiệm có $P(\pi)$ nhỏ nhất để pha metaheuristic tiếp tục khắc phục.
+
+    \item \textbf{Đánh giá tăng dần có thoát sớm (\textit{Early-Exit Suffix Evaluation}):} Với mỗi nước đi chỉ làm thay đổi đoạn vị trí $[\mathrm{minPos}, \mathrm{maxPos}]$, bộ giải duy trì mảng cộng dồn phạt tiền tố $\mathrm{prefixPen}[k] = \sum_{j=1}^{k} \omega_j$ và mảng vị trí ngược $\mathrm{posOfNode}[u]$ nhằm tránh cấp phát bộ nhớ động:
+    \begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=1pt]
+        \item Chi phí di chuyển mới $C(\pi')$ được cập nhật chính xác trong $O(\mathrm{maxPos} - \mathrm{minPos})$ bằng cách chỉ cộng/trừ các cung đi vào, đi ra hoặc nằm trong đoạn biến đổi.
+        \item Tổng phạt $P(\pi')$ khởi tạo bằng $\mathrm{prefixPen}[\mathrm{minPos}-1]$ trong $O(1)$ rồi lan truyền thời điểm hoàn thành từ $\mathrm{minPos}$ về cuối tuyến. Ngay khi $k > \mathrm{maxPos}$ và $F'_k = F_k$ (thời gian chờ tại $e_{\pi_k}$ đã hấp thụ hết độ trễ), phần đuôi còn lại hoàn toàn bất biến nên cộng trực tiếp $\mathrm{prefixPen}[N] - \mathrm{prefixPen}[k]$ và dừng vòng lặp ngay lập tức.
+    \end{itemize}
+\end{enumerate}
+
+\subsubsection{Thiết kế Simulated Annealing (\texttt{sa\_solver})}
+
+Tại mỗi vòng lặp, \texttt{sa\_solver} lấy mẫu ngẫu nhiên một nước đi từ $4$ họ láng giềng có dẫn hướng theo \texttt{Candidate List}: \textbf{\texttt{Relocate}} ($45\%$, khi $N > 80$ có $70\%$ chọn vị trí đích kề một ứng viên), \textbf{\texttt{Swap}} ($20\%$, $65\%$ chọn từ danh sách ứng viên khi $N > 80$), \textbf{\texttt{2-Opt}}~\cite{lin1965} ($20\%$, giới hạn độ dài đoạn đảo tối đa $\min(N-1, 35)$ khi $N > 80$) và \textbf{\texttt{Or-Opt-2}}~\cite{or1976} ($15\%$, dịch chuyển nguyên khối $2$ khách hàng liên tiếp).
+
+Chênh lệch mục tiêu $\Delta = f_{\lambda}(\pi') - f_{\lambda}(\pi)$ được chấp nhận theo quy tắc Metropolis~\cite{kirkpatrick1983} ($\Delta \le 0$ hoặc $U(0,1) < \exp(-\Delta / T)$). Cứ mỗi $256$ vòng lặp, nhiệt độ $T$ được cập nhật theo \textbf{lịch làm nguội đồng bộ thời gian thực}:
+\begin{equation}
+\label{eq:sa_cooling}
+    T(t) = T_0 \left(\frac{T_{\min}}{T_0}\right)^{p},
+    \qquad
+    p = \mathrm{clamp}\!\left(\frac{t - t_{\text{reheat}}}{T_{\text{limit}} - t_{\text{reheat}}},\; 0,\; 1\right),
+\end{equation}
+với $T_0 = 0.35\,\bar{t}$ ($\bar{t}$ là chi phí cạnh trung bình) và $T_{\min} = 10^{-3}$, giúp \texttt{SA} thích nghi mượt với mọi ngân sách thời gian mà không bị đóng băng quá sớm hay quá muộn. Khi trải qua $40{,}000$ vòng không cải thiện kỷ lục, thuật toán kích hoạt \textit{Reheating} ($T \leftarrow 0.6\,T_0$), quay về \texttt{bestFeasible} và áp dụng $\mathrm{clamp}(\lfloor N/20 \rfloor, 2, 10)$ bước \texttt{Relocate} ngẫu nhiên để thoát cực trị địa phương.
+
+\subsubsection{Thiết kế Tabu Search (\texttt{tabu\_solver})}
+
+Thay vì lấy mẫu ngẫu nhiên từng bước như \texttt{SA}, \texttt{tabu\_solver} thực hiện khảo sát có hệ thống theo chiến lược \textbf{\texttt{Best-Admissible}} trên $3$ họ láng giềng có phạm vi thích nghi theo $N$:
+\begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
+    \item \textbf{\texttt{Relocate}:} Duyệt đầy đủ $O(N^2)$ cặp $(a, b)$ khi $N \le 100$; khi $N > 100$, với mỗi vị trí $a$ chỉ xét lân cận $a \pm 2$ và tối đa $24$ vị trí quanh \texttt{candidates[tour[a]]}, giảm số ứng viên mỗi vòng xuống $O(N \cdot K)$.
+    \item \textbf{\texttt{Swap}:} Duyệt đầy đủ khi $N \le 60$; khi $N > 60$ giới hạn trong top-$16$ ứng viên.
+    \item \textbf{Short-Span \texttt{2-Opt}:} Chỉ xét các đoạn đảo ngắn có độ dài tối đa $15$ (khi $N \le 100$) hoặc $12$ (khi $N > 100$) nhằm hạn chế phá vỡ mạnh khung thời gian.
+\end{itemize}
+
+Cơ chế chống lặp sử dụng \textbf{bảng cấm theo thuộc tính} dạng mảng phẳng $\mathrm{tabuUntil}[\text{node}\cdot(N+1)+\text{pos}]$, lưu vòng lặp hết hạn cấm đưa \texttt{node} quay lại vị trí \texttt{pos}. Thời hạn cấm được rút ngẫu nhiên trong $[\theta_{\min}, \theta_{\max}]$ với $\theta_{\min} = \max(5, \lfloor\sqrt{N}\rfloor + 2)$ và $\theta_{\max} = \max(\theta_{\min} + 4, 2\theta_{\min})$. Một nước đi đang bị cấm vẫn được chấp nhận nếu thỏa \textbf{tiêu chuẩn khát vọng (\textit{Aspiration Criterion})}: tạo ra nghiệm khả thi mới phá kỷ lục \texttt{bestFeasible.travelCost}, hoặc (khi chưa có nghiệm khả thi) làm giảm mức phạt nhỏ nhất \texttt{bestOverall.penalty}. Sau $150$ vòng liên tiếp không cải thiện kỷ lục, thuật toán kích hoạt \textit{Diversification}: quay về \texttt{bestFeasible} (hoặc \texttt{bestOverall}), thực hiện $\mathrm{clamp}(\lfloor N/15 \rfloor, 3, 14)$ bước \texttt{Relocate} ngẫu nhiên và xóa sạch bảng \texttt{tabuUntil}.
+
+\begin{algorithm}[htbp]
+\caption{Vòng lặp chính của \texttt{sa\_solver} và \texttt{tabu\_solver} (\texttt{metaheuristics/src/})}
+\label{alg:sa_ts_standalone}
+\scriptsize
+\begin{algorithmic}[1]
+\Require Instance $P$, time limit $T_{\text{limit}}$, seed, $\mathrm{mode} \in \{\texttt{SA}, \texttt{TS}\}$ \quad \Ensure Verified best feasible solution $\pi^*$
+\State Preprocess $P$: 4-pass Dumas $\mathrm{tightE}$, $\mathrm{compatible}$ matrix, \texttt{Candidate List} ($K=40$)
+\State $\pi \gets \Call{buildInitialSolution}{P, \tau_{\text{init}}}$; $\pi^* \gets \pi$ (if feasible); $\lambda \gets 25.0$; $\mathrm{iter} \gets 0$
+\While{\textbf{not} \Call{isTimeUp}{$T_{\text{limit}}$}}
+    \State $\mathrm{iter} \gets \mathrm{iter} + 1$
+    \If{$\mathrm{mode} = \texttt{SA}$}
+        \State Sample move $m \in \{\texttt{Relocate}(45\%), \texttt{Swap}(20\%), \texttt{2-Opt}(20\%), \texttt{Or-Opt-2}(15\%)\}$
+        \State Evaluate $\Delta = f_\lambda(\pi \oplus m) - f_\lambda(\pi)$ via \textit{Early-Exit Suffix Evaluation}
+        \State \textbf{if} $\Delta \le 0$ \textbf{or} $U(0,1) < \exp(-\Delta/T)$ \textbf{then} commit $m$ and update $\pi^*$
+        \State Every $256$ iters: update $T(t)$ via Eq.~\eqref{eq:sa_cooling}; every $100$ iters: adapt $\lambda$
+        \State \textbf{if} stagnated $\ge 40{,}000$ iters \textbf{then} $T \gets 0.6\,T_0$ and apply \texttt{Relocate} kick from $\pi^*$
+    \Else \Comment{$\mathrm{mode} = \texttt{TS}$}
+        \State Scan \texttt{Relocate}, \texttt{Swap}, short-span \texttt{2-Opt} (adaptive by $N$) with \textit{Early-Exit}
+        \State Pick best-admissible $m^*$ minimizing $f_\lambda$ (non-tabu or satisfying Aspiration)
+        \State Set $\mathrm{tabuUntil}[\text{node}, \text{oldPos}] \gets \mathrm{iter} + \theta$ ($\theta \sim U[\theta_{\min}, \theta_{\max}]$); commit $m^*$ and update $\pi^*$
+        \State Every $25$ iters: adapt $\lambda$
+        \State \textbf{if} stagnated $\ge 150$ iters \textbf{then} apply \texttt{Relocate} kick from $\pi^*$ and clear \texttt{tabuUntil}
+    \EndIf
+\EndWhile
+\State \Return $\pi^*$ (verified by \texttt{evaluateFullRoute(..., checkPermutation=true)})
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Độ phức tạp tính toán:} Tiền xử lý tốn $O(N^2)$ thời gian và bộ nhớ cho ma trận tương thích cùng danh sách ứng viên. Trong vòng lặp chính, mỗi phép đánh giá \textit{Early-Exit} có độ dài lan truyền trung bình $\bar{L} \ll N$ (trường hợp xấu nhất $O(N)$), nên mỗi vòng \texttt{SA} tốn $O(\bar{L})$ còn mỗi vòng \texttt{TS} tốn $O(N \cdot K \cdot \bar{L})$ khi $N > 100$ (với $K \le 24$). Bộ nhớ phụ trợ của \texttt{SA} là $O(N)$, còn của \texttt{TS} là $O(N^2)$ cho bảng \texttt{tabuUntil} ($\approx 4\text{ MB}$ tại $N = 1{,}000$).
 
 \subsection{Cài đặt và cấu hình tham số}
 
-\textit{[TODO: Mô tả ngắn gọn cách cài đặt, ngôn ngữ/thư viện sử dụng và bảng tham số cấu hình chính.]}
+Hai bộ giải được đóng gói tách biệt trong thư mục \texttt{metaheuristics/} gồm các mô-đun \texttt{model.\{hpp,cpp\}}, \texttt{init\_heuristic.\{hpp,cpp\}}, \texttt{sa\_solver.\{hpp,cpp\}}, \texttt{tabu\_solver.\{hpp,cpp\}}, giao diện dòng lệnh \texttt{main.cpp} và bộ kiểm thử đơn vị \texttt{metaheuristics\_test.cpp}. Mã nguồn thuần C++20 chuẩn, không phụ thuộc thư viện ngoài, biên dịch với cờ \texttt{-O3 -Wall -Wextra}. Bảng~\ref{tab:sa_ts_params} tổng hợp bộ tham số mặc định sử dụng xuyên suốt các thực nghiệm.
+
+\begin{table}[htbp]
+\centering
+\caption{Bảng tham số cấu hình mặc định của \texttt{sa\_solver} và \texttt{tabu\_solver}}
+\label{tab:sa_ts_params}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}p{3.4cm} c c X@{}}
+\toprule
+\rowcolor{tablehead}
+\textbf{Tham số} & \textbf{\texttt{SAConfig}} & \textbf{\texttt{TabuConfig}} & \textbf{Vai trò chính} \\
+\midrule
+Phạt khởi tạo $\lambda_0$ & $25.0$ & $25.0$ & Hệ số phạt vi phạm khung thời gian ban đầu \\
+Biên $[\lambda_{\min}, \lambda_{\max}]$ & $[2.0,\; 5{,}000.0]$ & $[2.0,\; 5{,}000.0]$ & Khoảng dao động cho phép của hệ số phạt thích nghi \\
+Chu kỳ \texttt{adaptInterval} & $100$ vòng & $25$ vòng & Tần suất cập nhật $\lambda$ theo tỷ lệ khả thi $r_{\text{feas}}$ \\
+Hệ số chỉnh $(\alpha_{\uparrow}, \alpha_{\downarrow})$ & $(\times 1.25,\; \times 0.90)$ & $(\times 1.30,\; \times 0.85)$ & Tốc độ kéo về hoặc mở rộng khỏi miền khả thi \\
+Ngưỡng trì trệ & $40{,}000$ vòng & $150$ vòng & Kích hoạt \textit{Reheating} (\texttt{SA}) hoặc \textit{Diversification} (\texttt{TS}) \\
+Nhiệt độ / Độ dài cấm & $T_0=0.35\bar{t}$, $T_{\min}=10^{-3}$ & $\theta \in [\sqrt{N}+2,\; 2(\sqrt{N}+2)]$ & Cân bằng giữa khám phá và khai thác \\
+Kích thước \texttt{Candidate List} & $K = 40$ & $K = 40$ & Số láng giềng ứng viên không-thời gian khi $N$ lớn \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \subsection{Kết quả thực nghiệm và nhận xét}
 
-\textit{[TODO: Báo cáo kết quả trên bộ dữ liệu chung (tỷ lệ khả thi, chi phí, thời gian chạy, so sánh với mốc chuẩn) và rút ra ưu/nhược điểm.]}
+Bảng~\ref{tab:sa_ts_results} báo cáo kết quả thực nghiệm của \texttt{SA} và \texttt{TS} trên cùng môi trường chuẩn hóa \textbf{Google Colab Pro} (\texttt{AMD EPYC 7B12}, \texttt{g++ 13.3.0 -O3}, $60.0\text{s}$/bài, \texttt{seed = 42}; đồng bộ với Bảng~\ref{tab:unified_gen75} và Bảng~\ref{tab:unified_lit465} ở Mục~\ref{sec:experiments}) trên trọn vẹn $540$ bài toán ($75$ bài Open-TSPTW tự sinh và $465$ bài chuẩn quốc tế).
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả thực nghiệm của \texttt{TS} và \texttt{SA} độc lập trên 540 bài benchmark (Colab Pro, 60.0s/bài, \texttt{seed = 42})}
+\label{tab:sa_ts_results}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l c c c c c c c@{}}
+\toprule
+\rowcolor{tablehead}
+\textbf{Bộ dữ liệu / Nhóm} & \textbf{Số bài} & \textbf{\texttt{TS} Khả thi} & \textbf{\texttt{TS} $\le$ Best/BKS} & \textbf{\texttt{TS} Gap (\%)} & \textbf{\texttt{SA} Khả thi} & \textbf{\texttt{SA} $\le$ Best/BKS} & \textbf{\texttt{SA} Gap (\%)} \\
+\midrule
+\texttt{Small} ($N=10, 20, 50$) & 30 & 30/30 & \textbf{30/30} & \textbf{0.000\%} & 30/30 & \textbf{30/30} & \textbf{0.000\%} \\
+\texttt{N=200} (\texttt{tight / med / wide}) & 15 & 15/15 & 12/15 & +0.175\% & 15/15 & 5/15 & +0.937\% \\
+\texttt{N=500} (\texttt{tight / med / wide}) & 15 & 15/15 & 5/15 & +0.458\% & 13/15 & 0/15 & +7.684\% \\
+\texttt{N=1000} (\texttt{tight / med / wide}) & 15 & 12/15 & 5/15 & +0.746\% & 4/15 & 0/15 & +0.254\%$^*$ \\
+\midrule
+\rowcolor{accentbg}
+\textbf{Tổng Tự sinh (75 bài)} & \textbf{75} & \textbf{72/75 (96.0\%)} & \textbf{52/75 (69.3\%)} & \textbf{+0.256\%} & 62/75 (82.7\%) & 35/75 (46.7\%) & +1.854\% \\
+\midrule
+\texttt{Dumas}~\cite{dumas1995} ($N=20\text{--}200$) & 135 & 135/135 & 121/135 & +0.063\% & 135/135 & 42/135 & +2.977\% \\
+\texttt{GendreauDumasExt}~\cite{gendreau1998} & 130 & 130/130 & 88/130 & +0.262\% & 130/130 & 19/130 & +13.066\% \\
+\texttt{OhlmannThomas}~\cite{ohlmann2007} & 25 & 25/25 & 4/25 & +0.714\% & 25/25 & 0/25 & +9.411\% \\
+\texttt{AFG}~\cite{ascheuer2001} (bất đối xứng) & 50 & 50/50 & 31/50 & +0.053\% & 50/50 & 13/50 & +1.270\% \\
+\texttt{SilvaUrrutia}~\cite{silva2010} ($N=200\text{--}400$) & 125 & 125/125 & 60/125 & +0.349\% & 125/125 & 0/125 & +8.570\% \\
+\midrule
+\rowcolor{accentbg}
+\textbf{Tổng Quốc tế (465 bài)} & \textbf{465} & \textbf{465/465 (100\%)} & \textbf{304/465 (65.4\%)} & \textbf{+0.229\%} & \textbf{465/465 (100\%)} & 74/465 (15.9\%) & +7.463\% \\
+\bottomrule
+\end{tabular}%
+}
+\par\vspace{2pt}\raggedright\scriptsize\textit{Ghi chú:} \texttt{Gap (\%)} tính trung bình trên tập bài khả thi của từng bộ giải. $^*$Tại $N=1{,}000$, \texttt{SA} chỉ tìm được nghiệm khả thi trên $4/5$ bài \texttt{tight} ($0/10$ trên \texttt{med/wide}), nên độ lệch trung bình chỉ phản ánh nhóm khung hẹp.
+\end{table}
+
+\paragraph{Đánh giá ưu và nhược điểm:}
+\begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
+    \item \textbf{Simulated Annealing (\texttt{SA}) gọn nhẹ nhưng suy giảm mạnh khi không gian nghiệm mở rộng:} Nhờ cơ chế phạt thích nghi \textit{Soft Time Windows}, \texttt{SA} vẫn đạt khả thi $465/465$ ($100\%$) trên bộ quốc tế và khớp toàn bộ $30/30$ bài \texttt{Small} cùng $5/5$ bài \texttt{n200\_tight}. Tuy nhiên, do lấy mẫu ngẫu nhiên từng bước đơn mà không có pha khai thác cục bộ sâu (\textit{best-improvement} hoặc \texttt{VND}), chất lượng nghiệm giảm rõ rệt trên các bài quy mô lớn hoặc khung thời gian rộng ($0/10$ khả thi ở \texttt{n1000\_med/wide}, $0/125$ BKS trên \texttt{SilvaUrrutia}, Gap quốc tế $+7.463\%$).
+    \item \textbf{Tabu Search (\texttt{TS}) vượt trội rõ rệt \texttt{SA} và là mốc nền kinh điển ổn định:} Nhờ khảo sát \texttt{Best-Admissible} kết hợp bộ nhớ cấm, \texttt{TS} đạt khả thi $537/540$ ($99.4\%$), giải trọn $15/15$ ở $N=500$, $5/5$ ở \texttt{n1000\_tight} (khớp mốc tốt nhất), $5/5$ ở \texttt{n1000\_med} (Gap $+0.239\%$, vượt cả \texttt{GVNS} $3/5$) và $2/5$ ở \texttt{n1000\_wide}. Trên $465$ bài quốc tế, \texttt{TS} chạm BKS ở $304/465$ bài với Gap trung bình chỉ $+0.229\%$ (đặc biệt trên đồ thị bất đối xứng \texttt{AFG} chỉ $+0.053\%$ và \texttt{Dumas} chỉ $+0.063\%$).
+\end{itemize}
+
+\paragraph{Các nút thắt còn tồn tại và động lực nâng cấp sang Tabu Search mở rộng:}
+Phân tích sâu các trường hợp \texttt{TS} độc lập chưa đạt BKS hoặc mất khả thi (đặc biệt ở \texttt{n1000\_wide}, \texttt{OhlmannThomas} và \texttt{SilvaUrrutia}) cho thấy bốn hạn chế mang tính cấu trúc:
+(1)~hàm phạt tổng trễ tích lũy tuyến tính khiến độ trễ tại một khách hàng bị cộng dồn lan sang toàn bộ phần đuôi, đồng thời phép đánh giá \textit{Early-Exit} vẫn có chi phí $O(N)$ trong trường hợp xấu nhất;
+(2)~bảng cấm theo thuộc tính vị trí tuyệt đối $(\text{node}, \text{pos})$ cùng độ dài cấm ngẫu nhiên cố định chưa nắm bắt trực tiếp cấu trúc cung bị phá và chưa tự phát hiện chu trình lặp;
+(3)~tập láng giềng mới dừng ở $3$ họ quét gộp (\texttt{2-Opt} bị cắt ngắn) với danh sách ứng viên $K=40$ cố định, chưa đủ linh hoạt khi khung thời gian nới rộng; và
+(4)~cơ chế thoát cực tiểu chỉ dựa vào vài bước \texttt{Relocate} ngẫu nhiên nên khó nhảy qua các hố cực tiểu sâu.
+Chính bốn nút thắt này là cơ sở trực tiếp để phát triển phiên bản \textbf{Tabu Search mở rộng} ở Mục~\ref{sec:member3_algorithm} với đại số \textit{Time-Warp} trên Segment Tree, tìm kiếm hạt thích nghi theo độ rộng khung thời gian, bộ nhớ cấm phản ứng bằng băm Zobrist và tổ hợp thoát cực tiểu đa tầng (\textit{Destroy--Repair}, \textit{Path Relinking}, \textit{Double-Bridge}).
