@@ -8,7 +8,7 @@ Dữ liệu kiểm thử gồm \textbf{540 bài toán} (\textbf{75 bài Open-TSP
 Thực nghiệm được tổ chức thành hai đợt chạy tách biệt để tránh lẫn lộn phần cứng:
 \begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
     \item \textbf{Đợt chạy đồng nhất (Google Colab Pro -- 60.0s/bài, \texttt{seed = 42}):} Máy ảo \texttt{AMD EPYC 7B12} (8 vCPU, 50~GB RAM, \texttt{g++ 13.3.0 -O3}). Dùng để so sánh công bằng toàn bộ các thuật toán của 4 chương trên cùng một cấu hình (riêng pha chính xác \texttt{exact\_small\_30} chạy $5.0\text{s}$ và \texttt{Beam Search} chạy $10.0\text{s}$).
-    \item \textbf{Đợt chạy chuyên sâu (Apple M5 Pro -- 120.0s/bài, \texttt{-j 12}, \texttt{seed = 42}):} Máy trạm 15 nhân, 24~GB RAM, C++20 (\texttt{-O3 -Wall -Wextra}, 0 cảnh báo, qua 5 bộ \texttt{CTest} gồm cả \texttt{tabu\_test}) và \texttt{Google OR-Tools 9.15.6755}~\cite{ortools}. Dùng để đánh giá chuyên sâu \texttt{ALNS-4VND-EP} trước \texttt{GVNS} và \texttt{OR-Tools GLS} ở ngân sách dài hơn, đồng thời kiểm chứng $38$ nghiệm \texttt{OPTIMAL} của \texttt{CP-SAT} ($60.0\text{s}$).
+    \item \textbf{Đợt chạy chuyên sâu (máy cục bộ -- 120.0s/bài, \texttt{seed = 42}):} C++20 (\texttt{-O3 -Wall -Wextra}, 0 cảnh báo, qua 5 bộ \texttt{CTest} gồm cả \texttt{tabu\_test}) và \texttt{Google OR-Tools 9.15.6755}~\cite{ortools}. Dùng để đánh giá chuyên sâu \texttt{ALNS-4VND-EP} trước \texttt{GVNS} và \texttt{OR-Tools GLS} ở ngân sách dài hơn, đồng thời kiểm chứng $38$ nghiệm \texttt{OPTIMAL} của \texttt{CP-SAT} ($60.0\text{s}$).
 \end{itemize}
 
 Ba bộ giải đối chứng ngoài 4 chương thuật toán chính gồm: \textbf{\texttt{Heuristic}} (bộ khởi tạo đa điểm \textit{Lookahead Nearest Feasible Neighbor} + \textit{Randomized Greedy Insertion} chạy độc lập trong C++20); \textbf{\texttt{GVNS}} (cài đặt lại \textit{General Variable Neighborhood Search} theo da Silva và Urrutia~\cite{silva2010} trong \texttt{baseline/}); và \textbf{\texttt{OR-Tools GLS}} (\textit{Guided Local Search}~\cite{ortools,voudouris1999} với tuyến mở qua dummy sink và ràng buộc mềm \texttt{SetCumulVarSoftUpperBound} phạt $10^7$).
@@ -31,9 +31,9 @@ Bảng~\ref{tab:all_groups_summary} tổng hợp bức tranh chung theo 4 nhóm 
 \rowcolor{tablehead}
 \textbf{Nhóm / Chương} & \textbf{Đại diện tiêu biểu} & \textbf{Tự sinh 75 bài} & \textbf{Quốc tế 465 bài} & \textbf{Avg Gap} & \textbf{Avg TTB / Time} \\
 \midrule
-Ch. 3 -- Chính xác \& Cầu nối & \texttt{A*} ($N\le 60$) / \texttt{DP} ($N\le 22$) & 30/30 · 20/20 (\texttt{OPT}) & --- (xem Bảng~\ref{tab:exact_lit465}) & 0.000\% & 0.008s · 0.005s \\
- & \texttt{MILP} (\texttt{Small 30}) / \texttt{CP-SAT} & 28/30 · 43/75 & --- & 0.000\% · +0.219\% & 1.35s · 14.43s \\
- & \texttt{Beam Search} ($W=256$) & 45/75 (40 Best) & --- & +0.312\% & 0.03s \\
+Ch. 3 -- Chính xác \& Cầu nối & \texttt{A*} ($N\le 60$) / \texttt{DP} ($N\le 22$)$^\dagger$ & 30/30 · 20/20 (\texttt{OPT}) & 115/465 · 70/465 (0.000\%) & 0.000\% & 0.29s · 0.31s \\
+ & \texttt{BnB}$^\dagger$ / \texttt{MILP}$^\dagger$ / \texttt{CP-SAT} & 64/75 · 45/75 · 43/75 & 465/465 · 170/465 · 123/290 & +1.523\% · +0.004\% · +0.219\% & 30.20s · 32.00s · 14.43s \\
+ & \texttt{Beam Search} ($W=64$)$^\dagger$ & 41/75 (40 Best) & 374/465 (146 BKS) & +0.002\% · +3.621\% & 0.26s · 0.08s \\
 \midrule
 Ch. 4 -- Metaheuristic đơn điểm & \texttt{SA} (Soft-TW, Metropolis) & 62/75 (35 Best) & 465/465 (74 BKS) & +1.854\% · +7.463\% & 60.03s · 60.01s \\
  & \texttt{TS} (Best-Admissible) & 72/75 (52 Best) & 465/465 (304 BKS) & +0.256\% · +0.229\% & 60.04s · 60.01s \\
@@ -45,14 +45,14 @@ Ch. 6 -- ALNS kết hợp 4-VND & \textbf{\texttt{ALNS-4VND-EP}} & \textbf{75/75
 \bottomrule
 \end{tabular}%
 }
-\par\vspace{2pt}\raggedright\scriptsize\textit{Ghi chú:} Ở cột \texttt{Avg Gap} và \texttt{Avg TTB / Time} của Ch.~4--6, giá trị trước/sau dấu ``$\cdot$'' lần lượt ứng với bộ $75$ bài tự sinh và bộ $465$ bài quốc tế.
+\par\vspace{2pt}\raggedright\scriptsize\textit{Ghi chú:} Ở cột \texttt{Avg Gap} và \texttt{Avg TTB / Time}, dấu ``$\cdot$'' phân tách các giá trị theo đúng thứ tự bộ giải hoặc bộ $75$ bài tự sinh / $465$ bài quốc tế. Dấu ``$^\dagger$'' đánh dấu các bộ giải thuộc đợt chạy $60.0\text{s}$/bài độc lập ở Chương~\ref{sec:member1_algorithm} (cột thời gian là Avg Time).
 \end{table}
 
-Chi tiết từng bộ giải trên hai bộ chuẩn được trình bày tại Bảng~\ref{tab:unified_gen75} ($10$ bộ giải trên $75$ bài tự sinh) và Bảng~\ref{tab:unified_lit465} ($6$ metaheuristic trên $465$ bài quốc tế).
+Chi tiết từng bộ giải trên hai bộ chuẩn được trình bày tại Bảng~\ref{tab:unified_gen75} ($14$ bộ giải trên $75$ bài tự sinh) và Bảng~\ref{tab:unified_lit465} ($11$ bộ giải trên $465$ bài quốc tế).
 
 \begin{table}[htbp]
 \centering
-\caption{So sánh 10 bộ giải trên 75 bài Open-TSPTW tự sinh ($N \le 1{,}000$, Colab Pro, 60.0s; \texttt{Beam}: 10.0s)}
+\caption{So sánh 14 bộ giải trên 75 bài Open-TSPTW tự sinh ($N \le 1{,}000$, 60.0s/bài; \texttt{Beam} Colab: 10.0s)}
 \label{tab:unified_gen75}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
@@ -60,7 +60,7 @@ Chi tiết từng bộ giải trên hai bộ chuẩn được trình bày tại 
 \begin{tabular}{@{}l c c c c c@{}}
 \toprule
 \rowcolor{tablehead}
-\textbf{Thuật toán} & \textbf{Khả thi (/75)} & \textbf{Đạt Best/Opt} & \textbf{Avg Gap (\%)} & \textbf{Avg TTB (s)} & \textbf{$N=1{,}000$ (\texttt{med} $\cdot$ \texttt{wide})} \\
+\textbf{Thuật toán} & \textbf{Khả thi (/75)} & \textbf{Đạt Best/Opt} & \textbf{Avg Gap (\%)} & \textbf{TTB / Time (s)} & \textbf{$N=1{,}000$ (\texttt{med} $\cdot$ \texttt{wide})} \\
 \midrule
 \rowcolor{accentbg}
 \textbf{\texttt{ALNS-4VND-EP}} & \textbf{75/75 (100.0\%)} & \textbf{75/75 (100.0\%)} & \textbf{0.000\%} & 5.83s & \textbf{5/5 $\cdot$ 5/5} \\
@@ -73,15 +73,20 @@ Chi tiết từng bộ giải trên hai bộ chuẩn được trình bày tại 
 \texttt{Beam Search (w=256)} & 45/75 (60.0\%) & 40/75 (53.3\%) & +0.312\% & 0.03s & 0/5 $\cdot$ 0/5 \\
 \texttt{Beam Search (w=64)} & 41/75 (54.7\%) & 40/75 (53.3\%) & +0.002\% & 0.02s & 0/5 $\cdot$ 0/5 \\
 \texttt{OR-Tools CP-SAT} & 43/75 (57.3\%) & 36/75 (48.0\%) & +0.219\% & 14.43s & 0/5 $\cdot$ 0/5 \\
+\midrule
+\texttt{Branch \& Bound (bnb)}$^\dagger$ & 64/75 (85.3\%) & 39/75 (52.0\%) & +1.523\% & 30.20s & 4/5 $\cdot$ 0/5 \\
+\texttt{MILP (HiGHS)}$^\dagger$ & 45/75 (60.0\%) & 44/75 (58.7\%) & +0.004\% & 32.00s & 0/5 $\cdot$ 0/5 \\
+\texttt{A* Search ($N\le 60$)}$^\dagger$ & 30/75 (40.0\%) & 30/75 (40.0\%) & \textbf{0.000\%} & 0.10s & --- \\
+\texttt{Dominance DP ($N\le 22$)}$^\dagger$ & 20/75 (26.7\%) & 20/75 (26.7\%) & \textbf{0.000\%} & 0.10s & --- \\
 \bottomrule
 \end{tabular}%
 }
-\par\vspace{2pt}\raggedright\scriptsize\textit{Ghi chú:} Do khác biệt phần cứng, trên máy trạm Apple M5 Pro (Bảng~\ref{tab:exact_gen75} và~\ref{tab:bench_120s_quality}), \texttt{CP-SAT} (60s) đạt $45/75$ và \texttt{GVNS} (120s) đạt $70/75$ (so với $43/75$ và $68/75$ trên Colab Pro 8 vCPU).
+\par\vspace{2pt}\raggedright\scriptsize\textit{Ghi chú:} $^\dagger$Kết quả từ đợt chạy $60.0\text{s}$/bài độc lập của Chương~\ref{sec:member1_algorithm} (Bảng~\ref{tab:exact_gen75}; cột thời gian là Avg Time; \texttt{MILP} giải được $1/5$ bài \texttt{tight} ở $N=1{,}000$). Do khác biệt phần cứng, ở các đợt chạy cục bộ độc lập (Bảng~\ref{tab:exact_gen75} và~\ref{tab:bench_120s_quality}), \texttt{CP-SAT} (60s) đạt $45/75$ và \texttt{GVNS} (120s) đạt $70/75$ (so với $43/75$ và $68/75$ trên Colab Pro 8 vCPU).
 \end{table}
 
 \begin{table}[htbp]
 \centering
-\caption{So sánh 6 metaheuristic trên 465 bài chuẩn quốc tế (Colab Pro, 60.0s/bài, \texttt{seed = 42})}
+\caption{So sánh 11 bộ giải (6 metaheuristic và 5 bộ giải chính xác/cầu nối) trên 465 bài chuẩn quốc tế (60.0s/bài)}
 \label{tab:unified_lit465}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
@@ -89,7 +94,7 @@ Chi tiết từng bộ giải trên hai bộ chuẩn được trình bày tại 
 \begin{tabular}{@{}l c c c c c c c@{}}
 \toprule
 \rowcolor{tablehead}
-\textbf{Thuật toán} & \textbf{Khả thi (/465)} & \textbf{$\le$ BKS (Tỷ lệ)} & \textbf{Beat} & \textbf{Avg Gap (\%)} & \textbf{Avg TTB (s)} & \textbf{\texttt{AFG} (/50)} & \textbf{\texttt{SilvaUrrutia} (/125)} \\
+\textbf{Thuật toán} & \textbf{Khả thi (/465)} & \textbf{$\le$ BKS (Tỷ lệ)} & \textbf{Beat} & \textbf{Avg Gap (\%)} & \textbf{TTB / Time (s)} & \textbf{\texttt{AFG} (/50)} & \textbf{\texttt{SilvaUrrutia} (/125)} \\
 \midrule
 \rowcolor{accentbg}
 \textbf{\texttt{ALNS-4VND-EP}} & 465/465 & \textbf{463/465 (99.57\%)} & 1 & \textbf{0.0000\%} & \textbf{1.35s} & \textbf{48/50} & \textbf{125/125} \\
@@ -98,9 +103,16 @@ Chi tiết từng bộ giải trên hai bộ chuẩn được trình bày tại 
 \texttt{GRTS-PR v1} & 465/465 & 391/465 (84.09\%) & 0 & +0.1007\% & 2.25s & 44/50 & 59/125 \\
 \texttt{Tabu Search (TS)} & 465/465 & 304/465 (65.38\%) & 0 & +0.2294\% & 60.01s & 31/50 & 60/125 \\
 \texttt{Simulated Annealing (SA)} & 465/465 & 74/465 (15.91\%) & 0 & +7.4630\% & 60.01s & 13/50 & 0/125 \\
+\midrule
+\texttt{Branch \& Bound (bnb)}$^\dagger$ & 465/465 & 81/465 (17.42\%) & 0 & +8.2380\% & 51.64s & 15/50 & 2/125 \\
+\texttt{Beam Search (w=64)}$^\dagger$ & 374/465 & 146/465 (31.40\%) & 0 & +3.6208\% & 0.08s & 13/50 & 20/125 \\
+\texttt{MILP (HiGHS)}$^\dagger$ & 170/465 & 144/465 (30.97\%) & 0 & +0.4710\% & 50.62s & 19/50 & 46/125 \\
+\texttt{A* Search ($N\le 60$)}$^\dagger$ & 115/465 & 115/465 (24.73\%) & 0 & \textbf{0.0000\%} & 0.29s & 26/50 & 0/125 \\
+\texttt{Dominance DP ($N\le 22$)}$^\dagger$ & 70/465 & 70/465 (15.05\%) & 0 & \textbf{0.0000\%} & 0.31s & 20/50 & 0/125 \\
 \bottomrule
 \end{tabular}%
 }
+\par\vspace{2pt}\raggedright\scriptsize\textit{Ghi chú:} $^\dagger$Đợt chạy $60.0\text{s}$/bài độc lập ở Chương~\ref{sec:member1_algorithm} (Bảng~\ref{tab:exact_lit465}; cột thời gian là Avg Time; \texttt{CP-SAT} chạy trên 290 bài cổ điển đạt 123/290 khả thi, 65 BKS). Cột \texttt{AFG} và \texttt{SilvaUrrutia} đếm số bài đạt $\le$ BKS.
 \end{table}
 
 \begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
@@ -111,11 +123,11 @@ Chi tiết từng bộ giải trên hai bộ chuẩn được trình bày tại 
 
 \subsection{Đối sánh chuyên sâu 120s, kiểm chứng \texttt{CP-SAT} và biểu đồ hội tụ}
 
-Bảng~\ref{tab:bench_120s_quality} đối chiếu sâu bộ giải dẫn đầu \texttt{ALNS-4VND-EP} với \texttt{GVNS} và \texttt{OR-Tools GLS} trên máy trạm Apple M5 Pro ở ngân sách $120.0\text{s}$/bài (\texttt{-j 12}).
+Bảng~\ref{tab:bench_120s_quality} đối chiếu sâu bộ giải dẫn đầu \texttt{ALNS-4VND-EP} với \texttt{GVNS} và \texttt{OR-Tools GLS} ở ngân sách $120.0\text{s}$/bài (\texttt{seed = 42}).
 
 \begin{table}[htbp]
 \centering
-\caption{Chất lượng nghiệm và TTB trên 465 bài quốc tế (vs BKS) và 75 bài tự sinh (vs Ref) ở ngân sách 120.0s/bài (Apple M5 Pro, \texttt{-j 12}, \texttt{seed = 42})}
+\caption{Chất lượng nghiệm và TTB trên 465 bài quốc tế (vs BKS) và 75 bài tự sinh (vs Ref) ở ngân sách 120.0s/bài (\texttt{seed = 42})}
 \label{tab:bench_120s_quality}
 \scriptsize
 \setlength{\tabcolsep}{1.8pt}
@@ -153,11 +165,11 @@ Bảng~\ref{tab:bench_120s_quality} đối chiếu sâu bộ giải dẫn đầu
     \item \textbf{75 bài tự sinh và Peak RAM:} Tại $N=1{,}000$, chỉ \texttt{ALNS-4VND-EP} giải đủ $15/15$ (\texttt{GVNS}: $10/15$, \texttt{GLS}: $0/15$). Bộ nhớ đỉnh của \texttt{ALNS} ($2.73\text{--}8.97\text{ MB}$) cao hơn nhẹ so với \texttt{GVNS} ($1.98\text{--}6.80\text{ MB}$) do lưu ma trận tương thích $O(N^2)$, nhưng thấp hơn $14.5\times\text{--}17.9\times$ so với tiến trình Python \texttt{OR-Tools GLS} ($48.25\text{--}130.05\text{ MB}$, chủ yếu do chi phí runtime Python).
 \end{itemize}
 
-Trên $75$ bài tự sinh ở ngân sách $60\text{s}$ (Apple M5 Pro), \texttt{OR-Tools CP-SAT} (mô hình ở Mục~\ref{subsec:cp_model}) chứng minh \textbf{\texttt{OPTIMAL} trên 38 bài}, tìm được nghiệm \texttt{FEASIBLE} ở 7 bài và không tìm ra nghiệm ở 30 bài. Bảng~\ref{tab:cpsat_38} xác nhận \texttt{ALNS-4VND-EP} khớp chính xác $38/38$ nghiệm tối ưu toàn cục (Avg TTB $0.0004\text{s}$). Hình~\ref{fig:convergence}--\ref{fig:scalability} minh họa riêng hành vi hội tụ theo thời gian thực và khả năng mở rộng của bộ giải mạnh nhất \texttt{ALNS-4VND-EP} so với baseline kinh điển \texttt{GVNS} từ $N=10$ đến $1{,}000$.
+Trên $75$ bài tự sinh ở ngân sách $60\text{s}$, \texttt{OR-Tools CP-SAT} (mô hình ở Mục~\ref{subsec:cp_model}) chứng minh \textbf{\texttt{OPTIMAL} trên 38 bài}, tìm được nghiệm \texttt{FEASIBLE} ở 7 bài và không tìm ra nghiệm ở 30 bài. Bảng~\ref{tab:cpsat_38} xác nhận \texttt{ALNS-4VND-EP} khớp chính xác $38/38$ nghiệm tối ưu toàn cục (Avg TTB $0.0004\text{s}$). Hình~\ref{fig:convergence}--\ref{fig:scalability} minh họa riêng hành vi hội tụ theo thời gian thực và khả năng mở rộng của bộ giải mạnh nhất \texttt{ALNS-4VND-EP} so với baseline kinh điển \texttt{GVNS} từ $N=10$ đến $1{,}000$.
 
 \begin{table}[htbp]
 \centering
-\caption{Đối chiếu trên 38 bài tự sinh được \texttt{OR-Tools CP-SAT} chứng minh \texttt{OPTIMAL} (60.0s, Apple M5 Pro)}
+\caption{Đối chiếu trên 38 bài tự sinh được \texttt{OR-Tools CP-SAT} chứng minh \texttt{OPTIMAL} (60.0s)}
 \label{tab:cpsat_38}
 \scriptsize
 \setlength{\tabcolsep}{4pt}

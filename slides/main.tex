@@ -1,0 +1,1287 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% --- Encoding, Fonts & Vietnamese ---
+\usepackage{fontspec}
+\setsansfont{Avenir Next}[BoldFont={Avenir Next Demi Bold}]
+\setmainfont{Times New Roman}
+\IfFileExists{/Users/nguyenphong/Library/Fonts/JetBrainsMonoNLNerdFontMono-Light.ttf}{%
+    \setmonofont{JetBrainsMonoNLNerdFontMono-Light.ttf}[
+        Path=/Users/nguyenphong/Library/Fonts/,
+        BoldFont=JetBrainsMonoNLNerdFontMono-SemiBold.ttf,
+        Scale=0.78
+    ]%
+}{%
+    \setmonofont{Menlo}[Scale=0.80]%
+}
+\usepackage{polyglossia}
+\setmainlanguage{vietnamese}
+
+% --- Packages ---
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.multipart,calc}
+\usepackage{calc}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\graphicspath{{figures/}{res/}}
+
+% --- HUST Theme ---
+\usetheme{hust}
+
+% Color & Font refinements aligned with report/main.pdf
+\definecolor{navy}{HTML}{16325C}
+\definecolor{teal}{HTML}{0F766E}
+\definecolor{muted}{HTML}{556173}
+\definecolor{rulegray}{HTML}{D0D7E2}
+\definecolor{softbg}{HTML}{F4F6FA}
+
+\setbeamersize{text margin left=0.75cm, text margin right=0.75cm}
+\setbeamertemplate{frametitle}{\vspace{0.4ex}}
+\setbeamercolor{framesubtitle}{bg=hustyellow,fg=hustblack}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{block title}{fg=hustred,bg=white}
+\setbeamercolor{block body}{fg=hustblack,bg=white}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\scriptsize,series=\bfseries}
+
+% Clean report-style table helpers (unshaded booktabs)
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\thcell}[1]{{\bfseries\color{navy}#1}}
+
+% Framed screenshots
+\newcommand{\framedimg}[2][]{%
+  {\setlength{\fboxsep}{1.5pt}\setlength{\fboxrule}{0.4pt}\fcolorbox{rulegray}{white}{\includegraphics[#1]{#2}}}%
+}
+
+% List spacing
+\setlength{\leftmargini}{1.15em}
+\setbeamertemplate{itemize item}{\color{hustred}\scriptsize$\blacksquare$}
+\setbeamertemplate{itemize subitem}{\color{navy}\scriptsize$\bullet$}
+
+% Override HUST title page for SoICT - IT4663
+\setbeamertemplate{title page}{
+    \vspace*{0.035\paperheight}
+    \begin{minipage}[t]{0.82\paperwidth}
+        \begin{minipage}[c]{0.25\paperwidth}
+            \includegraphics[width=\linewidth]{res/logo-169t.png}
+        \end{minipage}\hfill
+        \begin{minipage}[c]{0.54\paperwidth}
+            {\small\bfseries\color{hustred} TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}\\
+            {\scriptsize\color{muted} Môn học: Tối ưu lập kế hoạch (IT4663) \textbar\ GVHD: TS. Bùi Quốc Trung}
+        \end{minipage}
+
+        \vspace{0.055\paperheight}
+        {\footnotesize\bfseries\color{hustred} BÁO CÁO BÀI TẬP LỚN}\\[4pt]
+        {\LARGE\bfseries\color{navy} Bài toán Người giao hàng tuyến mở\\có khung thời gian (Open-TSPTW)}\\[6pt]
+        {\small\color{muted} Thiết kế, cài đặt và đối sánh 4 nhóm thuật toán từ chính xác đến metaheuristic trên 540 bài toán}
+
+        \vspace{0.05\paperheight}
+        {\scriptsize
+        \begin{tabular}{@{} l @{\hspace{2.5em}} l @{}}
+            \toprule
+            \thcell{Sinh viên thực hiện} & \thcell{MSSV} \\
+            \midrule
+            Nguyễn Phong       & \texttt{202400066} \\
+            Lương Đức Mạnh     & \texttt{20235152} \\
+            Vũ Tuấn Minh       & \texttt{20230053} \\
+            Nguyễn Hà Anh Tuấn & \texttt{20230076} \\
+            \bottomrule
+        \end{tabular}}
+
+        \vspace{0.04\paperheight}
+        {\footnotesize\bfseries\color{hustred} Hà Nội -- 2026}
+    \end{minipage}
+}
+
+\makeatletter
+\define@key{beamerframe}{Thank}[true]{%
+    \setbeamertemplate{background canvas}{\pgfuseimage{thankframebg}}%
+}
+\makeatother
+
+\title{Open-TSPTW: Bài toán Người giao hàng tuyến mở có khung thời gian}
+\author{Nguyễn Phong -- Lương Đức Mạnh -- Vũ Tuấn Minh -- Nguyễn Hà Anh Tuấn}
+\date{Hà Nội -- 2026}
+
+\begin{document}
+
+% ==========================================
+% SLIDE 01: COVER
+% ==========================================
+\begin{frame}[noframenumbering,Title]
+    \titlepage
+\end{frame}
+
+% ==========================================
+% PHẦN 1: LƯƠNG ĐỨC MẠNH (SLIDES 02–08, CH. 1–3)
+% ==========================================
+\section{Chương 1: Giới thiệu bài toán}
+
+% SLIDE 02
+\begin{frame}{Tổng quan đề tài}
+    \framesubtitle{Mục tiêu bài toán, 4 nhóm phương pháp và bộ đánh giá 540 bài}
+    \vspace{8pt}
+    {\footnotesize\color{hustblack} \textbf{Open-TSPTW} (quy mô $N \le 1{,}000$) mô hình hóa giao nhận chặng cuối không quay về kho, trong đó việc tìm nghiệm khả thi đã thuộc lớp \textbf{NP-complete}.}
+    \vspace{16pt}
+
+    \begin{columns}[T]
+        \begin{column}{0.31\linewidth}
+            {\color{navy}\hrule height 1pt}\vspace{6pt}
+            {\footnotesize\bfseries\color{navy} 1. BÀI TOÁN \& DỮ LIỆU}\\[3pt]
+            {\normalsize\bfseries\color{hustred} 540 bài kiểm thử}\\[6pt]
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{5pt}
+                \item \textbf{75 bài tự sinh:} Open-TSPTW đối xứng, $N \in [10, 1000]$, 3 mức khung TW.
+                \item \textbf{465 bài quốc tế:} 5 bộ chuẩn (gồm \texttt{AFG} bất đối xứng, \texttt{SilvaUrrutia} cỡ lớn).
+                \item Quy đổi Closed $\leftrightarrow$ Open 1--1 qua đỉnh \texttt{sink}.
+            \end{itemize}
+        \end{column}\hfill
+        \begin{column}{0.31\linewidth}
+            {\color{hustred}\hrule height 1pt}\vspace{6pt}
+            {\footnotesize\bfseries\color{hustred} 2. BỐN NHÓM THUẬT TOÁN}\\[3pt]
+            {\normalsize\bfseries\color{navy} Từ chính xác đến ALNS}\\[6pt]
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{5pt}
+                \item \textbf{Chương 3:} \texttt{BnB}, \texttt{DP}, \texttt{MILP}, \texttt{CP-SAT}, \texttt{A*}, \texttt{Beam}.
+                \item \textbf{Chương 4:} \texttt{SA} \& \texttt{TS} độc lập (\textit{Soft-TW}).
+                \item \textbf{Chương 5:} \texttt{GRTS-PR v2} (Monoid + PR).
+                \item \textbf{Chương 6:} \texttt{ALNS-4VND-EP} (Top-3 Cache + TW-PX).
+            \end{itemize}
+        \end{column}\hfill
+        \begin{column}{0.31\linewidth}
+            {\color{teal}\hrule height 1pt}\vspace{6pt}
+            {\footnotesize\bfseries\color{teal} 3. TIÊU CHÍ ĐÁNH GIÁ}\\[3pt]
+            {\normalsize\bfseries\color{navy} Hậu kiểm độc lập 100\%}\\[6pt]
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{5pt}
+                \item \textbf{Khả thi:} $N_{\text{feas}}/N_{\text{inst}}$, $0$ vi phạm cận gốc.
+                \item \textbf{Chất lượng:} Gap\% so với BKS / \texttt{Ref}, \texttt{W/T/L}.
+                \item \textbf{Hiệu năng:} TTB, Peak RAM, chạy đồng nhất \textbf{60s} trên Colab Pro (và đợt chuyên sâu \textbf{120s}).
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 03
+\begin{frame}{Chương 1: Phát biểu bài toán Open-TSPTW \& Quy đổi đóng--mở}
+    \framesubtitle{Mục 1.1 -- Mô hình thời gian phục vụ, hàm mục tiêu và ánh xạ 1--1 qua đỉnh đích giả}
+    \vspace{4pt}
+    \begin{columns}[T]
+        \begin{column}{0.51\linewidth}
+            \footnotesize
+            \textbf{\color{navy}Đầu vào bài toán:}
+            \begin{itemize}\setlength{\itemsep}{3pt}
+                \item \textbf{Kho xuất phát:} đỉnh $0$, rời kho tại $F_0 = 0$ ($e_0 = 0$).
+                \item \textbf{Khách hàng:} $V_c = \{1,\dots,N\}$ ($N \le 1{,}000$), mỗi $u$ có $(e_u, l_u, s_u)$: bắt đầu sớm nhất, hạn \textbf{hoàn thành}, thời gian phục vụ.
+                \item \textbf{Ma trận di chuyển:} $t_{u,v} \ge 0$ (đối xứng hoặc bất đối xứng $t_{u,v} \ne t_{v,u}$).
+            \end{itemize}
+            \vspace{5pt}
+            \textbf{\color{navy}Lan truyền thời gian trên hoán vị $\pi$ ($\pi_0 = 0$):}
+            {\scriptsize\[
+                A_k = F_{k-1} + t_{\pi_{k-1},\pi_k},\;
+                B_k = \max(A_k, e_{\pi_k}),\;
+                F_k = B_k + s_{\pi_k} \le l_{\pi_k}.
+            \]}
+            {\scriptsize Đến sớm phải chờ tới $e_{\pi_k}$; thời gian chờ \textbf{không} tính vào chi phí.}
+            \vspace{5pt}
+            \textbf{\color{hustred}Hàm mục tiêu:} $\displaystyle \min \; \mathrm{travelCost}(\pi) = \sum_{k=1}^{N} t_{\pi_{k-1},\pi_k}$.
+        \end{column}
+        \begin{column}{0.46\linewidth}
+            \footnotesize
+            \textbf{\color{navy}Quy đổi Closed-TSPTW $\to$ Open-TSPTW:}
+            \vspace{4pt}
+            \begin{center}
+            \begin{tikzpicture}[scale=0.82,
+                nd/.style={circle,draw=navy,fill=softbg,minimum size=0.68cm,font=\scriptsize\bfseries},
+                sk/.style={circle,draw=hustred,fill=hustred!10,minimum size=0.72cm,font=\scriptsize\bfseries},
+                arr/.style={-{Stealth[length=4pt]},thick,navy}
+            ]
+                \node[nd] (d) at (0,0) {0};
+                \node[nd] (a) at (1.8,0.8) {$u_1$};
+                \node[nd] (b) at (3.6,0.4) {$u_k$};
+                \node[nd] (c) at (2.4,-0.8) {$u_N$};
+                \node[sk] (s) at (4.8,-0.8) {sink};
+                \draw[arr] (d) -- (a);
+                \draw[arr,dashed] (a) -- (b);
+                \draw[arr,dashed] (b) -- (c);
+                \draw[arr,hustred] (c) -- node[below,font=\tiny]{$t_{u_N,0}$} (s);
+                \draw[arr,muted,dotted] (d) to[bend right=25] node[below,font=\tiny]{$M$} (s);
+            \end{tikzpicture}
+            \end{center}
+            \vspace{2pt}
+            \scriptsize
+            Thêm đỉnh đích giả $\text{sink} = N+1$ với $e_{\text{sink}}=e_0=0,\; l_{\text{sink}}=l_0,\; s_{\text{sink}}=0$:
+            \begin{itemize}\setlength{\itemsep}{2.5pt}
+                \item $t_{u,\text{sink}} = t_{u,0}$ với mọi $u \in V_c$.
+                \item $t_{0,\text{sink}} = t_{\text{sink},v} = M$ ($\forall v \in V_c$, $M$ đủ lớn).
+                \item Ép $\text{sink}$ luôn đứng cuối tuyến $\Rightarrow$ tương ứng \textbf{1--1} và bảo toàn chính xác chi phí.
+            \end{itemize}
+            \vspace{4pt}
+            \textbf{\color{teal}Định dạng chuẩn:} \texttt{.inp} ($N$, các dòng $e_i\ l_i\ s_i$, ma trận $t_{u,v}$) và \texttt{.out} ($N$, hoán vị $\pi_1\dots\pi_N$).
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 04
+\begin{frame}{Chương 1: Bộ dữ liệu kiểm thử 540 bài \& Đặc trưng nhóm test}
+    \framesubtitle{Mục 1.3 -- 490 bài đối xứng và 50 bài bất đối xứng bao phủ từ N = 10 đến 1.000}
+    \vspace{2pt}
+    {\renewcommand{\arraystretch}{0.95}\setlength{\tabcolsep}{2.8pt}\fontsize{6.2pt}{7.6pt}\selectfont
+    \begin{tabularx}{\linewidth}{@{} L{2.55cm} C{0.9cm} C{1.75cm} L{2.85cm} Y @{}}
+        \toprule
+        \thcell{Bộ / Nhóm test} & \thcell{Số bài} & \thcell{Quy mô $N$} & \thcell{Ma trận / Khung TW} & \thcell{Đặc trưng \& Mục tiêu đánh giá} \\
+        \midrule
+        \texttt{Small} (tự sinh) & 30 & 10, 20, 50 & Đối xứng; \texttt{slack} $\in\{50,250,1000\}$ & Kiểm chứng tối ưu toàn cục (\texttt{A*}, \texttt{DP}, \texttt{MILP}, \texttt{CP-SAT}). \\
+        \texttt{Large tight} (tự sinh) & 15 & 200, 500, 1000 & Đối xứng; \texttt{slack} $= 60$ & Cắt bỏ $\sim$85--95\% cung; kiểm tra tiền xử lý \& \textit{lookahead}. \\
+        \texttt{Large med} (tự sinh) & 15 & 200, 500, 1000 & Đối xứng; \texttt{slack} $= 350$ & Cân bằng chi phí -- TW; chính xác suy giảm từ $N\ge 500$. \\
+        \texttt{Large wide} (tự sinh) & 15 & 200, 500, 1000 & Đối xứng; \texttt{slack} $= 2000$ & Gần giống TSP, cực tiểu sâu; thách thức nhất ở $N=1{,}000$. \\
+        \midrule
+        \texttt{Dumas} (1995) & 135 & 20--200 & Đối xứng; $W \in [20, 100]$ & Chuẩn kinh điển khung hẹp--vừa, đo tốc độ chạm BKS. \\
+        \texttt{GendreauDumasExt} & 130 & 20--100 & Đối xứng; $W \in [80, 200]$ & Mở rộng từ \texttt{Dumas}, khó đáng kể với \texttt{MILP}/\texttt{CP-SAT}. \\
+        \texttt{OhlmannThomas} & 25 & 150, 200 & Đối xứng; $W \in \{120,140,160\}$ & Khung chồng lấp mạnh, thử thách với \texttt{SA}, \texttt{TS}, \texttt{GLS}. \\
+        \textbf{\texttt{AFG}} (2001) & 50 & 10--231 & \textbf{\color{hustred}Bất đối xứng} (\texttt{rbg*}) & Cần trục công nghiệp ($t_{ij}\ne t_{ji}$); kiểm tra hướng cung. \\
+        \texttt{SilvaUrrutia} (2010) & 125 & 200--400 & Đối xứng; $W \in [100, 500]$ & Cỡ lớn phân tầng 5 mức $W$; kiểm tra khả năng mở rộng. \\
+        \midrule
+        \textbf{\color{navy}Tổng cộng} & \textbf{540} & \textbf{10--1.000} & \textbf{490 Đối xứng / 50 Bất đối xứng} & \textbf{75 Open gốc (\texttt{Ref}) + 465 Closed $\to$ Open (BKS).} \\
+        \bottomrule
+    \end{tabularx}}
+    \vspace{5pt}
+    {\scriptsize\color{muted} \textbf{Lưu ý:} 75 bài tự sinh dùng khoảng cách Euclid nguyên, luôn có nghiệm khả thi gieo trước (\texttt{Ref} là cận trên heuristic). 465 bài quốc tế lấy từ kho L\'opez-Ib\'a\~nez (\href{https://lopez-ibanez.eu/tsptw-instances}{\textcolor{navy}{\texttt{https://lopez-ibanez.eu/tsptw-instances}}}) kèm BKS và cận dưới Baldacci/Kuroiwa.}
+\end{frame}
+
+\section{Chương 2: Mô hình hóa bài toán}
+
+% SLIDE 05
+\begin{frame}{Chương 2: Mô hình hóa toán học chung cho Open-TSPTW}
+    \framesubtitle{Mục 2.1--2.2 -- Biểu diễn đồ thị cung tương thích và hệ ràng buộc nền cho MILP \& CP-SAT}
+    \vspace{4pt}
+    \begin{columns}[T]
+        \begin{column}{0.48\linewidth}
+            \footnotesize
+            \textbf{\color{navy}Tập cung tương thích $\mathcal{A}$ ($e_0 = s_0 = 0$):}
+            \[
+                \mathcal{A} = \bigl\{(i,j) \in V \times V_c : i \ne j,\; e_i + s_i + t_{ij} + s_j \le l_j\bigr\}.
+            \]
+            {\scriptsize Loại sớm mọi cặp vi phạm hạn chót ngay cả khi đi nhanh nhất.}
+            \vspace{8pt}
+
+            \textbf{\color{navy}Biến quyết định:}
+            \begin{itemize}\setlength{\itemsep}{3pt}
+                \item $x_{i,j} \in \{0,1\}$ với $(i,j) \in \mathcal{A}$: chọn cung $(i,j)$ hay không.
+                \item $f_i$ ($i \in V$): thời điểm hoàn thành tại đỉnh $i$ ($f_0 = 0$).
+            \end{itemize}
+            \vspace{8pt}
+
+            \textbf{\color{hustred}Hàm mục tiêu chung:}
+            \[
+                \min \sum_{(i,j)\in\mathcal{A}} t_{i,j}\, x_{i,j}.
+            \]
+        \end{column}
+        \begin{column}{0.49\linewidth}
+            \footnotesize
+            \textbf{\color{navy}4 ràng buộc luồng \& khung thời gian chung:}
+            \begin{enumerate}\setlength{\itemsep}{4.5pt}
+                \item \textbf{Xuất phát tại kho:} $\displaystyle \sum_{(0,j)\in\mathcal{A}} x_{0,j} = 1$.
+                \item \textbf{Bậc vào khách hàng:} $\displaystyle \sum_{(i,j)\in\mathcal{A}} x_{i,j} = 1 \;\; (\forall j \in V_c)$.
+                \item \textbf{Hành trình mở:} $\displaystyle \sum_{(i,j)\in\mathcal{A}} x_{i,j} \le 1 \;\; (\forall i \in V_c)$.
+                \item \textbf{Miền thời gian:} $e_i + s_i \le f_i \le l_i \;\; (\forall i \in V_c)$.
+            \end{enumerate}
+            \vspace{6pt}
+            {\color{rulegray}\hrule}\vspace{5pt}
+            \scriptsize
+            \textbf{\color{teal}Tách riêng theo trường phái ở Chương 3:}
+            \begin{itemize}\setlength{\itemsep}{2pt}
+                \item \textbf{MILP (3.2.3):} $f_i \in \mathbb{R}$, Big-$M_{ij}$ chặt + MTZ có điều kiện.
+                \item \textbf{CP-SAT (3.2.4):} $f_i \in \mathbb{Z}$, $\mathrm{ord}_i \in [1,N]$, ràng buộc chỉ thị \texttt{only\_enforce\_if}.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{Chương 3: Nhóm thuật toán chính xác}
+
+% SLIDE 06
+\begin{frame}{Chương 3: Kiến trúc Nhóm chính xác--Cầu nối \& \texttt{BoundPrecomp}}
+    \framesubtitle{Mục 3.1 -- Phân tầng 6 bộ giải và công thức cận dưới tuyến mở hợp lệ}
+    \vspace{2pt}
+    \begin{center}
+    \resizebox{0.84\linewidth}{!}{%
+    \begin{tikzpicture}[
+        box/.style={draw=navy,fill=softbg,rounded corners=2.5pt,minimum height=0.72cm,text width=4.0cm,align=center,font=\scriptsize,inner sep=3pt},
+        ex/.style={draw=teal,fill=teal!8,rounded corners=2.5pt,minimum height=0.95cm,text width=3.2cm,align=center,font=\scriptsize,inner sep=3pt},
+        br/.style={draw=navy,fill=navy!8,rounded corners=2.5pt,minimum height=0.95cm,text width=3.2cm,align=center,font=\scriptsize,inner sep=3pt},
+        md/.style={draw=hustred,fill=hustred!7,rounded corners=2.5pt,minimum height=0.95cm,text width=3.4cm,align=center,font=\scriptsize,inner sep=3pt},
+        arr/.style={-{Stealth[length=4pt]},thick,navy}
+    ]
+        \node[box,text width=4.8cm,fill=navy!10] (inp) at (5.4, 0) {\textbf{Đầu vào Open-TSPTW}: $(N, e, l, s, t)$};
+        \node[box] (pre) at (2.1, -1.25) {\textbf{\texttt{BoundPrecomp}} (C++20)\\ \texttt{minIn}, \texttt{minOut}, \texttt{deadlineOrder}, \texttt{spTravel}};
+        \node[box] (arc) at (8.9, -1.25) {\textbf{Lọc cung tương thích $\mathcal{A}$} (Python)\\ $e_i+s_i+t_{ij}+s_j \le l_j$};
+
+        \node[ex] (bnb) at (0.0, -2.85) {\textbf{1. \texttt{Branch \& Bound}}\\ DFS + Warm-start};
+        \node[ex] (dp)  at (4.0, -2.85) {\textbf{2. \texttt{Dominance DP}}\\ Bitmask Pareto ($N\le 22$)};
+        \node[br] (ast) at (0.0, -4.15) {\textbf{5. \texttt{A* Search}}\\ Min-heap + Pareto ($N\le 60$)};
+        \node[br] (bm)  at (4.0, -4.15) {\textbf{6. \texttt{Beam Search}}\\ $W=64$, Zobrist ($N\le 1000$)};
+
+        \node[md] (milp) at (8.9, -2.85) {\textbf{3. \texttt{MILP}} (SciPy HiGHS)\\ Big-$M_{ij}$ chặt + MTZ};
+        \node[md] (cp)   at (8.9, -4.15) {\textbf{4. \texttt{CP-SAT}} (OR-Tools)\\ \texttt{only\_enforce\_if} + LCG};
+
+        \draw[arr] (inp.south) -- (5.4,-0.55) -| (pre.north);
+        \draw[arr] (inp.south) -- (5.4,-0.55) -| (arc.north);
+        \draw[arr] (pre.south) -- (2.1,-2.85) -- (bnb.east);
+        \draw[arr] (pre.south) -- (2.1,-2.85) -- (dp.west);
+        \draw[arr] (2.1,-2.85) -- (2.1,-4.15) -- (ast.east);
+        \draw[arr] (2.1,-2.85) -- (2.1,-4.15) -- (bm.west);
+        \draw[arr] (arc.south) -- (milp.north);
+        \draw[arr] (arc.west) -- (6.6,-1.25) |- (cp.west);
+    \end{tikzpicture}}
+    \end{center}
+    \vspace{1pt}
+    {\scriptsize
+    \textbf{\color{navy}Cận dưới tuyến mở hợp lệ (\texttt{computeAdmissibleLB64})} -- kết hợp \texttt{spTravel} Floyd--Warshall ($N\le 200$):
+    \[
+        \mathrm{LB}_{\text{in}}(U) = \sum_{v\in U}\mathrm{minIn}[v], \quad
+        \mathrm{LB}_{\text{out}}(\mathrm{cur},U) = \mathrm{minOut}[\mathrm{cur}] + \sum_{v\in U}\mathrm{minOut}[v] - \max_{v\in U}\mathrm{minOut}[v], \quad
+        \mathrm{LB} = \max(\mathrm{LB}_{\text{in}}, \mathrm{LB}_{\text{out}}).
+    \]
+    Trừ $\max_{v\in U}\mathrm{minOut}[v]$ vì đỉnh cuối của tuyến mở không cần cung đi ra.}
+\end{frame}
+
+% SLIDE 07
+\begin{frame}{Chương 3: Bốn bộ giải tìm kiếm không gian trạng thái (C++20)}
+    \framesubtitle{Mục 3.2.1--3.2.2 \& 3.3 -- Hai bộ giải chính xác (\texttt{BnB}, \texttt{DP}) và hai bộ giải cầu nối (\texttt{A*}, \texttt{Beam})}
+    \vspace{2pt}
+    \begin{columns}[T]
+        \begin{column}{0.48\linewidth}
+            \scriptsize
+            {\color{navy}\hrule height 1pt}\vspace{4pt}
+            \textbf{\color{navy}Nhóm chính xác theo trạng thái}
+            \vspace{3pt}
+            \begin{itemize}\setlength{\itemsep}{4pt}
+                \item \textbf{1. \texttt{Branch \& Bound} (DFS -- \texttt{bnb}):}
+                \begin{itemize}\setlength{\itemsep}{1.5pt}
+                    \item Warm-start $\le 0.05\text{s}$ tạo cận trên ban đầu.
+                    \item Cắt nhánh bằng \texttt{lookahead} + điều kiện $C_{\mathrm{cur}} + \mathrm{LB} \ge \mathrm{bestCost}$.
+                    \item Xếp nhánh theo $2t_{\mathrm{cur},v} + \lfloor(l_v - F_v)/4\rfloor$.
+                \end{itemize}
+                \item \textbf{2. \texttt{Dominance DP} (\texttt{dp}, $N \le 22$):}
+                \begin{itemize}\setlength{\itemsep}{1.5pt}
+                    \item Khóa 64-bit $(\mathrm{mask} \ll 6) \mid u$, duyệt theo tầng $k = 1\dots N$.
+                    \item Lọc thống trị Pareto $(t_1 \le t_2 \land C_1 \le C_2)$ giữ dãy $C$ giảm nghiêm ngặt.
+                    \item Truy vết nghiệm tối ưu qua chỉ số cha \texttt{parentIdx}.
+                \end{itemize}
+            \end{itemize}
+        \end{column}\hfill
+        \begin{column}{0.48\linewidth}
+            \scriptsize
+            {\color{teal}\hrule height 1pt}\vspace{4pt}
+            \textbf{\color{teal}Nhóm cầu nối Best-First \& Heuristic}
+            \vspace{3pt}
+            \begin{itemize}\setlength{\itemsep}{4pt}
+                \item \textbf{5. \texttt{A* Search} (\texttt{astar}, $N \le 60$):}
+                \begin{itemize}\setlength{\itemsep}{1.5pt}
+                    \item Min-heap theo $(f = g + \mathrm{LB},\, t)$ với $\mathrm{LB}$ hợp lệ ($\mathrm{LB} \le h^*$).
+                    \item Bảng đóng \texttt{closedPareto}, trần $2{,}000{,}000$ nút.
+                    \item Trạng thái đích đầu tiên bật ra đảm bảo tối ưu toàn cục.
+                \end{itemize}
+                \item \textbf{6. \texttt{Beam Search} (\texttt{beam}, $W = 64$, $N \le 1000$):}
+                \begin{itemize}\setlength{\itemsep}{1.5pt}
+                    \item Biểu diễn bitset + cây lịch sử nhẹ tiết kiệm bộ nhớ.
+                    \item Lookahead 25 đỉnh gấp; tối đa 32 nhánh khi $N > 80$.
+                    \item Khử trùng Zobrist 64-bit, hoàn tất $< 0.3\text{s}$/bài.
+                \end{itemize}
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 08 (MILP vs CP-SAT)
+\begin{frame}{Chương 3: Mô hình khai báo \texttt{MILP} (HiGHS) và \texttt{CP-SAT} (OR-Tools)}
+    \framesubtitle{Mục 3.2.3--3.2.4 -- Kế thừa tập cung $\mathcal{A}$ và ràng buộc bậc (Chương 2), tách riêng xử lý thời gian}
+    \vspace{2pt}
+    \setlength{\abovedisplayskip}{3pt}
+    \setlength{\belowdisplayskip}{3pt}
+    \begin{columns}[T]
+        \begin{column}{0.49\linewidth}
+            \scriptsize
+            {\color{hustred}\hrule height 1pt}\vspace{4pt}
+            \textbf{\color{hustred}3. \texttt{MILP} (SciPy HiGHS, ma trận thưa CSC)}
+            \vspace{3pt}
+            \begin{itemize}\setlength{\itemsep}{3.5pt}
+                \item \textbf{Biến:} $x_{i,j} \in \{0,1\}$, $f_i \in \mathbb{R}$ ($f_0 = 0$).
+                \item \textbf{Big-$M_{i,j}$ chặt theo từng cung $(i,j) \in \mathcal{A}$:}
+                \begin{align*}
+                    f_j - M_{0,j} x_{0,j} &\ge t_{0,j} + s_j - M_{0,j}, \; (M_{0,j} > 0) \\
+                    f_j - f_i - M_{i,j} x_{i,j} &\ge t_{i,j} + s_j - M_{i,j}, \; (i \in V_c)
+                \end{align*}
+                {\tiny\color{muted}$M_{0,j} = \max(0,\, t_{0,j}-e_j)$, \quad $M_{i,j} = \max(0,\, l_i + t_{i,j} - e_j)$.}
+                \item \textbf{MTZ có điều kiện} (thêm $u_i \in [1,N]$ khi $\exists\,(i,j)\in\mathcal{A},\, i\in V_c:\ t_{i,j}+s_j \le 0$):
+                \[
+                    u_j - u_i - N x_{i,j} \ge 1 - N.
+                \]
+                \item \textbf{Cơ chế:} Nới lỏng LP + \textit{Branch-and-Cut} (HiGHS).
+            \end{itemize}
+        \end{column}\hfill
+        \begin{column}{0.48\linewidth}
+            \scriptsize
+            {\color{navy}\hrule height 1pt}\vspace{4pt}
+            \textbf{\color{navy}4. \texttt{CP-SAT} (OR-Tools 9.15)}
+            \vspace{3pt}
+            \begin{itemize}\setlength{\itemsep}{3.5pt}
+                \item \textbf{Biến miền nguyên rời rạc:} $x_{i,j} \in \{0,1\}$, $f_0 = 0$, $f_i \in \{e_i+s_i,\dots,l_i\}$, $\mathrm{ord}_i \in \{1,\dots,N\}$.
+                \item \textbf{Ràng buộc chỉ thị} (\texttt{only\_enforce\_if}, không Big-$M$):
+                \begin{align*}
+                    x_{i,j} = 1 &\implies f_j \ge f_i + t_{i,j} + s_j, \; \forall (i,j)\in\mathcal{A} \\
+                    x_{0,j} = 1 &\implies \mathrm{ord}_j = 1, \; \forall (0,j)\in\mathcal{A} \\
+                    x_{i,j} = 1 &\implies \mathrm{ord}_j \ge \mathrm{ord}_i + 1, \; (i \in V_c)
+                \end{align*}
+                \item \textbf{Loại chu trình con:} \texttt{ord}$_i$ tăng nghiêm ngặt dọc tuyến kể cả khi $t_{i,j}+s_j = 0$.
+                \item \textbf{Cơ chế:} Lan truyền miền + học mệnh đề xung đột (\textit{LCG}) đa luồng.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+
+    \vspace{7pt}
+    {\color{rulegray}\hrule}
+    \vspace{5pt}
+    {\scriptsize\color{hustblack} \textbf{\color{navy}Đối chiếu:} \texttt{MILP} siết chặt Big-$M_{i,j}$ để nâng cận dưới LP; \texttt{CP-SAT} loại bỏ hoàn toàn Big-$M$, phù hợp đối chứng chéo độc lập các nghiệm tối ưu.}
+\end{frame}
+
+% SLIDE 08
+\begin{frame}{Chương 3: Kết quả thực nghiệm 60s và Đánh giá}
+    \framesubtitle{Mục 3.5 -- Ngân sách 60.0s/bài: Đánh đổi giữa bảo chứng tối ưu và khả năng mở rộng}
+    \vspace{3pt}
+    {\scriptsize
+    \begin{tabularx}{\linewidth}{@{} L{2.4cm} C{1.75cm} C{1.45cm} C{1.55cm} C{1.75cm} C{1.45cm} C{1.25cm} Y @{}}
+        \toprule
+        \thcell{Bộ giải} & \thcell{Tự sinh (/75)} & \thcell{Gap (TS)} & \thcell{Time (TS)} & \thcell{Quốc tế (/465)} & \thcell{$\le$ BKS} & \thcell{Gap (QT)} & \thcell{Time (QT)} \\
+        \midrule
+        \textbf{\texttt{bnb}} & \textbf{64/75} & +1.523\% & 30.20s & \textbf{465/465} & 81/465 & +8.238\% & 51.64s \\
+        \texttt{milp} (HiGHS) & 45/75 (44 OPT) & +0.004\% & 32.00s & 170/465 (142 OPT) & 144/170 & +0.471\% & 50.62s \\
+        \texttt{cp-sat} & 45/75 (38 OPT)$^*$ & +0.229\% & 31.91s & 123/290 (cổ điển) & 65/123 & +4.660\% & --- \\
+        \texttt{beam} ($W=64$) & 41/75 & +0.002\% & 0.26s & 374/465 & 146/374 & +3.621\% & 0.08s \\
+        \textbf{\texttt{astar}} ($N\le 60$) & 30/75 & \textbf{0.000\%} & 0.10s & 115/465 & \textbf{115/115} & \textbf{0.000\%} & 0.29s \\
+        \textbf{\texttt{dp}} ($N\le 22$) & 20/75 & \textbf{0.000\%} & 0.10s & 70/465 & \textbf{70/70} & \textbf{0.000\%} & 0.31s \\
+        \bottomrule
+    \end{tabularx}}
+    \vspace{2pt}
+    {\tiny\color{muted} $^*$Trên Google Colab Pro (8 vCPU, Chương 7), \texttt{CP-SAT} đạt 43/75 do khác biệt hiệu năng đơn nhân. Trùng khớp 100\% trên 38 nghiệm \texttt{OPTIMAL} chung giữa \texttt{milp} và \texttt{cp-sat}.}
+    \vspace{7pt}
+    \begin{columns}[T]
+        \begin{column}{0.48\linewidth}
+            \scriptsize
+            \textbf{\color{teal}Điểm mạnh:}
+            \begin{itemize}\setlength{\itemsep}{2.5pt}
+                \item \texttt{A*} \& \texttt{DP} đạt \textbf{0.000\% gap} ở cỡ nhỏ ($N\le 60$ / $N\le 22$).
+                \item \texttt{MILP} chứng minh tới \textbf{44 OPT} tự sinh (chạm bài $N=1{,}000$ \texttt{tight}) và \textbf{142 OPT} quốc tế.
+                \item \texttt{Beam} cực nhanh ($0.08\text{s}$--$0.26\text{s}$/bài).
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.49\linewidth}
+            \scriptsize
+            \textbf{\color{hustred}Giới hạn dẫn tới Metaheuristic:}
+            \begin{itemize}\setlength{\itemsep}{2.5pt}
+                \item \texttt{BnB} phủ khả thi cao nhưng chạm trần $60\text{s}$ khi $N\ge 60$ (gap $+8.238\%$).
+                \item \texttt{MILP}/\texttt{CP-SAT} và \texttt{Beam} suy giảm mạnh trên \textbf{khung thời gian rộng} (\texttt{Ohlmann}, \texttt{wide}).
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==========================================
+% PHẦN 2: VŨ TUẤN MINH (SLIDES 09–14, CH. 4)
+% ==========================================
+\section{Chương 4: Simulated Annealing (SA) và Tabu Search (TS) độc lập}
+
+% SLIDE 09
+\begin{frame}{Chương 4: Động lực \& Hàm mục tiêu phạt thích nghi (\textit{Soft-TW})}
+    \framesubtitle{Phần 2 (Vũ Tuấn Minh) \textbar\ Mục 4.1.1 -- Mở rộng sang nghiệm vi phạm nhẹ để vượt rào cản khả thi chặt}
+    \vspace{6pt}
+    \begin{columns}[T]
+        \begin{column}{0.52\linewidth}
+            \footnotesize
+            \textbf{\color{navy}Ý tưởng \textit{Soft Time Windows}:}
+            \vspace{3pt}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{4pt}
+                \item Khi $N = 200 \dots 1{,}000$ hoặc khung hẹp, ràng buộc cứng dễ cô lập tìm kiếm đơn điểm trong một vùng nhỏ.
+                \item Cho phép vi phạm nhẹ có kiểm soát bằng hàm phạt thích nghi:
+            \end{itemize}
+            \[
+                f_\lambda(\pi) = C(\pi) + \lambda \cdot P(\pi), \qquad
+                P(\pi) = \sum_{k=1}^{N} \max\bigl(0,\, F_k - l_{\pi_k}\bigr).
+            \]
+            \scriptsize Nghiệm $\pi$ khả thi khi và chỉ khi $P(\pi) = 0$.
+        \end{column}
+        \begin{column}{0.45\linewidth}
+            \footnotesize
+            \textbf{\color{teal}Tự điều chỉnh $\lambda \in [2.0,\, 5{,}000.0]$:}
+            \vspace{4pt}
+            \scriptsize
+            Cập nhật sau mỗi chu kỳ \texttt{adaptInterval} theo tỷ lệ khả thi $r_{\text{feas}}$:
+            \begin{itemize}\setlength{\itemsep}{4pt}
+                \item $r_{\text{feas}} > 0.75$: giảm $\lambda \gets \max(\lambda_{\min}, \alpha_{\downarrow}\lambda)$ để nới lỏng biên và khám phá rộng.
+                \item $r_{\text{feas}} < 0.25$: tăng $\lambda \gets \min(\lambda_{\max}, \alpha_{\uparrow}\lambda)$ để kéo quỹ đạo về miền khả thi.
+            \end{itemize}
+            \vspace{6pt}
+            {\color{rulegray}\hrule}\vspace{5pt}
+            \textbf{\color{hustred}An toàn tuyệt đối:} Luôn lưu riêng kỷ lục khả thi \texttt{bestFeasible} ($P=0$) và hậu kiểm bằng \texttt{evaluateFullRoute}.
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 10
+\begin{frame}{Chương 4: Tiền xử lý, Khởi tạo đa điểm \& \textit{Early-Exit Evaluation}}
+    \framesubtitle{Mục 4.1.2 -- Hạ tầng dùng chung cho cả \texttt{sa\_solver} và \texttt{tabu\_solver} (C++20)}
+    \vspace{5pt}
+    \begin{columns}[T]
+        \begin{column}{0.32\linewidth}
+            {\color{navy}\hrule height 1pt}\vspace{5pt}
+            {\footnotesize\bfseries\color{navy}1. Tiền xử lý ($K=40$)}\\[5pt]
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{3.5pt}
+                \item Thu hẹp \texttt{tightE} tối đa \textbf{4 lượt} kiểu Dumas.
+                \item Dựng ma trận \texttt{compatible(u,v)}.
+                \item Danh sách ứng viên sắp theo:
+                \[10t_{uv} + \frac{|\mathrm{mid}_u - \mathrm{mid}_v|}{4} + M_{\text{incomp}}.\]
+            \end{itemize}
+        \end{column}\hfill
+        \begin{column}{0.32\linewidth}
+            {\color{teal}\hrule height 1pt}\vspace{5pt}
+            {\footnotesize\bfseries\color{teal}2. Khởi tạo đa điểm}\\[5pt]
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{3.5pt}
+                \item Ngân sách $\tau_{\text{init}} = \mathrm{clamp}(0.10T, 0.02\text{s}, 0.25\text{s})$.
+                \item 3 thứ tự xác định: $l_u$, $l_u-s_u$, $(e_u+l_u)/2$.
+                \item \textit{Lookahead NN} top-3 có trọng số ngẫu nhiên, nhìn trước \textbf{15 nút} hạn gấp nhất.
+            \end{itemize}
+        \end{column}\hfill
+        \begin{column}{0.32\linewidth}
+            {\color{hustred}\hrule height 1pt}\vspace{5pt}
+            {\footnotesize\bfseries\color{hustred}3. \textit{Early-Exit} hậu tố}\\[5pt]
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{3.5pt}
+                \item Mảng \texttt{prefixPen[k]} và \texttt{posOfNode[u]} tĩnh (không cấp phát động).
+                \item Khởi tạo $P$ bằng $\mathrm{prefixPen}[\mathrm{minPos}-1]$ trong $O(1)$.
+                \item \textbf{Dừng ngay} khi $k > \mathrm{maxPos}$ và $F'_k = F_k$ (chờ đã hấp thụ hết trễ).
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \vspace{12pt}
+    {\scriptsize\color{muted} \textbf{Độ phức tạp:} Tiền xử lý $O(N^2)$; đánh giá trung bình $O(\bar{L})$ với $\bar{L} \ll N$ (xấu nhất $O(N)$); bộ nhớ phụ trợ \texttt{SA} là $O(N)$, \texttt{TS} là $O(N^2)$ ($\approx 4\text{ MB}$ tại $N=1{,}000$).}
+\end{frame}
+
+% SLIDE 11
+\begin{frame}{Chương 4: Thiết kế \texttt{Simulated Annealing (sa\_solver)}}
+    \framesubtitle{Mục 4.1.3 -- Lấy mẫu ngẫu nhiên 4 láng giềng và lịch làm nguội thời gian thực}
+    \vspace{6pt}
+    \begin{columns}[T]
+        \begin{column}{0.49\linewidth}
+            \footnotesize
+            \textbf{\color{navy}4 họ láng giềng dẫn hướng bởi ứng viên:}
+            \vspace{5pt}
+            {\scriptsize
+            \begin{tabularx}{\linewidth}{@{} L{2.2cm} C{1.0cm} Y @{}}
+                \toprule
+                \thcell{Toán tử} & \thcell{Tỷ lệ} & \thcell{Cơ chế khi $N > 80$} \\
+                \midrule
+                \texttt{Relocate} & \textbf{45\%} & 70\% chèn kề ứng viên trong list. \\
+                \texttt{Swap} & 20\% & 65\% chọn đối tác từ ứng viên. \\
+                \texttt{2-Opt} & 20\% & Đoạn đảo ngắn $\le \min(N-1, 35)$. \\
+                \texttt{Or-Opt-2} & 15\% & Dịch chuyển khối 2 nút liên tiếp. \\
+                \bottomrule
+            \end{tabularx}}
+            \vspace{8pt}
+            \scriptsize
+            \textbf{\color{teal}Quy tắc chấp nhận Metropolis:}
+            \begin{itemize}\setlength{\itemsep}{2.5pt}
+                \item Nhận ngay nếu $\Delta = f_\lambda(\pi') - f_\lambda(\pi) \le 0$.
+                \item Ngược lại nhận với xác suất $\exp(-\Delta / T)$.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\linewidth}
+            \footnotesize
+            \textbf{\color{hustred}Lịch làm nguội theo thời gian thực:}
+            \vspace{4pt}
+            Cập nhật mỗi \textbf{256 vòng lặp}:
+            {\scriptsize\[
+                T(t) = T_0 \left(\frac{T_{\min}}{T_0}\right)^{p},\quad
+                p = \mathrm{clamp}\!\left(\frac{t - t_{\text{reheat}}}{T_{\text{limit}} - t_{\text{reheat}}},\, 0,\, 1\right).
+            \]}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{3.5pt}
+                \item $T_0 = 0.35\,\bar{t}$ ($\bar{t}$: chi phí cạnh TB), $T_{\min} = 10^{-3}$.
+                \item Không phụ thuộc tốc độ CPU, tránh đóng băng sớm.
+            \end{itemize}
+            \vspace{8pt}
+            \textbf{\color{navy}\textit{Reheating} thoát cực tiểu:}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{2.5pt}
+                \item Sau \textbf{40.000 vòng} không cải thiện kỷ lục: đặt lại $T \gets 0.6\,T_0$, quay về \texttt{bestFeasible}.
+                \item Áp dụng $\mathrm{clamp}(\lfloor N/20\rfloor, 2, 10)$ bước \texttt{Relocate} ngẫu nhiên.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 12
+\begin{frame}{Chương 4: Thiết kế \texttt{Tabu Search (tabu\_solver)} \& Tham số}
+    \framesubtitle{Mục 4.1.4 \& 4.2 -- Khảo sát \texttt{Best-Admissible}, bảng cấm thuộc tính và so sánh cấu hình}
+    \vspace{4pt}
+    \begin{columns}[T]
+        \begin{column}{0.47\linewidth}
+            \scriptsize
+            \textbf{\color{navy}3 họ láng giềng thích nghi theo $N$:}
+            \begin{itemize}\setlength{\itemsep}{2.5pt}
+                \item \textbf{\texttt{Relocate}:} đầy đủ khi $N\le 100$; $N>100$ xét $a\pm 2$ và 24 vị trí quanh ứng viên.
+                \item \textbf{\texttt{Swap}:} đầy đủ $N\le 60$; $N>60$ lọc top-16.
+                \item \textbf{Short-Span \texttt{2-Opt}:} đoạn đảo $\le 15$ ($N\le 100$) hoặc $\le 12$ ($N>100$).
+            \end{itemize}
+            \vspace{4pt}
+            \textbf{\color{hustred}Cấm thuộc tính \& Khát vọng:}
+            \begin{itemize}\setlength{\itemsep}{2.5pt}
+                \item Mảng phẳng \texttt{tabuUntil[node, pos]} với $\theta \sim U[\theta_{\min}, \theta_{\max}]$ ($\theta_{\min}=\max(5, \lfloor\sqrt{N}\rfloor+2)$).
+                \item \textit{Aspiration:} vượt cấm nếu phá kỷ lục khả thi hoặc giảm \texttt{bestOverall.penalty}.
+                \item \textit{Diversification} (150 vòng): quay về kỷ lục, đá $\mathrm{clamp}(\lfloor N/15\rfloor, 3, 14)$ \texttt{Relocate} và xóa bảng cấm.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.50\linewidth}
+            \scriptsize
+            \textbf{\color{teal}Bảng tham số mặc định (\texttt{SAConfig} vs \texttt{TabuConfig}):}
+            \vspace{3pt}
+            \begin{tabularx}{\linewidth}{@{} L{2.45cm} C{1.65cm} C{1.95cm} @{}}
+                \toprule
+                \thcell{Tham số} & \thcell{\texttt{SA}} & \thcell{\texttt{TS}} \\
+                \midrule
+                Phạt $\lambda_0$ & $25.0$ & $25.0$ \\
+                Biên $[\lambda_{\min}, \lambda_{\max}]$ & $[2, 5000]$ & $[2, 5000]$ \\
+                \texttt{adaptInterval} & $100$ vòng & $25$ vòng \\
+                $(\alpha_{\uparrow}, \alpha_{\downarrow})$ & $(1.25, 0.90)$ & $(1.30, 0.85)$ \\
+                Ngưỡng trì trệ & $40{,}000$ vòng & $150$ vòng \\
+                \texttt{Candidate List} & $K = 40$ & $K = 40$ \\
+                \bottomrule
+            \end{tabularx}
+            \vspace{6pt}
+            {\color{muted} \textbf{Cài đặt:} Thuần C++20 trong \texttt{metaheuristics/} (không phụ thuộc thư viện ngoài), qua kiểm thử \texttt{metaheuristics\_test}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 13
+\begin{frame}{Chương 4: Kết quả thực nghiệm \texttt{SA} và \texttt{TS} trên 540 bài (60s)}
+    \framesubtitle{Mục 4.3 -- Môi trường chuẩn hóa Google Colab Pro (AMD EPYC 7B12, g++ 13.3.0 -O3, seed = 42)}
+    \vspace{3pt}
+    {\scriptsize
+    \begin{tabularx}{\linewidth}{@{} L{3.1cm} C{0.7cm} C{1.45cm} C{1.45cm} C{1.25cm} C{1.45cm} C{1.45cm} Y @{}}
+        \toprule
+        \thcell{Bộ dữ liệu / Nhóm} & \thcell{Bài} & \thcell{\texttt{TS} Feas} & \thcell{\texttt{TS} $\le$Best} & \thcell{\texttt{TS} Gap} & \thcell{\texttt{SA} Feas} & \thcell{\texttt{SA} $\le$Best} & \thcell{\texttt{SA} Gap} \\
+        \midrule
+        \texttt{Small} ($N=10,20,50$) & 30 & 30/30 & \textbf{30/30} & \textbf{0.000\%} & 30/30 & \textbf{30/30} & \textbf{0.000\%} \\
+        \texttt{N=200} / \texttt{N=500} & 30 & 30/30 & 17/30 & +0.317\% & 28/30 & 5/30 & +4.069\% \\
+        \texttt{N=1000} (\texttt{tight/med/wide}) & 15 & 12/15 & 5/15 & +0.746\% & 4/15 & 0/15 & +0.254\%$^*$ \\
+        \midrule
+        \textbf{Tổng Tự sinh (75 bài)} & \textbf{75} & \textbf{72/75} & \textbf{52/75} & \textbf{+0.256\%} & 62/75 & 35/75 & +1.854\% \\
+        \midrule
+        \texttt{Dumas} / \texttt{GendreauExt} & 265 & 265/265 & 209/265 & +0.161\% & 265/265 & 61/265 & +7.926\% \\
+        \texttt{OhlmannThomas} & 25 & 25/25 & 4/25 & +0.714\% & 25/25 & 0/25 & +9.411\% \\
+        \texttt{AFG} (bất đối xứng) & 50 & 50/50 & 31/50 & \textbf{+0.053\%} & 50/50 & 13/50 & +1.270\% \\
+        \texttt{SilvaUrrutia} & 125 & 125/125 & 60/125 & +0.349\% & 125/125 & 0/125 & +8.570\% \\
+        \midrule
+        \textbf{Tổng Quốc tế (465 bài)} & \textbf{465} & \textbf{465/465} & \textbf{304/465} & \textbf{+0.229\%} & \textbf{465/465} & 74/465 & +7.463\% \\
+        \bottomrule
+    \end{tabularx}}
+    \vspace{2pt}
+    {\tiny\color{muted} $^*$\texttt{SA} chỉ khả thi 4/5 bài \texttt{n1000\_tight} (0/10 trên \texttt{med/wide}), nên độ lệch TB chỉ phản ánh nhóm khung hẹp.}
+    \vspace{5pt}
+    {\scriptsize
+    \begin{itemize}\setlength{\itemsep}{2.5pt}
+        \item \textbf{\texttt{SA}:} 100\% khả thi quốc tế nhờ \textit{Soft-TW}, khớp 30/30 bài nhỏ nhưng thiếu khai thác sâu nên gap vọt lên \textbf{+7.463\%} (0/125 BKS \texttt{SilvaUrrutia}).
+        \item \textbf{\texttt{TS}:} Tốt hơn rõ rệt \texttt{SA} (\textbf{537/540} khả thi, giải \textbf{5/5 \texttt{n1000\_med}} vượt \texttt{GVNS} 3/5, \textbf{+0.053\%} trên \texttt{AFG}).
+    \end{itemize}}
+\end{frame}
+
+% SLIDE 14
+\begin{frame}{Chương 4: Bốn nút thắt của \texttt{TS} độc lập \& Hướng nâng cấp}
+    \framesubtitle{Mục 4.3 -- Cầu nối sang Chương 5: lý do thiết kế \texttt{GRTS-PR} trên nền \texttt{Tabu Search}}
+    \vspace{8pt}
+    \begin{columns}[T]
+        \begin{column}{0.48\linewidth}
+            {\color{hustred}\hrule height 1pt}\vspace{5pt}
+            {\footnotesize\bfseries\color{hustred} 1. Đánh giá phạt tuyến tính chậm}\\[4pt]
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{2pt}
+                \item Độ trễ tại 1 nút cộng dồn sang toàn bộ đuôi.
+                \item \textit{Early-Exit} vẫn tốn $O(N)$ trường hợp xấu nhất.
+                \item \textcolor{teal}{\textbf{Hướng giải (Ch. 5):} Đại số \textit{Time-Warp Monoid} + Segment Tree $O(\log N)$.}
+            \end{itemize}
+            \vspace{12pt}
+            {\color{hustred}\hrule height 1pt}\vspace{5pt}
+            {\footnotesize\bfseries\color{hustred} 3. Láng giềng \& độ hạt cứng ($K=40$)}\\[4pt]
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{2pt}
+                \item \texttt{2-Opt} bị cắt ngắn ($\le 12$--$15$), chỉ có 3 họ toán tử.
+                \item Không mở rộng được khi khung thời gian rộng.
+                \item \textcolor{teal}{\textbf{Hướng giải (Ch. 5):} 5 họ \texttt{Token-Ring} + độ hạt thích nghi \texttt{widthRatio}.}
+            \end{itemize}
+        \end{column}\hfill
+        \begin{column}{0.48\linewidth}
+            {\color{hustred}\hrule height 1pt}\vspace{5pt}
+            {\footnotesize\bfseries\color{hustred} 2. Bảng cấm vị trí \& tenure cố định}\\[4pt]
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{2pt}
+                \item Cấm $(\text{node}, \text{pos})$ không phản ánh cấu trúc cung.
+                \item Không tự phát hiện chu trình lặp.
+                \item \textcolor{teal}{\textbf{Hướng giải (Ch. 5):} Cấm cung + \textbf{Zobrist Reactive TS} 64-bit.}
+            \end{itemize}
+            \vspace{12pt}
+            {\color{hustred}\hrule height 1pt}\vspace{5pt}
+            {\footnotesize\bfseries\color{hustred} 4. Thoát cực tiểu đơn giản}\\[4pt]
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{2pt}
+                \item Chỉ đá ngẫu nhiên vài bước \texttt{Relocate}.
+                \item Khó vượt qua hố cực tiểu sâu ở \texttt{n1000\_wide}.
+                \item \textcolor{teal}{\textbf{Hướng giải (Ch. 5):} \textit{Ejection Chain}, \textit{Path Relinking}, \textit{Destroy--Repair}, \textit{Wide DB}.}
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==========================================
+% PHẦN 3: NGUYỄN HÀ ANH TUẤN (SLIDES 15–20, CH. 5 + 7.4)
+% ==========================================
+\section{Chương 5: Thiết kế thuật toán GRTS-PR}
+
+% SLIDE 15
+\begin{frame}{Chương 5: Kiến trúc hai pha \texttt{GRTS-PR} \& Tiền xử lý hạt}
+    \framesubtitle{Phần 3 (Nguyễn Hà Anh Tuấn) \textbar\ Mục 5.1--5.2 -- Không gian Time-Warp, thu hẹp 8 lượt và hạt hai chiều}
+    \vspace{2pt}
+    \begin{center}
+    \resizebox{0.92\linewidth}{!}{%
+    \begin{tikzpicture}[
+        box/.style={draw=navy,fill=softbg,rounded corners=2.5pt,minimum height=0.9cm,text width=3.3cm,align=center,font=\scriptsize,inner sep=3pt},
+        ph/.style={draw=teal,fill=teal!8,rounded corners=2.5pt,minimum height=1.05cm,text width=3.4cm,align=center,font=\scriptsize,inner sep=3pt},
+        wn/.style={draw=hustred,fill=hustred!7,rounded corners=2.5pt,minimum height=1.05cm,text width=3.3cm,align=center,font=\scriptsize,inner sep=3pt},
+        st/.style={draw=muted,dashed,fill=softbg,rounded corners=2.5pt,minimum height=1.05cm,text width=3.5cm,align=center,font=\scriptsize,inner sep=3pt},
+        dec/.style={diamond,draw=navy,fill=navy!8,aspect=2.1,align=center,font=\scriptsize,inner sep=1.5pt},
+        arr/.style={-{Stealth[length=4pt]},thick,navy},
+        garr/.style={-{Stealth[length=4pt]},thick,teal},
+        rarr/.style={-{Stealth[length=4pt]},thick,hustred},
+        darr/.style={-{Stealth[length=4pt]},thick,muted,dashed},
+        lbl/.style={font=\tiny,fill=white,inner sep=1pt}
+    ]
+        \node[box] (pre) at (0,0) {\textbf{1. Tiền xử lý}\\ 8 lượt + hạt 2 chiều};
+        \node[box] (ini) at (4.4,0) {\textbf{2. Khởi tạo \& Index}\\ Windowed Insertion\\ \texttt{RouteTimeWarpIndex}};
+        \node[dec] (fe)  at (8.8,0) {$TW=0$?};
+
+        \node[wn]  (p1)  at (0,-2.3) {\textbf{Pha 1: Tìm khả thi}\\ \texttt{Relocate $\leftrightarrow$ 2-Opt}\\ \texttt{ExactRepair} / 35 vòng};
+        \node[ph]  (tr)  at (4.4,-2.3) {\textbf{3. \texttt{Token-Ring}}\\ Lọc $O(1)$ $\to$ Monoid\\ Tabu + Asp + \texttt{div}};
+        \node[st]  (dp)  at (8.8,-2.3) {\textbf{Trì trệ Pha 2 (\texttt{v2})}\\ Nhẹ: Nới $K$ + \textit{Ejection}\\ Sâu: DR / PR / Wide DB};
+        \node[ph]  (mem) at (4.4,-4.05) {\textbf{4. Cập nhật \& Thích nghi}\\ Zobrist RTS ($\theta$) + Dao động ($\alpha$) + \texttt{EliteSet} (12)};
+        \node[box,fill=navy!10] (out) at (0,-4.05) {\textbf{Trả về $\pi^*$}\\ (hậu kiểm gốc)};
+
+        \draw[arr] (pre) -- (ini);
+        \draw[arr] (ini) -- (fe);
+        \draw[rarr] (fe.south) -- (8.8,-0.95) -- node[lbl,pos=0.65]{Chưa ($TW>0$)} (0,-0.95) -- (p1.north);
+        \draw[garr] (fe.south) -- (8.8,-1.35) -- node[lbl,pos=0.5]{Có ($TW=0$)} (4.4,-1.35) -- (tr.north);
+        \draw[garr] (p1.east) -- node[above,lbl]{$TW'=0$} (tr.west);
+        \draw[garr] ([xshift=0.55cm]tr.south) -- ([xshift=0.55cm]mem.north);
+        \draw[darr] ([xshift=-0.55cm]mem.north) -- ([xshift=-0.55cm]tr.south);
+        \draw[darr] (tr.east) -- node[above,lbl]{trì trệ} (dp.west);
+        \draw[darr] (dp.south) |- (mem.east);
+        \draw[rarr] (mem.west) -- node[above,lbl]{hết giờ} (out.east);
+    \end{tikzpicture}}
+    \end{center}
+    \vspace{2pt}
+    {\scriptsize
+    \begin{columns}[T]
+        \begin{column}{0.49\linewidth}
+            \textbf{\color{navy}Mục tiêu phạt \& Đa dạng hóa dài hạn:}
+            $f_\alpha(\pi) = C(\pi) + \alpha\,TW(\pi)$ + phạt tần suất cung mới $\lambda_{\text{div}} \bar{t}\sqrt{N}\sum\mathrm{freq}(u,v)/\max(1,\mathrm{iter})$ ($\lambda_{\text{div}}=0.015$).
+        \end{column}
+        \begin{column}{0.48\linewidth}
+            \textbf{\color{teal}Tiền xử lý Open-TSPTW:} 8 lượt thu hẹp an toàn tuyến mở; hạt 2 chiều cân bằng theo $\mathrm{widthRatio}$ qua $t_{uv} + 0.45\,\mathrm{minWait}_{uv} + w_{\text{slack}}\,\mathrm{slackGap}_{uv}$.
+        \end{column}
+    \end{columns}}
+\end{frame}
+
+% SLIDE 16
+\begin{frame}{Chương 5: Đại số \textit{Time-Warp Monoid} \& Lập lịch \texttt{Token-Ring}}
+    \framesubtitle{Mục 5.3 -- Đánh giá đoạn bất kỳ $O(\log N)$, cắt tỉa cận dưới $O(1)$ và 5 họ láng giềng}
+    \vspace{5pt}
+    \begin{columns}[T]
+        \begin{column}{0.53\linewidth}
+            \footnotesize
+            \textbf{\color{navy}\textit{Time-Warp Monoid} (\texttt{SegmentSummary}):}
+            \vspace{3pt}
+            \scriptsize
+            Mỗi đoạn con $\sigma$ được nén thành bộ 7 giá trị $(\mathrm{first}, \mathrm{last}, C, D, TW, E, L)$. Khi ghép $A \oplus B$ qua cạnh $t$:
+            \begin{align*}
+                \Delta &= D_A - TW_A + t,\quad \Delta_{WT} = \max(0, E_B - L_A - \Delta), \\
+                \Delta_{TW} &= \max(0, E_A + \Delta - L_B), \\
+                TW_{A\oplus B} &= TW_A + TW_B + \Delta_{TW}, \\
+                E_{A\oplus B} &= \max(E_A, E_B - \Delta) - \Delta_{WT}, \\
+                L_{A\oplus B} &= \min(L_A, L_B - \Delta) + \Delta_{TW}.
+            \end{align*}
+            Phép nối có tính kết hợp $O(1)$; tuyến khả thi $\iff TW(\pi) = 0$.
+        \end{column}
+        \begin{column}{0.44\linewidth}
+            \footnotesize
+            \textbf{\color{teal}\texttt{RouteTimeWarpIndex} (dựng $O(N)$):}
+            \vspace{3pt}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{3pt}
+                \item Tiền/hậu tố + khối 2--3 nút xuôi/ngược: $O(1)$.
+                \item \textbf{Segment Tree lặp} ($\sim$160 KB tại $N=1{,}000$): truy vấn xuôi/ngược $O(\log N)$ cho ma trận bất đối xứng.
+                \item Lọc chi phí $O(1)$ trước khi gọi Segment Tree.
+            \end{itemize}
+            \vspace{6pt}
+            \footnotesize
+            \textbf{\color{hustred}Lập lịch \texttt{Token-Ring} (Pha 2):}
+            \vspace{2pt}
+            \scriptsize
+            Đổi họ khi hết \texttt{patience}: \texttt{Relocate} (14) $\to$ \texttt{2-Opt} (12) $\to$ \texttt{Or-Opt(2,3)} (7) $\to$ \texttt{RevOr-Opt(2,3)} (7) $\to$ \texttt{Swap} (7).
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 17
+\begin{frame}{Chương 5: Reactive TS Zobrist \& 3 nâng cấp \texttt{GRTS-PR v2}}
+    \framesubtitle{Mục 5.4 -- Bộ nhớ 3 tầng và thích nghi Pha 2 khắc phục điểm yếu trên cửa sổ rộng}
+    \vspace{4pt}
+    \begin{columns}[T]
+        \begin{column}{0.47\linewidth}
+            \scriptsize
+            {\color{navy}\hrule height 1pt}\vspace{4pt}
+            \textbf{\color{navy}Bộ nhớ 3 tầng \texttt{TabuMemory} \& \texttt{EliteSet}:}
+            \vspace{3pt}
+            \begin{itemize}\setlength{\itemsep}{3.5pt}
+                \item \textbf{Cấm theo cung:} Cấm tái chèn cung bị phá trong \texttt{currentTenure}; \textit{Aspiration} khi phá kỷ lục hoặc giảm $TW_{\min}$.
+                \item \textbf{Reactive TS (Zobrist 64-bit):} Cập nhật XOR $O(1)$; lặp chu trình $\le \max(80, 4\theta_{\max})$ thì $\theta \times 1.25$ (trần $\max(45,\lfloor 3.5\sqrt{N}\rceil)$), không lặp thì $\times 0.90$.
+                \item \textbf{Dao động chiến lược:} Giảm $\alpha/(1+\delta)$ khi khả thi, tăng $\alpha(1+\delta)$ khi vi phạm ($\delta=0.15$).
+                \item \textbf{\texttt{EliteSet}:} Tối đa 12 nghiệm khác biệt $\ge 3\%$ cung.
+            \end{itemize}
+        \end{column}\hfill
+        \begin{column}{0.50\linewidth}
+            \scriptsize
+            {\color{hustred}\hrule height 1pt}\vspace{4pt}
+            \textbf{\color{hustred}3 nâng cấp Pha 2 trên \texttt{GRTS-PR v2} (giữ nguyên Pha 1):}
+            \vspace{3pt}
+            \begin{enumerate}\setlength{\itemsep}{4pt}
+                \item \textbf{Độ hạt thích nghi (\texttt{widthRatio} $>3.5$):} Tự nới \texttt{effBaseK/effMaxK} từ $28/64$ lên \textbf{$80/140$} ($N\le 450$) và \textbf{$52/112$} ($N>450$).
+                \item \textbf{\textit{Wide Low-Warp Double-Bridge}:} Nới \texttt{maxSpan} từ $44$ lên tối đa \textbf{$144$ nút} (80 phép thử).
+                \item \textbf{Luân phiên 3 chế độ trì trệ sâu (\texttt{mod 3}):}
+                \begin{itemize}\setlength{\itemsep}{1.5pt}
+                    \item Chế độ 1: \textbf{\textit{Destroy--Repair}} ($q\in[6,40]$, kiểm tra đuôi $O(1)$ Savelsbergh, 60\% 2-Regret / 40\% Noisy).
+                    \item Chế độ 2: \textit{Path Relinking} + làm mịn Tabu ngắn.
+                    \item Chế độ 0: \textit{Wide Double-Bridge} từ kỷ lục/\texttt{EliteSet}.
+                \end{itemize}
+            \end{enumerate}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 18
+\begin{frame}{Chương 5: Thí nghiệm loại trừ \texttt{V1 $\to$ V5} \& Chiến lược \texttt{Token-Ring}}
+    \framesubtitle{Kiểm chứng thành phần (đối chiếu Mục 7.4) -- Đóng góp từng tầng kiến trúc ở ngân sách ngắn 1--12s}
+    \vspace{6pt}
+    \begin{columns}[T]
+        \begin{column}{0.51\linewidth}
+            \scriptsize
+            \textbf{\color{navy}Ablation 5 cấu hình (\texttt{V1 $\to$ V5}, 10 bài $N=50$--$1000$):}
+            \vspace{4pt}
+            \begin{tabularx}{\linewidth}{@{} L{2.45cm} C{0.9cm} C{1.2cm} Y @{}}
+                \toprule
+                \thcell{Cấu hình} & \thcell{Feas} & \thcell{Avg Iters} & \thcell{\texttt{n1000\_wide\_01}} \\
+                \midrule
+                \texttt{V1} (Base) & 5/10 & 17.5 & Bất khả thi \\
+                \texttt{V2} (+ Monoid) & 5/10 & 59.2 (\textbf{3.4$\times$}) & Bất khả thi \\
+                \texttt{V3} (+ Granular) & 9/10 & \textbf{1,963.2} (\textbf{112$\times$}) & Bất khả thi \\
+                \texttt{V4} (+ Zobrist RTS) & \textbf{10/10} & 1,572.5 & 49,335 \\
+                \texttt{V5} (+ PR, Eject) & \textbf{10/10} & 647.4 & \textbf{49,042} \\
+                \bottomrule
+            \end{tabularx}
+        \end{column}\hfill
+        \begin{column}{0.46\linewidth}
+            \scriptsize
+            \textbf{\color{teal}4 chiến lược quét (10 bài vừa/rộng, 3--12s):}
+            \vspace{4pt}
+            \begin{tabularx}{\linewidth}{@{} L{2.25cm} C{0.85cm} C{0.95cm} Y @{}}
+                \toprule
+                \thcell{Chiến lược} & \thcell{Feas} & \thcell{$N=1000$} & \thcell{Avg Iters} \\
+                \midrule
+                \texttt{V5\_Base} & 8/10 & 2/3 & 612.6 \\
+                \texttt{V6\_Union} & 9/10 & \textbf{3/3} & 533.0 \\
+                \texttt{V6\_RoundRobin} & 9/10 & 2/3 & 1,038.7 \\
+                \textbf{\texttt{V6\_TokenRing}} & \textbf{9/10} & \textbf{3/3} & \textbf{1,243.1} (\textbf{2.3$\times$}) \\
+                \bottomrule
+            \end{tabularx}
+        \end{column}
+    \end{columns}
+    \vspace{12pt}
+    {\scriptsize
+    \begin{itemize}\setlength{\itemsep}{3pt}
+        \item \textbf{Monoid (\texttt{V2})} tăng tốc vòng lặp \textbf{3.4$\times$}; \textbf{Tìm kiếm hạt + Dao động (\texttt{V3})} tăng thông lượng \textbf{112$\times$} và nâng khả thi lên $9/10$.
+        \item \textbf{Reactive TS (\texttt{V4})} hoàn tất $10/10$ khả thi; \textbf{PR + Ejection (\texttt{V5})} hạ tiếp chi phí \texttt{n1000\_wide\_01} từ $49{,}335 \to \mathbf{49{,}042}$.
+        \item \textbf{\texttt{V6\_TokenRing}} đạt thông lượng cao nhất ($2.3\times$ \texttt{Union}) và giữ vững $3/3$ ở $N=1{,}000$ (so với \texttt{RoundRobin} trượt \texttt{n1000\_wide\_02}).
+    \end{itemize}}
+\end{frame}
+
+% SLIDE 19
+\begin{frame}{Chương 5: Bước nhảy chất lượng \texttt{GRTS-PR v1 $\to$ v2} (540 bài, 60s)}
+    \framesubtitle{Đánh giá nâng cấp (đối chiếu Mục 7.4) -- Colab Pro 60s: tăng +62 bài $\le$ BKS và giảm Gap 32.5 lần}
+    \vspace{4pt}
+    {\scriptsize
+    \begin{tabularx}{\linewidth}{@{} L{3.6cm} C{1.05cm} C{2.3cm} C{2.45cm} Y C{1.35cm} @{}}
+        \toprule
+        \thcell{Bộ dữ liệu} & \thcell{Số bài} & \thcell{\texttt{GRTS-PR v1}} & \thcell{\texttt{GRTS-PR v2}} & \thcell{Gap: \texttt{v1} $\to$ \texttt{v2}} & \thcell{TTB (\texttt{v2})} \\
+        \midrule
+        \texttt{Dumas} & 135 & 135/135 & \textbf{135/135} & $0.0000\% \to 0.0000\%$ & 0.08s \\
+        \texttt{GendreauDumasExt} & 130 & 128/130 & \textbf{130/130} (+2) & $+0.0112\% \to \mathbf{0.0000\%}$ & 0.47s \\
+        \texttt{OhlmannThomas} & 25 & 25/25 & \textbf{25/25} & $0.0000\% \to 0.0000\%$ & 2.66s \\
+        \texttt{AFG} (bất đối xứng) & 50 & 44/50 & \textbf{47/50} (+3) & $+0.0186\% \to \mathbf{+0.0022\%}$ & 2.34s \\
+        \textbf{\texttt{SilvaUrrutia}} & 125 & 59/125 & \textbf{116/125} (\textbf{+57}) & $+0.3556\% \to \mathbf{+0.0106\%}$ & 12.22s \\
+        \midrule
+        \textbf{Tổng Quốc tế ($\le$ BKS)} & \textbf{465} & 391/465 (84.09\%) & \textbf{453/465 (97.42\%)} & $+0.1007\% \to \mathbf{+0.0031\%}$ & \textbf{3.83s} \\
+        \midrule
+        \texttt{Generated 75} (TB) & 75 & 75/75 (27,007.5) & \textbf{75/75 (26,918.2)} & $+0.3213\% \to \mathbf{+0.0881\%}$ & 12.96s \\
+        \quad \textit{riêng nhóm \texttt{wide}} & 15 & 34,325.7 & \textbf{33,891.1} & \textbf{giảm $-1.27\%$ chi phí} & --- \\
+        \bottomrule
+    \end{tabularx}}
+    \vspace{7pt}
+    {\scriptsize
+    \textbf{\color{teal}Bứt phá ở \texttt{SilvaUrrutia}:} \texttt{w100}: $25/25$ \textbar\ \texttt{w200}: $16\to 25/25$ \textbar\ \texttt{w300}: $13\to 24/25$ \textbar\ \texttt{w400}: $3\to \mathbf{22/25}$ (vượt \texttt{GVNS} $21/25$) \textbar\ \texttt{w500}: $2\to 20/25$.\\
+    \textbf{\color{hustred}Vượt BKS:} \texttt{n400w300.001} đạt \textbf{16,667} (so với BKS công bố 16,672).}
+\end{frame}
+
+% SLIDE 20
+\begin{frame}{Chương 5: Tổng kết ưu, nhược điểm của \texttt{GRTS-PR v2}}
+    \framesubtitle{Tổng hợp Chương 5 -- Cầu nối sang Chương 6: đối chiếu \texttt{GVNS} và động lực cho \texttt{ALNS-4VND-EP}}
+    \vspace{10pt}
+    \begin{columns}[T]
+        \begin{column}{0.48\linewidth}
+            {\color{teal}\hrule height 1.2pt}\vspace{6pt}
+            {\normalsize\bfseries\color{teal}Ưu điểm nổi bật}\\[6pt]
+            \footnotesize
+            \begin{itemize}\setlength{\itemsep}{6pt}
+                \item Đạt \textbf{100\% khả thi (540/540)} trên cả 75 bài tự sinh và 465 bài quốc tế.
+                \item Hội tụ nhanh gấp \textbf{4.7$\times$} so với \texttt{GVNS} (\texttt{TTB} = \textbf{3.83s} vs 17.86s; riêng \texttt{AFG}: 2.34s vs 52.18s).
+                \item Đối đầu \texttt{GVNS} trên 75 bài tự sinh: thắng \textbf{15 / 54 / 6} (giải đủ 5/5 ở \texttt{n1000\_med/wide}).
+                \item Thu hẹp khoảng cách chi phí với \texttt{ALNS} trên bộ tự sinh từ $+0.48\%$ xuống chỉ còn \textbf{$+0.15\%$}.
+            \end{itemize}
+        \end{column}\hfill
+        \begin{column}{0.48\linewidth}
+            {\color{hustred}\hrule height 1.2pt}\vspace{6pt}
+            {\normalsize\bfseries\color{hustred}Hạn chế còn tồn tại}\\[6pt]
+            \footnotesize
+            \begin{itemize}\setlength{\itemsep}{6pt}
+                \item Quỹ đạo tìm kiếm \textbf{đơn điểm} vẫn khó khai thác tối ưu ở miền cực rộng (\texttt{n1000\_wide} lệch $+1.17\%$, \texttt{SilvaUrrutia w500}: $20/25$).
+                \item Chi phí dựng lại \texttt{RouteTimeWarpIndex} $O(N)$ sau mỗi nước đi làm giảm thông lượng tại $N = 1{,}000$.
+                \item \textcolor{navy}{\textbf{Chương 6 giải quyết bằng \texttt{ALNS-4VND-EP}:} phá hủy/sửa chữa lớn + \textit{Waiting-Barrier Top-3 Cache} + \texttt{ElitePool} \& \texttt{TW-PX}.}
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==========================================
+% PHẦN 4: NGUYỄN PHONG (SLIDES 21–28, CH. 6–8)
+% ==========================================
+\section{Chương 6: Thiết kế thuật toán ALNS-4VND-EP}
+
+% SLIDE 21
+\begin{frame}{Chương 6: Kiến trúc \texttt{ALNS-4VND-EP} \& \texttt{SpatioTemporalGraph}}
+    \framesubtitle{Phần 4 (Nguyễn Phong) \textbar\ Mục 6.1--6.2 -- Kiến trúc hai pha khả thi, thu hẹp Dumas và khởi tạo đa điểm}
+    \vspace{2pt}
+    \begin{center}
+    \resizebox{0.92\linewidth}{!}{%
+    \begin{tikzpicture}[
+        box/.style={draw=navy,fill=softbg,rounded corners=2.5pt,minimum height=0.88cm,text width=3.25cm,align=center,font=\scriptsize,inner sep=3pt},
+        ph/.style={draw=teal,fill=teal!8,rounded corners=2.5pt,minimum height=1.02cm,text width=3.4cm,align=center,font=\scriptsize,inner sep=3pt},
+        wn/.style={draw=hustred,fill=hustred!7,rounded corners=2.5pt,minimum height=1.02cm,text width=3.25cm,align=center,font=\scriptsize,inner sep=3pt},
+        st/.style={draw=muted,dashed,fill=softbg,rounded corners=2.5pt,minimum height=1.02cm,text width=3.35cm,align=center,font=\scriptsize,inner sep=3pt},
+        dec/.style={diamond,draw=navy,fill=navy!8,aspect=2.1,align=center,font=\scriptsize,inner sep=1.5pt},
+        arr/.style={-{Stealth[length=4pt]},thick,navy},
+        garr/.style={-{Stealth[length=4pt]},thick,teal},
+        rarr/.style={-{Stealth[length=4pt]},thick,hustred},
+        darr/.style={-{Stealth[length=4pt]},thick,muted,dashed},
+        lbl/.style={font=\tiny,fill=white,inner sep=1pt}
+    ]
+        \node[box] (pre) at (0,0) {\textbf{1. Tiền xử lý}\\ Dumas 3 lượt, $K=48$};
+        \node[box] (ini) at (4.35,0) {\textbf{2. Multi-start Init}\\ Lookahead + Greedy ($\le 0.4\text{s}$)};
+        \node[dec] (fe)  at (8.7,0) {$U=\emptyset$?};
+
+        \node[wn]  (p1)  at (0,-2.25) {\textbf{Pha 1: Phục hồi}\\ Chẵn: \texttt{Ejection}\\ Lẻ: Destroy + Repair};
+        \node[ph]  (sel) at (4.35,-2.25) {\textbf{Pha 2: Biến đổi ALNS}\\ 4 Destroy $\to$ 3 Repair\\ + \texttt{Top-3 Cache}};
+        \node[st]  (stg) at (8.7,-2.25) {\textbf{Nhánh Stagnation}\\ Reset $T$, \texttt{TW-PX}\\ 30\% ER / 70\% Kick};
+
+        \node[ph]  (acc) at (0,-4.0) {\textbf{Cập nhật \& Điều khiển}\\ \texttt{ElitePool}(20) + SA + Roulette};
+        \node[ph]  (vnd) at (4.35,-4.0) {\textbf{Cục bộ \& Lai ghép}\\ \texttt{4-VND}+DLB, \texttt{TW-PX}/35v};
+        \node[box,fill=navy!10] (out) at (8.7,-4.0) {\textbf{Trả về $\pi^*$}\\ (hậu kiểm cận gốc)};
+
+        \draw[arr] (pre) -- (ini);
+        \draw[arr] (ini) -- (fe);
+        \draw[rarr] (fe.south) -- (8.7,-0.92) -- node[lbl,pos=0.65]{Chưa ($U\ne\emptyset$)} (0,-0.92) -- (p1.north);
+        \draw[garr] (fe.south) -- (8.7,-1.32) -- node[lbl,pos=0.5]{Có} (4.35,-1.32) -- (sel.north);
+        \draw[garr] (p1.east) -- node[above,lbl]{$U'=\emptyset$} (sel.west);
+        \draw[garr] (sel.south) -- (vnd.north);
+        \draw[garr] (vnd.west) -- (acc.east);
+        \draw[darr] ([xshift=0.45cm]acc.north) -- (0.45,-3.12) -- node[lbl,pos=0.5]{tiếp} (3.75,-3.12) -- ([xshift=-0.6cm]sel.south);
+        \draw[darr] (sel.east) -- node[above,lbl]{trì trệ} (stg.west);
+        \draw[darr] (stg.south) -- (8.7,-3.12) -| ([xshift=0.9cm]vnd.north);
+        \draw[arr] (vnd.east) -- node[above,lbl]{hết giờ} (out.west);
+    \end{tikzpicture}}
+    \end{center}
+    \vspace{2pt}
+    {\scriptsize
+    \begin{columns}[T]
+        \begin{column}{0.49\linewidth}
+            \textbf{\color{navy}\texttt{SpatioTemporalGraph} ($O(N^2)$):} 3 lượt thu hẹp Dumas bảo toàn $\mathcal{F}(P)$; \texttt{out/inCandidates} $K=48$ (75\% khoảng cách / 25\% thời gian) hỗ trợ ma trận bất đối xứng.
+        \end{column}
+        \begin{column}{0.48\linewidth}
+            \textbf{\color{teal}Khởi tạo \& Pha 1:} Lookahead NN ($L=25/45$) + Random Greedy; \texttt{Localized Ejection Repair} (vòng chẵn) chọn theo thứ tự từ điển $(|U'|, \mathrm{cost})$ + SA khi hòa.
+        \end{column}
+    \end{columns}}
+\end{frame}
+
+% SLIDE 22
+\begin{frame}{Chương 6: Tổ hợp 4 Destroy $\times$ 3 Repair \& \texttt{Top-3 Cache}}
+    \framesubtitle{Mục 6.3 -- Phá hủy đa dạng, nhìn trước hối tiếc và kiểm tra khả thi đuôi $O(1)$ Savelsbergh}
+    \vspace{4pt}
+    \begin{columns}[T]
+        \begin{column}{0.48\linewidth}
+            \scriptsize
+            {\color{hustred}\hrule height 1pt}\vspace{4pt}
+            \textbf{\color{hustred}4 toán tử Destroy} ($q \in [q_{\min}, q_{\max}]$, \texttt{cap}=50/75/120):
+            \begin{itemize}\setlength{\itemsep}{3.5pt}
+                \item \textbf{\texttt{RandomRemoval}:} Tháo ngẫu nhiên đều $k$ nút ($O(m)$), đa dạng hóa thuần túy.
+                \item \textbf{\texttt{SegmentRemoval}:} Tháo đoạn liên tiếp, giải phóng cụm thời gian liền mạch.
+                \item \textbf{\texttt{RelatedRemoval} (Shaw):} Mở rộng nút gần nhau cả không gian \& thời gian ($0.6\cdot\Delta t + 0.4\cdot\Delta TW$, hạng $\lfloor r^4|\mathcal{C}|\rfloor$).
+                \item \textbf{\texttt{EliteEdgeRemoval}:} Đối chiếu $\pi_{\text{ref}}\in\texttt{ElitePool}$ (khác Zobrist), giữ cung chung tốt và tháo cung sai khác + \textit{detour}.
+            \end{itemize}
+        \end{column}\hfill
+        \begin{column}{0.49\linewidth}
+            \scriptsize
+            {\color{teal}\hrule height 1pt}\vspace{4pt}
+            \textbf{\color{teal}3 toán tử Repair} (50\% \texttt{preserveSlack}, 20\% nhiễu tất định):
+            \begin{itemize}\setlength{\itemsep}{3.5pt}
+                \item \textbf{\texttt{GreedyInsertion}:} Chèn nhanh vào khe điểm thấp nhất.
+                \item \textbf{\texttt{2-Regret}:} Ưu tiên nút có $c^{(2)}-c^{(1)}$ lớn nhất (còn 1 khe $\to$ chèn ngay).
+                \item \textbf{\texttt{3-Regret}:} Nhìn trước $(c^{(2)}-c^{(1)})+(c^{(3)}-c^{(1)})$, ổn định trên bài lớn.
+            \end{itemize}
+            \vspace{5pt}
+            {\color{navy}\hrule height 1pt}\vspace{4pt}
+            \textbf{\color{navy}\texttt{maxLatestStart} $O(1)$ \& \texttt{Waiting-Barrier Top-3 Cache}:}
+            \begin{itemize}\setlength{\itemsep}{2pt}
+                \item Kiểm tra khả thi đuôi tuyến trong \textbf{$O(1)$} (Savelsbergh, 1985) + cắt tỉa nhị phân $[\mathrm{minPos}, \mathrm{maxPos}]$.
+                \item Chỉ tính lại đoạn $[\mathrm{bwdStart}, \mathrm{fwdEnd}+1]$: bảo toàn \textbf{chính xác 100\%} Top-3 khi $m\le 1{,}600$ (bao trùm $N\le 1{,}000$).
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 23
+\begin{frame}{Chương 6: \texttt{4-VND}, \texttt{ElitePool}, \texttt{TW-PX} \& Điều khiển thích nghi}
+    \framesubtitle{Mục 6.4 -- Tinh chỉnh cục bộ nhanh, lai ghép phân hoạch và cơ chế thoát cực tiểu}
+    \vspace{5pt}
+    \begin{columns}[T]
+        \begin{column}{0.32\linewidth}
+            {\color{navy}\hrule height 1pt}\vspace{5pt}
+            {\footnotesize\bfseries\color{navy}1. \texttt{4-VND} + DLB}\\[5pt]
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{3pt}
+                \item \textit{First-improvement}: \texttt{Relocate} $\to$ \texttt{Or-opt}(2,3,4) $\to$ \texttt{2-opt} (ngắt sớm bất tương thích) $\to$ \texttt{Swap}.
+                \item $N>350$: lọc qua ứng viên $K=48$ ($O(NK)$) + \textit{Don't-Look Bits}.
+                \item Kiểm soát chi phí qua ngưỡng \texttt{shouldPolish}.
+            \end{itemize}
+        \end{column}\hfill
+        \begin{column}{0.32\linewidth}
+            {\color{teal}\hrule height 1pt}\vspace{5pt}
+            {\footnotesize\bfseries\color{teal}2. \texttt{ElitePool} \& \texttt{TW-PX}}\\[5pt]
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{3pt}
+                \item \textbf{\texttt{ElitePool}:} Lưu Top-20 nghiệm phân biệt bằng \textbf{64-bit Zobrist hash}.
+                \item \textbf{\texttt{TW-PX}} (mỗi 35 vòng): tìm điểm cắt bằng XOR-hash $O(N)$, tóm tắt đoạn \texttt{BiSegment} (6 số nguyên).
+                \item \textbf{Pareto DP} beam $B=12$, hậu kiểm cận gốc.
+            \end{itemize}
+        \end{column}\hfill
+        \begin{column}{0.32\linewidth}
+            {\color{hustred}\hrule height 1pt}\vspace{5pt}
+            {\footnotesize\bfseries\color{hustred}3. SA, Roulette \& Restart}\\[5pt]
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{3pt}
+                \item \textbf{SA:} $T_0=\max(5, 0.025\,\mathrm{cost}^*)$, $\alpha=0.9995$, $T_{\min}=0.2$.
+                \item \textbf{Roulette:} mỗi 50 vòng, $\rho=0.2$, thưởng $\{15, 5, 1\}$.
+                \item \textbf{Trì trệ:} Reset $T$, thử \texttt{TW-PX}; sau đó \textbf{30\%} \texttt{Elite Restart} / \textbf{70\%} \texttt{Perturb Kick}.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \vspace{12pt}
+    {\scriptsize
+    \begin{tabularx}{\linewidth}{@{} L{2.6cm} C{2.3cm} C{2.4cm} C{2.2cm} Y @{}}
+        \toprule
+        \thcell{Thành phần} & \thcell{Ứng viên $K$} & \thcell{Trọng số $\rho$ / Thưởng} & \thcell{Pool / Beam} & \thcell{Kick khi trì trệ} \\
+        \midrule
+        \texttt{ALNS-4VND-EP} & $48$ ($N>350$) & $0.2$ / $\{15, 5, 1\}$ & $20$ / $B = 12$ & $\mathrm{clamp}(\lfloor N/6\rfloor, 6, 130)$ \\
+        \bottomrule
+    \end{tabularx}}
+\end{frame}
+
+\section{Chương 7: Tổng hợp thực nghiệm và đánh giá các thuật toán}
+
+% SLIDE 24
+\begin{frame}{Chương 7: Tổng hợp 4 nhóm \& 14 bộ giải trên 75 bài tự sinh (60s)}
+    \framesubtitle{Mục 7.2 -- Đợt chạy đồng nhất Google Colab Pro (60s) và nhóm chính xác Chương 3$^\dagger$ (60s)}
+    \vspace{1pt}
+    {\renewcommand{\arraystretch}{0.95}\fontsize{6.3pt}{7.5pt}\selectfont
+    \begin{tabularx}{\linewidth}{@{} L{3.65cm} C{2.25cm} C{2.15cm} C{1.45cm} C{1.55cm} Y @{}}
+        \toprule
+        \thcell{Thuật toán (Chương)} & \thcell{Khả thi (/75)} & \thcell{Đạt Best/Opt} & \thcell{Avg Gap} & \thcell{TTB / Time} & \thcell{$N=1{,}000$ (\texttt{med $\cdot$ wide})} \\
+        \midrule
+        \textbf{\texttt{ALNS-4VND-EP}} (Ch. 6) & \textbf{75/75 (100\%)} & \textbf{75/75 (100\%)} & \textbf{0.000\%} & 5.83s & \textbf{5/5 $\cdot$ 5/5} \\
+        \texttt{GRTS-PR v2} (Ch. 5) & \textbf{75/75 (100\%)} & 57/75 (76.0\%) & +0.088\% & 12.96s & 5/5 $\cdot$ 5/5 \\
+        \texttt{GVNS} (Baseline) & 68/75 (90.7\%) & 58/75 (77.3\%) & +0.048\% & 3.57s & 3/5 $\cdot$ 1/5 \\
+        \texttt{GRTS-PR v1} (Ch. 5) & \textbf{75/75 (100\%)} & 54/75 (72.0\%) & +0.321\% & 4.89s & 5/5 $\cdot$ 5/5 \\
+        \texttt{Tabu Search} (Ch. 4) & 72/75 (96.0\%) & 52/75 (69.3\%) & +0.256\% & 60.04s & 5/5 $\cdot$ 2/5 \\
+        \texttt{Simulated Annealing} (Ch. 4) & 62/75 (82.7\%) & 35/75 (46.7\%) & +1.854\% & 60.03s & 0/5 $\cdot$ 0/5 \\
+        \texttt{Heuristic} (Baseline) & 62/75 (82.7\%) & 25/75 (33.3\%) & +2.149\% & 0.39s & 0/5 $\cdot$ 0/5 \\
+        \texttt{Beam Search w=256} (10s) & 45/75 (60.0\%) & 40/75 (53.3\%) & +0.312\% & 0.03s & 0/5 $\cdot$ 0/5 \\
+        \texttt{Beam Search w=64} (10s) & 41/75 (54.7\%) & 40/75 (53.3\%) & +0.002\% & 0.02s & 0/5 $\cdot$ 0/5 \\
+        \texttt{OR-Tools CP-SAT} (Ch. 3) & 43/75 (57.3\%) & 36/75 (48.0\%) & +0.219\% & 14.43s & 0/5 $\cdot$ 0/5 \\
+        \midrule
+        \texttt{Branch \& Bound} (Ch. 3)$^\dagger$ & 64/75 (85.3\%) & 39/75 (52.0\%) & +1.523\% & 30.20s & 4/5 $\cdot$ 0/5 \\
+        \texttt{MILP (HiGHS)} (Ch. 3)$^\dagger$ & 45/75 (60.0\%) & 44/75 (58.7\%) & +0.004\% & 32.00s & 0/5 $\cdot$ 0/5 \\
+        \texttt{A* Search ($N\le 60$)} (Ch. 3)$^\dagger$ & 30/75 (40.0\%) & 30/75 (40.0\%) & \textbf{0.000\%} & 0.10s & --- \\
+        \texttt{Dominance DP ($N\le 22$)} (Ch. 3)$^\dagger$ & 20/75 (26.7\%) & 20/75 (26.7\%) & \textbf{0.000\%} & 0.10s & --- \\
+        \bottomrule
+    \end{tabularx}}
+    \vspace{2.5pt}
+    {\tiny\color{muted} $^\dagger$Đợt chạy 60.0s/bài độc lập ở Chương 3 (cột thời gian là Avg Time; \texttt{CP-SAT} đạt 45/75, 38 OPT; \texttt{MILP} giải được 1/5 bài \texttt{tight} ở $N=1{,}000$). Đợt 120s cục bộ: \texttt{GVNS} đạt 70/75.}
+\end{frame}
+
+% SLIDE 25
+\begin{frame}{Chương 7: Đối sánh 465 bài quốc tế (60s) \& Chuyên sâu 120s}
+    \framesubtitle{Mục 7.2--7.3 -- So sánh 11 bộ giải trên 465 bài quốc tế (60s) và đối sánh chuyên sâu (120s)}
+    \vspace{1pt}
+    {\scriptsize
+    \textbf{\color{navy}A. 11 bộ giải (6 metaheuristic + 5 chính xác/cầu nối$^\dagger$) trên 465 bài quốc tế (60.0s/bài):}}
+    \vspace{1pt}
+    {\renewcommand{\arraystretch}{0.90}\setlength{\tabcolsep}{2.6pt}\fontsize{5.9pt}{7.0pt}\selectfont
+    \begin{tabularx}{\linewidth}{@{} L{3.35cm} C{1.3cm} C{2.25cm} C{0.7cm} C{1.35cm} C{1.25cm} C{1.15cm} Y @{}}
+        \toprule
+        \thcell{Thuật toán} & \thcell{Khả thi} & \thcell{$\le$ BKS (Tỷ lệ)} & \thcell{Beat} & \thcell{Avg Gap} & \thcell{TTB/Time} & \thcell{\texttt{AFG}} & \thcell{\texttt{Silva}} \\
+        \midrule
+        \textbf{\texttt{ALNS-4VND-EP}} & 465/465 & \textbf{463/465 (99.57\%)} & 1 & \textbf{0.0000\%} & \textbf{1.35s} & \textbf{48/50} & \textbf{125/125} \\
+        \texttt{GVNS} & 465/465 & 456/465 (98.06\%) & 1 & +0.0016\% & 17.86s & 47/50 & 119/125 \\
+        \texttt{GRTS-PR v2} & 465/465 & 453/465 (97.42\%) & 1 & +0.0031\% & 3.83s & 47/50 & 116/125 \\
+        \texttt{GRTS-PR v1} & 465/465 & 391/465 (84.09\%) & 0 & +0.1007\% & 2.25s & 44/50 & 59/125 \\
+        \texttt{Tabu Search (TS)} & 465/465 & 304/465 (65.38\%) & 0 & +0.2294\% & 60.01s & 31/50 & 60/125 \\
+        \texttt{Simulated Annealing} & 465/465 & 74/465 (15.91\%) & 0 & +7.4630\% & 60.01s & 13/50 & 0/125 \\
+        \midrule
+        \texttt{Branch \& Bound} (Ch. 3)$^\dagger$ & 465/465 & 81/465 (17.42\%) & 0 & +8.2380\% & 51.64s & 15/50 & 2/125 \\
+        \texttt{Beam Search w=64} (Ch. 3)$^\dagger$ & 374/465 & 146/465 (31.40\%) & 0 & +3.6208\% & 0.08s & 13/50 & 20/125 \\
+        \texttt{MILP (HiGHS)} (Ch. 3)$^\dagger$ & 170/465 & 144/465 (30.97\%) & 0 & +0.4710\% & 50.62s & 19/50 & 46/125 \\
+        \texttt{A* Search ($N\le 60$)} (Ch. 3)$^\dagger$ & 115/465 & 115/465 (24.73\%) & 0 & \textbf{0.0000\%} & 0.29s & 26/50 & 0/125 \\
+        \texttt{Dominance DP ($N\le 22$)} (Ch. 3)$^\dagger$ & 70/465 & 70/465 (15.05\%) & 0 & \textbf{0.0000\%} & 0.31s & 20/50 & 0/125 \\
+        \bottomrule
+    \end{tabularx}}
+    \vspace{1.5pt}
+    {\tiny\color{muted} $^\dagger$Đợt 60s độc lập Chương 3 (\texttt{CP-SAT} chạy 290 bài cổ điển: 123/290 khả thi, 65 BKS). Cột \texttt{AFG}/\texttt{Silva} đếm số bài $\le$ BKS.}
+    \vspace{4pt}
+    {\color{rulegray}\hrule}\vspace{4pt}
+    {\scriptsize
+    \textbf{\color{hustred}B. Đối sánh chuyên sâu 120.0s (\texttt{ALNS} vs \texttt{GVNS} vs \texttt{OR-Tools GLS}, \texttt{seed = 42}):}
+    \vspace{2pt}
+    \begin{columns}[T]
+        \begin{column}{0.49\linewidth}
+            \begin{itemize}\setlength{\itemsep}{2pt}
+                \item \textbf{465 quốc tế:} \texttt{ALNS} đạt \textbf{464/465 $\le$ BKS} (0 vi phạm, TTB \textbf{0.46s}); \texttt{GVNS}: 458/465; \texttt{GLS}: 365/465 khả thi (270 BKS).
+                \item \textbf{Nổi bật:} \texttt{rbg233.2} = \textbf{14,491} (khớp cận dưới Baldacci, BKS 14,492); \texttt{n400w300.001} = \textbf{16,667} (BKS 16,672).
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\linewidth}
+            \begin{itemize}\setlength{\itemsep}{2pt}
+                \item \textbf{Đối đầu 540 bài:} \texttt{ALNS} thắng \texttt{GVNS} \textbf{23/516/1}; thắng \texttt{GLS} \textbf{232/307/1}; khớp \textbf{38/38 \texttt{CP-SAT OPTIMAL}} (\texttt{TTB} 0.0004s).
+                \item \textbf{Peak RAM:} \texttt{ALNS} 2.73--8.97 MB (\texttt{GVNS} 1.98--6.80 MB; \texttt{GLS} Python 48.25--130.05 MB).
+            \end{itemize}
+        \end{column}
+    \end{columns}}
+\end{frame}
+
+% SLIDE 26
+\begin{frame}{Chương 7: Biểu đồ hội tụ và Khả năng mở rộng (60s)}
+    \framesubtitle{Mục 7.3 (Hình 4--5) -- Minh họa hội tụ và khả năng mở rộng của \texttt{ALNS-4VND-EP} so với \texttt{GVNS}}
+    \vspace{2pt}
+    \begin{center}
+        \framedimg[width=0.60\linewidth]{fig1_convergence.png}\\[1pt]
+        {\tiny\color{muted} \textbf{Hình 1:} Quỹ đạo hội tụ theo thời gian thực trên các bài khung rộng $N=200\text{--}1{,}000$ (60s).}\\[3pt]
+        \framedimg[width=0.60\linewidth]{fig3_scalability.png}\\[1pt]
+        {\tiny\color{muted} \textbf{Hình 2:} Tỷ lệ khả thi từ $N=10 \to 1{,}000$ (75 bài tự sinh) và tỷ lệ chạm BKS trên \texttt{SilvaUrrutia} (60s).}
+    \end{center}
+\end{frame}
+
+\section{Chương 8: Kết luận và hướng phát triển}
+
+% SLIDE 27
+\begin{frame}{Chương 8: Kết luận và Hướng phát triển}
+    \framesubtitle{Mục 8.1--8.2 -- Tổng kết đóng góp của 4 nhóm thuật toán trên 540 bài toán Open-TSPTW}
+    \vspace{10pt}
+    \begin{columns}[T]
+        \begin{column}{0.32\linewidth}
+            \footnotesize
+            \textbf{\color{teal}1. Kết quả đạt được}
+            \vspace{6pt}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{5.5pt}
+                \item Hoàn thiện đủ \textbf{4 nhóm thuật toán} từ chính xác (\texttt{A*}, \texttt{DP}, \texttt{MILP}, \texttt{CP-SAT}, \texttt{BnB}, \texttt{Beam}) đến \texttt{SA}/\texttt{TS}, \texttt{GRTS-PR v2} và \texttt{ALNS-4VND-EP}.
+                \item \textbf{\texttt{ALNS-4VND-EP}} dẫn đầu: \textbf{75/75} tốt nhất (tự sinh), \textbf{463/465} BKS (60s) và \textbf{464/465} (120s, khớp LB \texttt{rbg233.2}).
+                \item \textbf{\texttt{GRTS-PR v2}} đạt \textbf{540/540} khả thi, tăng +62 bài BKS so với \texttt{v1} (TTB 3.83s, nhanh gấp $4.7\times$ \texttt{GVNS}).
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.32\linewidth}
+            \footnotesize
+            \textbf{\color{hustred}2. Giới hạn thực tế}
+            \vspace{6pt}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{5.5pt}
+                \item Đối sánh chính mới chạy \textbf{1 seed} (\texttt{seed=42}), chưa có kiểm định thống kê đa seed toàn nhóm.
+                \item \texttt{OR-Tools GLS} dùng ràng buộc mềm nên tỷ lệ khả thi thấp trên \texttt{SilvaUrrutia}.
+                \item Các tham số ($K=48$, $B=12$, $N=350$) chưa quét độ nhạy hệ thống.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.32\linewidth}
+            \footnotesize
+            \textbf{\color{navy}3. Hướng phát triển}
+            \vspace{6pt}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{5.5pt}
+                \item Đánh giá \textbf{đa seed} kèm kiểm định thống kê cho toàn bộ 4 nhóm thuật toán.
+                \item Khảo sát độ nhạy tham số và áp dụng lịch làm nguội SA theo thời gian thực cho \texttt{ALNS-4VND-EP}.
+                \item Mở rộng sang bài toán nhiều xe có tải trọng (\textbf{\texttt{VRPTW}}).
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==========================================
+% SLIDE 28: CLOSING
+% ==========================================
+\begin{frame}[plain,noframenumbering,Thank]
+    \vspace*{0.22\paperheight}
+    \hspace*{0.34\paperwidth}
+    \begin{minipage}{0.56\paperwidth}
+        {\LARGE\bfseries\color{hustred} Cảm ơn Thầy/Cô và các bạn đã lắng nghe!}\\[14pt]
+        {\normalsize\color{navy}\textbf{Nhóm sinh viên thực hiện -- IT4663 (Open-TSPTW)}}\\[6pt]
+        {\small\color{hustblack}
+        1. Nguyễn Phong -- \texttt{202400066} (Ch. 6--8)\\
+        2. Lương Đức Mạnh -- \texttt{20235152} (Ch. 1--3)\\
+        3. Vũ Tuấn Minh -- \texttt{20230053} (Ch. 4)\\
+        4. Nguyễn Hà Anh Tuấn -- \texttt{20230076} (Ch. 5)}\\[12pt]
+        {\footnotesize\color{muted} GVHD: \textbf{TS. Bùi Quốc Trung} \textbar\ Kho mã nguồn: \texttt{TSPwithTimeWindows}}
+    \end{minipage}
+\end{frame}
+
+\end{document}
